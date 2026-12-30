@@ -9,4 +9,5 @@ edition = "2024"
 [dependencies]
 evdev = "0.13.2"
 libc = "0.2.192"
+nix = { version = "0.29", features = ["poll"] }
 zbus = "6.11.0"

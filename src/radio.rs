@@ -81,11 +81,15 @@ fn read(
     let mut last = controller.next_sample()?.at;
     let mut gaps = Vec::with_capacity(MEASURED_REPORTS);
     loop {
-        match inbox.try_recv() {
-            Ok(Order::ShowPlayer(number)) => controller.show_player(number)?,
-            Err(TryRecvError::Empty) => {}
-            Err(TryRecvError::Disconnected) => return Ok(()),
+        loop {
+            match inbox.try_recv() {
+                Ok(Order::ShowPlayer(number)) => controller.show_player(number)?,
+                Ok(Order::Rumble(rumble)) => controller.set_rumble(rumble),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => return Ok(()),
+            }
         }
+        controller.vibrate()?;
         let sample = controller.next_sample()?;
         if sample.state != state {
             state = sample.state;

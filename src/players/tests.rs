@@ -18,7 +18,7 @@ const RIGHT: Model = Model::JoyConRight;
 const PRO: Model = Model::ProController;
 
 fn players(grip: Grip) -> Players<FakePad> {
-    Players::new(|| Ok(FakePad::default()), grip)
+    Players::new(|_| Ok(FakePad::default()), grip)
 }
 
 /// Connects controllers with IDs 1, 2, 3...
@@ -61,6 +61,24 @@ fn seating(players: &Players<FakePad>) -> Vec<Vec<Model>> {
 
 fn held(players: &Players<FakePad>, player: usize) -> Buttons {
     players.seat(player).unwrap().gamepad.0.buttons
+}
+
+/// The last number its lights were told to show.
+fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
+    let number = |order| match order {
+        Order::ShowPlayer(number) => Some(number),
+        Order::Rumble(_) => None,
+    };
+    inbox.try_iter().filter_map(number).last()
+}
+
+/// The last vibration it was told to make.
+fn shaking(inbox: &Receiver<Order>) -> Option<Rumble> {
+    let rumble = |order| match order {
+        Order::Rumble(rumble) => Some(rumble),
+        Order::ShowPlayer(_) => None,
+    };
+    inbox.try_iter().filter_map(rumble).last()
 }
 
 #[test]
@@ -141,11 +159,25 @@ fn half_a_pair_waits_for_the_other() {
 #[test]
 fn players_keep_their_number_until_they_leave() {
     let (mut players, inboxes) = with(Grip::Joined, &[PRO, PRO]);
-    assert_eq!(inboxes[1].try_iter().last(), Some(Order::ShowPlayer(2)));
+    assert_eq!(player_shown(&inboxes[1]), Some(2));
     players.disconnect(1).unwrap();
     assert_eq!(seating(&players), [vec![], vec![PRO]]);
     assert_eq!(players.disconnect(1).unwrap(), None);
     let inbox = connect(&mut players, 3, LEFT);
     assert_eq!(seating(&players), [[LEFT], [PRO]]);
-    assert_eq!(inbox.try_iter().last(), Some(Order::ShowPlayer(1)));
+    assert_eq!(player_shown(&inbox), Some(1));
+}
+
+#[test]
+fn vibration_follows_the_gamepad() {
+    let (mut players, inboxes) = with(Grip::Joined, &[LEFT, RIGHT]);
+    let rumble = Rumble { strong: 9, weak: 1 };
+    let pad = players.seat(1).unwrap().pad;
+    players.rumble(pad, rumble);
+    assert_eq!(shaking(&inboxes[0]), Some(rumble));
+    assert_eq!(shaking(&inboxes[1]), Some(rumble));
+    // The right one gets a new gamepad, and nobody makes that one vibrate.
+    players.split(1).unwrap();
+    assert_eq!(shaking(&inboxes[0]), Some(rumble));
+    assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
 }

@@ -1,7 +1,8 @@
+use std::sync::mpsc::{RecvTimeoutError, channel};
 use std::thread::sleep;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use evdev::Device;
+use evdev::{Device, FFEffectData, FFEffectKind, FFReplay, FFTrigger};
 
 use super::*;
 use crate::protocol::calibration::Stick;
@@ -68,29 +69,31 @@ fn sticks_use_the_full_range_and_up_is_negative() {
     assert_eq!(axis(&state, AbsoluteAxisCode::ABS_RY), 16384);
 }
 
-/// Creates a real virtual gamepad and reads it back like a game would.
-#[test]
-#[ignore = "needs access to /dev/uinput"]
-fn a_reader_sees_the_events() {
-    let mut pad = XboxPad::new().unwrap();
-    let node = pad
-        .device
+/// Opens a virtual gamepad like a game would.
+fn open(pad: &XboxPad) -> Device {
+    let mut nodes = pad
+        .feedback
+        .device()
         .enumerate_dev_nodes_blocking()
-        .unwrap()
-        .next()
-        .unwrap()
         .unwrap();
+    let node = nodes.next().unwrap().unwrap();
     // udev needs a moment to grant access to the new node.
-    let mut reader = (0..50)
+    (0..50)
         .find_map(|_| {
             Device::open(&node)
                 .inspect_err(|_| sleep(Duration::from_millis(20)))
                 .ok()
         })
-        .expect("the gamepad node never became readable");
+        .expect("the gamepad node never became readable")
+}
 
+#[test]
+#[ignore = "needs access to /dev/uinput"]
+fn a_game_sees_the_events() {
+    let mut pad = XboxPad::new(|_| {}).unwrap();
+    let mut game = open(&pad);
     pad.update(&pressing(&[Buttons::B, Buttons::ZR])).unwrap();
-    let seen: Vec<(EventType, u16, i32)> = reader
+    let seen: Vec<(EventType, u16, i32)> = game
         .fetch_events()
         .unwrap()
         .filter(|e| e.event_type() != EventType::SYNCHRONIZATION)
@@ -101,4 +104,50 @@ fn a_reader_sees_the_events() {
         (EventType::ABSOLUTE, AbsoluteAxisCode::ABS_RZ.0, 255),
     ];
     assert_eq!(seen, expected);
+}
+
+#[test]
+#[ignore = "needs access to /dev/uinput"]
+fn a_game_can_make_it_rumble() {
+    let (sender, rumbles) = channel();
+    let pad = XboxPad::new(move |rumble| sender.send(rumble).unwrap_or_default()).unwrap();
+    let mut game = open(&pad);
+    let effect = |strong, weak, length| FFEffectData {
+        direction: 0,
+        trigger: FFTrigger::default(),
+        replay: FFReplay { length, delay: 0 },
+        kind: FFEffectKind::Rumble {
+            strong_magnitude: strong,
+            weak_magnitude: weak,
+        },
+    };
+    let next = || rumbles.recv_timeout(Duration::from_secs(1)).unwrap();
+    let silence = Rumble::default();
+
+    // It stops when its time is up, even if the game forgets about it.
+    let mut short = game.upload_ff_effect(effect(1000, 500, 100)).unwrap();
+    let started = Instant::now();
+    short.play(1).unwrap();
+    assert_eq!(
+        next(),
+        Rumble {
+            strong: 1000,
+            weak: 500
+        }
+    );
+    assert_eq!(next(), silence);
+    let lasted = started.elapsed().as_millis();
+    assert!((95..150).contains(&lasted), "lasted {lasted} ms");
+
+    // It also stops when the game quits.
+    let mut endless = game.upload_ff_effect(effect(7, 0, 0)).unwrap();
+    endless.play(1).unwrap();
+    assert_eq!(next(), Rumble { strong: 7, weak: 0 });
+    drop((short, endless, game));
+    assert_eq!(next(), silence);
+
+    // Dropping the gamepad ends the thread, which hangs up.
+    drop(pad);
+    let end = rumbles.recv_timeout(Duration::from_secs(1));
+    assert_eq!(end, Err(RecvTimeoutError::Disconnected));
 }

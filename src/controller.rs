@@ -12,6 +12,7 @@ use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
 use crate::protocol::command::{Command, FEATURES_BASIC, VIBRATION_CONNECTED, memory_contents};
 use crate::protocol::report::InputReport;
+use crate::protocol::vibration::{self, Rumble, Vibrator};
 use crate::protocol::{UUID_COMMAND, UUID_INPUT, UUID_RESPONSE};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -38,6 +39,8 @@ pub struct Controller {
     input: u16,
     command: u16,
     response: u16,
+    vibration: u16,
+    vibrator: Vibrator,
     /// `None` for a stick the controller does not have.
     left_stick: Option<StickCalibration>,
     right_stick: Option<StickCalibration>,
@@ -48,10 +51,12 @@ impl Controller {
     pub fn connect(found: &Found) -> io::Result<Self> {
         let socket = link::connect(found.adapter, found.address, CONNECT_TIMEOUT)?;
         let mut client = Client::new(socket)?;
+        let model = found.advertisement.model;
         let all = client.characteristics()?;
         let input = find(&all, &UUID_INPUT)?;
         let command = find(&all, &UUID_COMMAND)?;
         let response = find(&all, &UUID_RESPONSE)?;
+        let vibration = find(&all, &vibration::characteristic(model))?;
         client.subscribe(&all, response)?;
 
         let mut controller = Self {
@@ -59,10 +64,12 @@ impl Controller {
             input,
             command,
             response,
+            vibration,
+            vibrator: Vibrator::new(model),
             left_stick: None,
             right_stick: None,
         };
-        let (left, right) = sticks(found.advertisement.model);
+        let (left, right) = sticks(model);
         controller.left_stick = left.map(|m| controller.read_calibration(m)).transpose()?;
         controller.right_stick = right.map(|m| controller.read_calibration(m)).transpose()?;
         controller.execute(&Command::init_features(FEATURES_BASIC))?;
@@ -84,6 +91,18 @@ impl Controller {
     pub fn show_player(&self, number: usize) -> io::Result<()> {
         self.client
             .write_command(self.command, &Command::show_player(number).encode())
+    }
+
+    pub fn set_rumble(&mut self, rumble: Rumble) {
+        self.vibrator.set(rumble);
+    }
+
+    /// Keeps the vibration going. Call it after every report.
+    pub fn vibrate(&mut self) -> io::Result<()> {
+        match self.vibrator.next_packet(Instant::now()) {
+            Some(packet) => self.client.write_command(self.vibration, &packet),
+            None => Ok(()),
+        }
     }
 
     /// Waits for the next report. An error means the controller is gone.

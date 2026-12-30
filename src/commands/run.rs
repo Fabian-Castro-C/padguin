@@ -22,11 +22,20 @@ pub fn run() -> Result<Infallible> {
     println!("Press any button on a paired controller, or hold Sync on another.");
     println!("Press Ctrl+C to quit.\n");
 
-    let mut players = Players::new(XboxPad::new, settings::load_grip());
+    let rumbles = sender.clone();
+    let create = move |pad| {
+        let rumbles = rumbles.clone();
+        XboxPad::new(move |rumble| {
+            // Fails only if the program is ending.
+            let _ = rumbles.send(Event::Rumbled { pad, rumble });
+        })
+    };
+    let mut players = Players::new(create, settings::load_grip());
     radio::start(sender);
     loop {
         match events.recv()? {
             Event::Moved { id, state } => players.moved(id, state)?,
+            Event::Rumbled { pad, rumble } => players.rumble(pad, rumble),
             Event::Connected { id, model, orders } => {
                 players
                     .connect(Device::new(id, model, orders))

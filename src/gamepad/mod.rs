@@ -1,5 +1,7 @@
 //! Virtual gamepads that games see instead of the real controller.
 
+mod effects;
+mod feedback;
 pub mod xbox;
 
 use std::io;

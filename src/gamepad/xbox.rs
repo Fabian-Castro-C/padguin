@@ -4,13 +4,15 @@ use std::io;
 
 use evdev::uinput::VirtualDevice;
 use evdev::{
-    AbsInfo, AbsoluteAxisCode, AttributeSet, BusType, EventType, InputEvent, InputId, KeyCode,
-    UinputAbsSetup,
+    AbsInfo, AbsoluteAxisCode, AttributeSet, BusType, EventType, FFEffectCode, InputEvent, InputId,
+    KeyCode, UinputAbsSetup,
 };
 
 use super::Gamepad;
+use super::feedback::Feedback;
 use crate::controller::State;
 use crate::protocol::buttons::Buttons;
+use crate::protocol::vibration::Rumble;
 
 /// Buttons go by position, as in Switch2Connect: the bottom one is A on an Xbox
 /// gamepad and B on a Nintendo one.
@@ -38,6 +40,17 @@ const STICKS: [AbsoluteAxisCode; 4] = [
 const TRIGGERS: [AbsoluteAxisCode; 2] = [AbsoluteAxisCode::ABS_Z, AbsoluteAxisCode::ABS_RZ];
 const DPAD: [AbsoluteAxisCode; 2] = [AbsoluteAxisCode::ABS_HAT0X, AbsoluteAxisCode::ABS_HAT0Y];
 
+/// Everything the kernel offers for a gamepad with two motors.
+const EFFECTS: [FFEffectCode; 6] = [
+    FFEffectCode::FF_RUMBLE,
+    FFEffectCode::FF_PERIODIC,
+    FFEffectCode::FF_SQUARE,
+    FFEffectCode::FF_TRIANGLE,
+    FFEffectCode::FF_SINE,
+    FFEffectCode::FF_GAIN,
+];
+const MAX_EFFECTS: u32 = 16;
+
 const TRIGGER_MAX: i32 = 255;
 const EVENTS: usize = KEYS.len() + STICKS.len() + TRIGGERS.len() + DPAD.len();
 
@@ -45,17 +58,20 @@ const EVENTS: usize = KEYS.len() + STICKS.len() + TRIGGERS.len() + DPAD.len();
 type Event = (EventType, u16, i32);
 
 pub struct XboxPad {
-    device: VirtualDevice,
+    feedback: Feedback,
     last: [Event; EVENTS],
 }
 
 impl XboxPad {
-    pub fn new() -> io::Result<Self> {
+    /// Calls `on_rumble` whenever a game changes the vibration.
+    pub fn new(on_rumble: impl Fn(Rumble) + Send + 'static) -> io::Result<Self> {
         let keys: AttributeSet<KeyCode> = KEYS.iter().map(|&(key, _)| key).collect();
         let mut builder = VirtualDevice::builder()?
             .name("Microsoft X-Box 360 pad")
             .input_id(InputId::new(BusType::BUS_USB, 0x045E, 0x028E, 0x0110))
-            .with_keys(&keys)?;
+            .with_keys(&keys)?
+            .with_ff(&EFFECTS.iter().copied().collect::<AttributeSet<_>>())?
+            .with_ff_effects_max(MAX_EFFECTS);
         let stick = AbsInfo::new(0, i16::MIN.into(), i16::MAX.into(), 16, 128, 0);
         let trigger = AbsInfo::new(0, 0, TRIGGER_MAX, 0, 0, 0);
         let dpad = AbsInfo::new(0, -1, 1, 0, 0, 0);
@@ -65,7 +81,7 @@ impl XboxPad {
             }
         }
         Ok(Self {
-            device: builder.build()?,
+            feedback: Feedback::new(builder.build()?, on_rumble)?,
             last: translate(&State::default()),
         })
     }
@@ -82,7 +98,7 @@ impl Gamepad for XboxPad {
             .map(|(&(kind, code, value), _)| InputEvent::new(kind.0, code, value))
             .collect();
         if !changed.is_empty() {
-            self.device.emit(&changed)?;
+            self.feedback.device().emit(&changed)?;
             self.last = events;
         }
         Ok(())

@@ -7,6 +7,7 @@ pub mod buttons;
 pub mod calibration;
 pub mod command;
 pub mod report;
+pub mod vibration;
 
 /// 128-bit characteristic UUIDs, in the little-endian order ATT uses.
 pub const UUID_INPUT: [u8; 16] = uuid(0xab7de9be_89fe_49ad_828f_118f09df7fd2);

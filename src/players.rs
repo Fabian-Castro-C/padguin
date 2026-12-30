@@ -5,10 +5,11 @@ use std::io;
 use std::sync::mpsc::Sender;
 
 use crate::controller::State;
-use crate::event::{Id, Order};
+use crate::event::{Id, Order, PadId};
 use crate::gamepad::Gamepad;
 use crate::layout;
 use crate::protocol::advertisement::Model;
+use crate::protocol::vibration::Rumble;
 
 /// What to do with a left and a right Joy-Con.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -36,10 +37,17 @@ impl Device {
             orders,
         }
     }
+
+    fn order(&self, order: Order) {
+        // Fails only if it just disconnected, which has its own event.
+        let _ = self.orders.send(order);
+    }
 }
 
 struct Seat<G> {
+    pad: PadId,
     gamepad: G,
+    rumble: Rumble,
     /// Never empty. Has two only if joined, with the left Joy-Con first.
     devices: Vec<Device>,
     /// Stays true while one half is missing, so that a short dropout does not
@@ -78,15 +86,20 @@ impl<G: Gamepad> Seat<G> {
 pub struct Players<G> {
     seats: Vec<Option<Seat<G>>>,
     grip: Grip,
-    create: fn() -> io::Result<G>,
+    create: Create<G>,
+    last_pad: PadId,
 }
 
+type Create<G> = Box<dyn FnMut(PadId) -> io::Result<G>>;
+
 impl<G: Gamepad> Players<G> {
-    pub fn new(create: fn() -> io::Result<G>, grip: Grip) -> Self {
+    /// `create` makes a virtual gamepad with the given ID.
+    pub fn new(create: impl FnMut(PadId) -> io::Result<G> + 'static, grip: Grip) -> Self {
         Self {
             seats: Vec::new(),
             grip,
-            create,
+            create: Box::new(create),
+            last_pad: 0,
         }
     }
 
@@ -124,6 +137,16 @@ impl<G: Gamepad> Players<G> {
             }
         }
         Ok(())
+    }
+
+    /// Shakes every controller behind a gamepad.
+    pub fn rumble(&mut self, pad: PadId, rumble: Rumble) {
+        if let Some(seat) = self.seats.iter_mut().flatten().find(|s| s.pad == pad) {
+            seat.rumble = rumble;
+            for device in &seat.devices {
+                device.order(Order::Rumble(rumble));
+            }
+        }
     }
 
     pub fn model(&self, id: Id) -> Option<Model> {
@@ -207,8 +230,11 @@ impl<G: Gamepad> Players<G> {
 
     /// Gives a device its own gamepad, in the first free place.
     fn sit(&mut self, device: Device) -> io::Result<()> {
+        self.last_pad += 1;
         let seat = Some(Seat {
-            gamepad: (self.create)()?,
+            pad: self.last_pad,
+            gamepad: (self.create)(self.last_pad)?,
+            rumble: Rumble::default(),
             devices: vec![device],
             joined: false,
         });
@@ -219,13 +245,13 @@ impl<G: Gamepad> Players<G> {
         Ok(())
     }
 
-    /// Brings gamepads and player lights up to date after a change of seats.
+    /// Brings gamepads, lights and vibration up to date after a change of seats.
     fn refresh(&mut self) -> io::Result<()> {
         for (i, seat) in self.seats.iter_mut().enumerate() {
             let Some(seat) = seat else { continue };
             for device in &seat.devices {
-                // Fails only if it just disconnected, which has its own event.
-                let _ = device.orders.send(Order::ShowPlayer(i + 1));
+                device.order(Order::ShowPlayer(i + 1));
+                device.order(Order::Rumble(seat.rumble));
             }
             seat.update()?;
         }
