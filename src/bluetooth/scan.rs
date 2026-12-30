@@ -33,8 +33,13 @@ pub struct Found {
 }
 
 impl Found {
+    /// True if it is in pairing mode or calling this computer.
+    pub fn wants_us(&self) -> bool {
+        self.advertisement.is_pairing() || self.is_calling_us()
+    }
+
     /// True if the controller is paired with this computer and is calling it.
-    pub fn is_calling_us(&self) -> bool {
+    fn is_calling_us(&self) -> bool {
         self.advertisement.host == Some(self.adapter.address.bytes)
     }
 }

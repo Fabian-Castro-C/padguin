@@ -27,8 +27,13 @@ impl Command {
         }
     }
 
-    /// Lights LEDs 1 to 4, one per low bit.
-    pub fn set_player_leds(pattern: u8) -> Self {
+    /// Shows a player number, starting at 1, the way the console does.
+    pub fn show_player(number: usize) -> Self {
+        // One bit per LED, from left to right.
+        const PATTERNS: [u8; 8] = [
+            0b0001, 0b0011, 0b0111, 0b1111, 0b1001, 0b0101, 0b1101, 0b0110,
+        ];
+        let pattern = PATTERNS[number.saturating_sub(1) % PATTERNS.len()];
         Self::new(0x09, 0x07, [pattern, 0, 0, 0])
     }
 
@@ -125,6 +130,13 @@ mod tests {
         assert_eq!(steps[1][..9], [0x15, 0x91, 0x01, 0x04, 0, 0x11, 0, 0, 0]);
         assert_eq!(steps[2][..9], [0x15, 0x91, 0x01, 0x02, 0, 0x11, 0, 0, 0]);
         assert_eq!(steps[3], [0x15, 0x91, 0x01, 0x03, 0, 1, 0, 0, 0]);
+    }
+
+    #[test]
+    fn shows_player_numbers() {
+        let pattern = |number| Command::show_player(number).data[0];
+        assert_eq!([1, 2, 4].map(pattern), [0b0001, 0b0011, 0b1111]);
+        assert_eq!(pattern(9), pattern(1));
     }
 
     #[test]

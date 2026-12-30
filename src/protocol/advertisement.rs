@@ -22,6 +22,10 @@ impl Model {
         }
     }
 
+    pub fn is_joycon(self) -> bool {
+        matches!(self, Self::JoyConLeft | Self::JoyConRight)
+    }
+
     pub fn name(self) -> &'static str {
         match self {
             Self::JoyConRight => "Joy-Con 2 (R)",

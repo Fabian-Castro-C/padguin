@@ -8,6 +8,7 @@ use evdev::{
     UinputAbsSetup,
 };
 
+use super::Gamepad;
 use crate::controller::State;
 use crate::protocol::buttons::Buttons;
 
@@ -68,9 +69,11 @@ impl XboxPad {
             last: translate(&State::default()),
         })
     }
+}
 
+impl Gamepad for XboxPad {
     /// Sends what changed since the last update, as a single event packet.
-    pub fn update(&mut self, state: &State) -> io::Result<()> {
+    fn update(&mut self, state: &State) -> io::Result<()> {
         let events = translate(state);
         let changed: Vec<InputEvent> = events
             .iter()

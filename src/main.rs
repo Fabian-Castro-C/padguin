@@ -2,20 +2,32 @@
 
 mod bluetooth;
 mod commands;
+mod control;
 mod controller;
+mod event;
 mod gamepad;
+mod layout;
 mod pace;
+mod players;
 mod protocol;
+mod radio;
+mod settings;
 
 use std::process::ExitCode;
 use std::time::Duration;
 
+use control::Request;
+
 const USAGE: &str = "\
 Usage: sw2pad <COMMAND>
 
-  run              Use controllers as Xbox 360 gamepads
-  pair             Pair a controller, so any button connects it
-  probe [SECONDS]  Show what a controller sends and measure its pace";
+  run                   Use controllers as Xbox 360 gamepads
+  pair                  Pair a controller, so any button connects it
+  split [PLAYER]        Use the Joy-Con of a pair as two gamepads
+  join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
+  probe [SECONDS]       Show what a controller sends and measure its pace
+
+Without players, split and join apply to every Joy-Con from now on.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -27,6 +39,10 @@ fn main() -> ExitCode {
         ["probe", seconds] => match seconds.parse() {
             Ok(seconds @ 1..=3600) => commands::probe::run(Duration::from_secs(seconds)),
             _ => return usage(),
+        },
+        ["join" | "split", ..] => match Request::parse(&args) {
+            Some(request) => commands::grip::run(&request),
+            None => return usage(),
         },
         _ => return usage(),
     };

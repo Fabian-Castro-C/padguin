@@ -2,15 +2,18 @@
 
 use std::time::{Duration, Instant};
 
-use super::{Result, wait_for_sync};
+use super::{Result, wait_for};
+use crate::bluetooth::scan::Found;
 use crate::controller::Controller;
 use crate::pace::Pace;
 use crate::protocol::buttons::Buttons;
 
 pub fn run(duration: Duration) -> Result<()> {
-    let found = wait_for_sync()?;
+    println!("Press any button on a paired controller, or hold Sync on another...");
+    let found = wait_for(Found::wants_us)?;
     let started = Instant::now();
     let mut controller = Controller::connect(&found)?;
+    controller.show_player(1)?;
     println!("Connected in {} ms.", started.elapsed().as_millis());
     println!("Press buttons for {} seconds.\n", duration.as_secs());
 
@@ -28,15 +31,13 @@ pub fn run(duration: Duration) -> Result<()> {
         last = sample;
     }
 
-    let sent = last.counter.wrapping_sub(first.counter);
-    let lost = i64::from(sent) - gaps.len() as i64;
     let (left, right) = (last.state.left_stick, last.state.right_stick);
     println!(
         "\nSticks: L({:.2}, {:.2}) R({:.2}, {:.2})",
         left.x, left.y, right.x, right.y
     );
     if let Some(pace) = Pace::of(gaps) {
-        println!("{pace} | lost {lost} of {sent}");
+        println!("{pace}");
     }
     Ok(())
 }

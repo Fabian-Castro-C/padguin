@@ -40,6 +40,14 @@ buttons! {
     GL = 25, "GL";
 }
 
+impl std::ops::BitOr for Buttons {
+    type Output = Self;
+
+    fn bitor(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+}
+
 impl Buttons {
     pub fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0

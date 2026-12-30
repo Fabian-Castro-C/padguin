@@ -14,11 +14,12 @@ pub struct StickMemory {
 }
 
 impl StickMemory {
-    pub const LEFT: Self = Self {
+    /// The left stick of a Pro Controller, or the only stick of a Joy-Con.
+    pub const PRIMARY: Self = Self {
         user: 0x1F_C042,
         factory: 0x01_30A8,
     };
-    pub const RIGHT: Self = Self {
+    pub const SECONDARY: Self = Self {
         user: 0x1F_C062,
         factory: 0x01_30E8,
     };

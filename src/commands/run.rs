@@ -1,65 +1,81 @@
-//! `sw2pad run`: turn a controller into an Xbox gamepad until interrupted.
+//! `sw2pad run`: turn controllers into Xbox gamepads until interrupted.
 
 use std::convert::Infallible;
-use std::io;
+use std::sync::mpsc::channel;
 
 use super::{INSTALL_HELPER, Result};
-use crate::bluetooth::{link, scan};
-use crate::controller::Controller;
+use crate::bluetooth::link;
+use crate::control::{self, Request};
+use crate::event::Event;
+use crate::gamepad::Gamepad;
 use crate::gamepad::xbox::XboxPad;
-use crate::pace::Pace;
-
-const MEASURED_REPORTS: usize = 100;
-const SLOW_HZ: f64 = 100.0;
+use crate::players::{Device, Grip, Players};
+use crate::{radio, settings};
 
 pub fn run() -> Result<Infallible> {
+    let (sender, events) = channel();
+    control::listen(sender.clone())?;
     if !link::helper_is_installed() {
         println!("The link helper is missing, so controllers will be slow and may not wake.");
         println!("{INSTALL_HELPER}\n");
     }
-    loop {
-        println!("Waiting. Press any button on a paired controller, or hold Sync on another.");
-        let Some(found) = scan::find(None, |f| f.advertisement.is_pairing() || f.is_calling_us())?
-        else {
-            continue;
-        };
-        let name = found.advertisement.model.name();
-        let mut controller = match Controller::connect(&found) {
-            Ok(controller) => controller,
-            Err(e) => {
-                println!("Could not connect to {name}: {e}");
-                continue;
-            }
-        };
-        let mut pad = XboxPad::new()
-            .map_err(|e| format!("cannot create the virtual gamepad in /dev/uinput: {e}"))?;
-        println!("{name} is ready as an Xbox 360 gamepad. Press Ctrl+C to quit.");
-        let Err(e) = forward(&mut controller, &mut pad);
-        println!("{name} disconnected: {e}\n");
-    }
-}
+    println!("Press any button on a paired controller, or hold Sync on another.");
+    println!("Press Ctrl+C to quit.\n");
 
-/// Copies the controller to the gamepad until one of them fails.
-fn forward(controller: &mut Controller, pad: &mut XboxPad) -> io::Result<Infallible> {
-    let mut last = controller.next_sample()?;
-    let mut gaps = Vec::with_capacity(MEASURED_REPORTS);
+    let mut players = Players::new(XboxPad::new, settings::load_grip());
+    radio::start(sender);
     loop {
-        let sample = controller.next_sample()?;
-        pad.update(&sample.state)?;
-        if gaps.len() < MEASURED_REPORTS {
-            gaps.push(sample.at - last.at);
-            if gaps.len() == MEASURED_REPORTS {
-                warn_if_slow(&gaps);
+        match events.recv()? {
+            Event::Moved { id, state } => players.moved(id, state)?,
+            Event::Connected { id, model, orders } => {
+                players
+                    .connect(Device::new(id, model, orders))
+                    .map_err(|e| format!("cannot create a virtual gamepad: {e}"))?;
+                println!("{} connected.\n{players}\n", model.name());
+            }
+            Event::Disconnected { id, reason } => {
+                if let Some(model) = players.disconnect(id)? {
+                    println!("{} disconnected: {reason}\n{players}\n", model.name());
+                }
+            }
+            Event::CouldNotConnect { model, reason } => {
+                println!("Could not connect to {}: {reason}\n", model.name());
+            }
+            Event::Slow { id, hz } => {
+                let name = players.model(id).map_or("A controller", |m| m.name());
+                println!("{name} has a slow connection: {hz:.0} Hz instead of 133.\n");
+            }
+            Event::RadioFailed(reason) => return Err(reason.into()),
+            Event::Requested { request, reply } => {
+                let result = apply(request, &mut players);
+                if result.is_ok() {
+                    println!("{players}\n");
+                }
+                // The client may have given up waiting.
+                let _ = reply.send(result);
             }
         }
-        last = sample;
     }
 }
 
-fn warn_if_slow(gaps: &[std::time::Duration]) {
-    if let Some(pace) = Pace::of(gaps.to_vec())
-        && pace.hz < SLOW_HZ
-    {
-        println!("Slow connection: {:.0} Hz instead of 133.", pace.hz);
+fn apply<G: Gamepad>(
+    request: Request,
+    players: &mut Players<G>,
+) -> std::result::Result<String, String> {
+    match request {
+        Request::Join(None) => change_grip(players, Grip::Joined),
+        Request::Split(None) => change_grip(players, Grip::Separate),
+        Request::Join(Some((a, b))) => players.join(a, b),
+        Request::Split(Some(player)) => players.split(player),
     }
+    .map_err(|e| e.to_string())?;
+    Ok(players.to_string())
+}
+
+fn change_grip<G: Gamepad>(players: &mut Players<G>, grip: Grip) -> std::io::Result<()> {
+    players.set_grip(grip)?;
+    if let Err(e) = settings::save_grip(grip) {
+        println!("Could not remember this choice: {e}");
+    }
+    Ok(())
 }

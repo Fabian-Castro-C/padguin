@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use crate::bluetooth::att::{Client, find, invalid};
 use crate::bluetooth::link;
 use crate::bluetooth::scan::Found;
+use crate::protocol::advertisement::Model;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
 use crate::protocol::command::{Command, FEATURES_BASIC, VIBRATION_CONNECTED, memory_contents};
@@ -29,7 +30,6 @@ pub struct State {
 #[derive(Debug, Clone, Copy)]
 pub struct Sample {
     pub at: Instant,
-    pub counter: u32,
     pub state: State,
 }
 
@@ -38,8 +38,9 @@ pub struct Controller {
     input: u16,
     command: u16,
     response: u16,
-    left_stick: StickCalibration,
-    right_stick: StickCalibration,
+    /// `None` for a stick the controller does not have.
+    left_stick: Option<StickCalibration>,
+    right_stick: Option<StickCalibration>,
 }
 
 impl Controller {
@@ -58,12 +59,12 @@ impl Controller {
             input,
             command,
             response,
-            left_stick: StickCalibration::default(),
-            right_stick: StickCalibration::default(),
+            left_stick: None,
+            right_stick: None,
         };
-        controller.left_stick = controller.read_calibration(StickMemory::LEFT)?;
-        controller.right_stick = controller.read_calibration(StickMemory::RIGHT)?;
-        controller.execute(&Command::set_player_leds(1))?;
+        let (left, right) = sticks(found.advertisement.model);
+        controller.left_stick = left.map(|m| controller.read_calibration(m)).transpose()?;
+        controller.right_stick = right.map(|m| controller.read_calibration(m)).transpose()?;
         controller.execute(&Command::init_features(FEATURES_BASIC))?;
         controller.execute(&Command::enable_features(FEATURES_BASIC))?;
         controller.execute(&Command::play_vibration(VIBRATION_CONNECTED))?;
@@ -79,6 +80,12 @@ impl Controller {
         Ok(())
     }
 
+    /// Lights the LEDs for a player number, without waiting for an answer.
+    pub fn show_player(&self, number: usize) -> io::Result<()> {
+        self.client
+            .write_command(self.command, &Command::show_player(number).encode())
+    }
+
     /// Waits for the next report. An error means the controller is gone.
     pub fn next_sample(&mut self) -> io::Result<Sample> {
         loop {
@@ -92,12 +99,11 @@ impl Controller {
                 .ok_or_else(|| invalid("input report too short"))?;
             let state = State {
                 buttons: report.buttons,
-                left_stick: self.left_stick.apply(report.left_stick),
-                right_stick: self.right_stick.apply(report.right_stick),
+                left_stick: position(self.left_stick, report.left_stick),
+                right_stick: position(self.right_stick, report.right_stick),
             };
             return Ok(Sample {
                 at: packet.at,
-                counter: report.counter,
                 state,
             });
         }
@@ -128,6 +134,19 @@ impl Controller {
             }
         }
     }
+}
+
+/// Where the calibration of the left and right sticks is, if they exist.
+fn sticks(model: Model) -> (Option<StickMemory>, Option<StickMemory>) {
+    match model {
+        Model::ProController => (Some(StickMemory::PRIMARY), Some(StickMemory::SECONDARY)),
+        Model::JoyConLeft => (Some(StickMemory::PRIMARY), None),
+        Model::JoyConRight => (None, Some(StickMemory::PRIMARY)),
+    }
+}
+
+fn position(calibration: Option<StickCalibration>, raw: (u16, u16)) -> Stick {
+    calibration.map_or(Stick::default(), |c| c.apply(raw))
 }
 
 fn random() -> io::Result<[u8; 16]> {
