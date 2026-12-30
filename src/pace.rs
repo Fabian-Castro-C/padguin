@@ -5,7 +5,7 @@ use std::time::Duration;
 /// How regularly reports arrive. This is not button-to-screen latency.
 #[derive(Debug, PartialEq)]
 pub struct Pace {
-    hz: f64,
+    pub hz: f64,
     median: Duration,
     p99: Duration,
     max: Duration,

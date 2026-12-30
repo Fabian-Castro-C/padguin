@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use std::io;
 use std::time::{Duration, Instant};
 
-use crate::l2cap::Socket;
+use super::l2cap::Socket;
 use crate::protocol::u16_at;
 
 const ERROR_RSP: u8 = 0x01;
