@@ -2,4 +2,5 @@
 
 pub mod att;
 pub mod l2cap;
+pub mod link;
 pub mod scan;

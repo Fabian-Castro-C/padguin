@@ -5,7 +5,7 @@ use std::io::{self, Read};
 use std::time::{Duration, Instant};
 
 use crate::bluetooth::att::{Client, find, invalid};
-use crate::bluetooth::l2cap::Socket;
+use crate::bluetooth::link;
 use crate::bluetooth::scan::Found;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
@@ -45,7 +45,7 @@ pub struct Controller {
 impl Controller {
     /// Connects without pairing, so the controller keeps its current host.
     pub fn connect(found: &Found) -> io::Result<Self> {
-        let socket = Socket::connect(found.adapter, found.address, CONNECT_TIMEOUT)?;
+        let socket = link::connect(found.adapter, found.address, CONNECT_TIMEOUT)?;
         let mut client = Client::new(socket)?;
         let all = client.characteristics()?;
         let input = find(&all, &UUID_INPUT)?;

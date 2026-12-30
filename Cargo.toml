@@ -1,3 +1,6 @@
+[workspace]
+members = ["link-helper"]
+
 [package]
 name = "sw2pad"
 version = "0.1.0"

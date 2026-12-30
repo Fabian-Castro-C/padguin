@@ -11,6 +11,7 @@ use crate::bluetooth::scan::{self, Found};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
+const INSTALL_HELPER: &str = "Install it with `sudo scripts/install-helper.sh`.";
 const SYNC_TIMEOUT: Duration = Duration::from_secs(60);
 
 fn wait_for_sync() -> Result<Found> {

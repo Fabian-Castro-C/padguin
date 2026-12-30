@@ -1,10 +1,10 @@
 //! Minimal L2CAP socket on the fixed ATT channel. All `unsafe` code lives here.
 #![allow(unsafe_code)]
 
-use std::io;
 use std::mem::size_of;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::time::{Duration, Instant};
+use std::{fmt, io};
 
 const BTPROTO_L2CAP: libc::c_int = 0;
 const SOL_BLUETOOTH: libc::c_int = 274;
@@ -27,6 +27,10 @@ impl Address {
             *byte = u8::from_str_radix(parts.next()?, 16).ok()?;
         }
         parts.next().is_none().then_some(Self { bytes, random })
+    }
+
+    pub fn kind(self) -> &'static str {
+        if self.random { "random" } else { "public" }
     }
 
     fn to_sockaddr(self) -> SockaddrL2 {
@@ -188,6 +192,13 @@ fn check(result: libc::c_int) -> io::Result<libc::c_int> {
     }
 }
 
+impl fmt::Display for Address {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let [a, b, c, d, e, g] = self.bytes;
+        write!(f, "{a:02X}:{b:02X}:{c:02X}:{d:02X}:{e:02X}:{g:02X}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,6 +212,7 @@ mod tests {
     fn parses_addresses() {
         let address = Address::parse("AA:BB:CC:00:11:22", false).unwrap();
         assert_eq!(address.bytes, [0xAA, 0xBB, 0xCC, 0x00, 0x11, 0x22]);
+        assert_eq!(address.to_string(), "AA:BB:CC:00:11:22");
         assert_eq!(
             address.to_sockaddr().bdaddr,
             [0x22, 0x11, 0x00, 0xCC, 0xBB, 0xAA]

@@ -19,8 +19,15 @@ type Properties = HashMap<String, OwnedVariant>;
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 #[derive(Debug, Clone, Copy)]
+pub struct Adapter {
+    /// The number in `hci0`.
+    pub index: u16,
+    pub address: Address,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct Found {
-    pub adapter: Address,
+    pub adapter: Adapter,
     pub address: Address,
     pub advertisement: Advertisement,
 }
@@ -28,7 +35,7 @@ pub struct Found {
 impl Found {
     /// True if the controller is paired with this computer and is calling it.
     pub fn is_calling_us(&self) -> bool {
-        self.advertisement.host == Some(self.adapter.bytes)
+        self.advertisement.host == Some(self.adapter.address.bytes)
     }
 }
 
@@ -47,8 +54,8 @@ pub fn find(timeout: Option<Duration>, accept: impl Fn(&Found) -> bool) -> Resul
 
 struct Scanner<'a> {
     objects: ObjectManagerProxy<'a>,
-    adapter: Proxy<'a>,
-    address: Address,
+    proxy: Proxy<'a>,
+    adapter: Adapter,
     /// Every device of this adapter lives under this path.
     prefix: String,
 }
@@ -65,32 +72,33 @@ impl<'a> Scanner<'a> {
             .into_iter()
             .find(|(_, p)| p.get("Powered").and_then(|v| bool::try_from(v).ok()) == Some(true))
             .ok_or("no powered Bluetooth adapter found")?;
-        let address = address(&properties).ok_or("the adapter has no valid address")?;
+        let adapter = Adapter {
+            index: adapter_index(&path).ok_or("the adapter has an unexpected name")?,
+            address: address(&properties).ok_or("the adapter has no valid address")?,
+        };
         let prefix = format!("{path}/");
-        let adapter = Proxy::new(bus, "org.bluez", path, "org.bluez.Adapter1").await?;
+        let proxy = Proxy::new(bus, "org.bluez", path, "org.bluez.Adapter1").await?;
 
         let filter = HashMap::from([
             ("Transport", Variant::from("le")),
             ("DuplicateData", true.into()),
         ]);
-        adapter
-            .call_method("SetDiscoveryFilter", &(filter,))
-            .await?;
+        proxy.call_method("SetDiscoveryFilter", &(filter,)).await?;
         Ok(Self {
             objects,
+            proxy,
             adapter,
-            address,
             prefix,
         })
     }
 
     async fn start(&self) -> Result<()> {
-        self.adapter.call_method("StartDiscovery", &()).await?;
+        self.proxy.call_method("StartDiscovery", &()).await?;
         Ok(())
     }
 
     async fn stop(&self) -> Result<()> {
-        self.adapter.call_method("StopDiscovery", &()).await?;
+        self.proxy.call_method("StopDiscovery", &()).await?;
         Ok(())
     }
 
@@ -122,7 +130,7 @@ impl<'a> Scanner<'a> {
             .filter(|(path, _)| path.starts_with(&self.prefix))
             .filter_map(|(_, device)| {
                 Some(Found {
-                    adapter: self.address,
+                    adapter: self.adapter,
                     address: address(device)?,
                     advertisement: advertisement(device)?,
                 })
@@ -146,6 +154,11 @@ async fn interfaces(
         .collect())
 }
 
+/// Turns `/org/bluez/hci0` into 0.
+fn adapter_index(path: &str) -> Option<u16> {
+    path.rsplit_once("/hci")?.1.parse().ok()
+}
+
 fn address(properties: &Properties) -> Option<Address> {
     let text = <&str>::try_from(properties.get("Address")?).ok()?;
     let kind = properties
@@ -161,4 +174,16 @@ fn advertisement(device: &Properties) -> Option<Advertisement> {
     let mut data = HashMap::<u16, OwnedVariant>::try_from(data).ok()?;
     let bytes = Vec::<u8>::try_from(data.remove(&COMPANY_ID)?).ok()?;
     Advertisement::parse(&bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_the_adapter_index() {
+        assert_eq!(adapter_index("/org/bluez/hci0"), Some(0));
+        assert_eq!(adapter_index("/org/bluez/hci12"), Some(12));
+        assert_eq!(adapter_index("/org/bluez"), None);
+    }
 }

@@ -1,0 +1,8 @@
+[package]
+name = "sw2pad-link"
+version = "0.1.0"
+edition = "2024"
+description = "Privileged helper that opens the Bluetooth link to one controller"
+
+[dependencies]
+libc = "0.2.192"

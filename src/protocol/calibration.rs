@@ -3,7 +3,7 @@
 use super::u12_pair_at;
 
 /// Share of the travel around the center that counts as "not touched".
-const DEADZONE: f32 = 0.05;
+const DEADZONE: f32 = 0.08;
 
 /// Where a stick's calibration lives in the controller's flash.
 #[derive(Debug, Clone, Copy)]
@@ -147,8 +147,8 @@ mod tests {
     #[test]
     fn ignores_small_drift_and_starts_from_zero() {
         let c = StickCalibration::default();
-        assert_eq!(c.apply((2048 + 60, 2048 - 30)), Stick::default());
-        let just_outside = c.apply((2048 + 80, 2048));
+        assert_eq!(c.apply((2048 + 90, 2048 - 60)), Stick::default());
+        let just_outside = c.apply((2048 + 125, 2048));
         assert!(just_outside.x > 0.0 && just_outside.x < 0.01);
     }
 }
