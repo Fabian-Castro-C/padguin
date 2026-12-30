@@ -19,13 +19,21 @@ pub fn helper_is_installed() -> bool {
 }
 
 pub fn connect(adapter: Adapter, peer: Address, timeout: Duration) -> io::Result<Socket> {
+    let socket = open_socket(adapter, peer, timeout)?;
+    // The console does this too. Without it, everything still works, but three
+    // controllers that vibrate at once run out of air time.
+    let _ = socket.use_2m_phy();
+    Ok(socket)
+}
+
+fn open_socket(adapter: Adapter, peer: Address, timeout: Duration) -> io::Result<Socket> {
     if !helper_is_installed() {
         // The kernel then opens the link itself, on its own terms.
         return Socket::connect(adapter.address, peer, timeout);
     }
     let mut attempt = 1;
     loop {
-        open(adapter.index, peer)?;
+        open_link(adapter.index, peer)?;
         // This is a race: about 15 ms after the link opens, the kernel offers it
         // to BlueZ, unless a socket like this one has already claimed it.
         match Socket::connect(adapter.address, peer, timeout) {
@@ -41,7 +49,7 @@ fn never_answered(e: &io::Error) -> bool {
     e.raw_os_error() == Some(libc::ENOSYS)
 }
 
-fn open(adapter: u16, peer: Address) -> io::Result<()> {
+fn open_link(adapter: u16, peer: Address) -> io::Result<()> {
     let output = Command::new(HELPER)
         .args([&adapter.to_string(), &peer.to_string(), peer.kind()])
         .stdin(Stdio::null())

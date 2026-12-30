@@ -10,6 +10,9 @@ const BTPROTO_L2CAP: libc::c_int = 0;
 const SOL_BLUETOOTH: libc::c_int = 274;
 const BT_SECURITY: libc::c_int = 4;
 const BT_SECURITY_LOW: u8 = 1;
+const BT_PHY: libc::c_int = 14;
+const BT_PHY_LE_2M_TX: u32 = 1 << 11;
+const BT_PHY_LE_2M_RX: u32 = 1 << 12;
 const ATT_CID: u16 = 4;
 
 /// A Bluetooth LE address, stored in the usual display order.
@@ -67,17 +70,7 @@ impl Socket {
         let socket = Self(unsafe { OwnedFd::from_raw_fd(fd) });
 
         // `struct bt_security { level, key_size }`
-        let security = [BT_SECURITY_LOW, 0];
-        // SAFETY: the pointer and length describe `security`, which outlives the call.
-        check(unsafe {
-            libc::setsockopt(
-                fd,
-                SOL_BLUETOOTH,
-                BT_SECURITY,
-                security.as_ptr().cast(),
-                security.len() as libc::socklen_t,
-            )
-        })?;
+        socket.set_option(BT_SECURITY, &[BT_SECURITY_LOW, 0])?;
 
         let len = size_of::<SockaddrL2>() as libc::socklen_t;
         let address = local.to_sockaddr();
@@ -94,6 +87,27 @@ impl Socket {
         socket.wait(libc::POLLOUT, Instant::now() + timeout)?;
         socket.take_error()?;
         Ok(socket)
+    }
+
+    /// Switches the link from 1 to 2 Mbit/s, which leaves room for more links.
+    ///
+    /// Fails on kernels that cannot do it for a single link.
+    pub fn use_2m_phy(&self) -> io::Result<()> {
+        self.set_option(BT_PHY, &(BT_PHY_LE_2M_TX | BT_PHY_LE_2M_RX).to_ne_bytes())
+    }
+
+    fn set_option(&self, name: libc::c_int, value: &[u8]) -> io::Result<()> {
+        // SAFETY: the pointer and length describe `value`.
+        check(unsafe {
+            libc::setsockopt(
+                self.0.as_raw_fd(),
+                SOL_BLUETOOTH,
+                name,
+                value.as_ptr().cast(),
+                value.len() as libc::socklen_t,
+            )
+        })?;
+        Ok(())
     }
 
     pub fn send(&self, data: &[u8]) -> io::Result<()> {
