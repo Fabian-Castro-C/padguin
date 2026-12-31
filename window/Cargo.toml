@@ -2,6 +2,7 @@
 name = "sw2pad-window"
 version = "0.1.0"
 edition = "2024"
+license = "GPL-3.0-or-later"
 # Each file in `tests` belongs to the module with the same name in `src`.
 autotests = false
 
