@@ -1,0 +1,18 @@
+// Adds a button to copy each block of commands.
+const { copy, copied } = document.querySelector("script[data-copy]").dataset;
+
+for (const block of document.querySelectorAll("pre")) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.textContent = copy;
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(block.querySelector("code").innerText.trimEnd());
+    button.textContent = copied;
+    setTimeout(() => (button.textContent = copy), 1500);
+  });
+  const frame = document.createElement("div");
+  frame.className = "code";
+  block.replaceWith(frame);
+  frame.append(block, button);
+}

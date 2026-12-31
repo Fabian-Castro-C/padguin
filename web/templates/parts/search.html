@@ -1,0 +1,4 @@
+<dialog class="search" aria-label="{{ trans(key='search_help', lang=lang) }}" data-index="{{ get_url(path='search_index.' ~ lang ~ '.json') }}" data-none="{{ trans(key='search_none', lang=lang) }}">
+<div class="field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/></svg><input type="search" placeholder="{{ trans(key='search_help', lang=lang) }}" aria-label="{{ trans(key='search_help', lang=lang) }}" autocomplete="off" spellcheck="false"><button type="button" data-close>{{ trans(key="close", lang=lang) }}</button></div>
+<ol aria-live="polite"></ol>
+</dialog>

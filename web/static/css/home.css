@@ -1,0 +1,39 @@
+@import url("prose.css");
+
+.home { overflow: clip; }
+.home > section { padding: clamp(40px, 5vw, 72px) var(--side-room); }
+.home h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero.hero { padding-top: clamp(28px, 4vw, 56px); }
+.hero::before { content: ""; position: absolute; z-index: -1; right: -6%; top: 2%; width: 70%; aspect-ratio: 1; background: radial-gradient(closest-side, var(--glow), transparent); }
+.pitch { display: grid; gap: 20px; }
+.pitch h1 { font-size: clamp(2.3rem, 5vw, 3.9rem); line-height: 1.02; letter-spacing: -0.04em; }
+.pitch p { max-width: 34em; color: var(--dim); font-size: 1.12rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.window { display: grid; gap: 32px; }
+.window > div:first-child { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px clamp(32px, 5vw, 72px); align-items: baseline; }
+.window p { color: var(--dim); font-size: 1.08rem; }
+.shot img { width: 100%; border: 1px solid var(--line); border-radius: var(--round); box-shadow: 0 30px 70px light-dark(#0b102024, #0007); }
+
+.holds { display: grid; gap: 28px; }
+.holds ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); list-style: none; }
+.holds li { display: grid; gap: 8px; align-content: start; }
+.holds h3 { margin-top: 8px; font-size: 1.15rem; }
+.holds p { color: var(--dim); }
+.stage { display: flex; align-items: center; justify-content: center; gap: 4%; height: 250px; padding: 22px; border-radius: var(--round); background: radial-gradient(circle at 50% 45%, var(--glow), var(--panel) 70%); overflow: hidden; }
+.stage img { min-width: 0; max-height: 100%; object-fit: contain; }
+.holds li:nth-child(2) .stage { flex-direction: column; gap: 6%; }
+.holds li:nth-child(2) .stage img { max-height: 47%; }
+
+.home > .more { padding-top: 0; }
+@media (min-width: 860px) {
+  .more table { display: table; table-layout: fixed; }
+}
+
+@media (max-width: 860px) {
+  .hero, .window > div:first-child { grid-template-columns: minmax(0, 1fr); }
+  .holds ul { grid-template-columns: minmax(0, 1fr); }
+  .hero::before { width: 120%; top: 30%; right: -10%; }
+}

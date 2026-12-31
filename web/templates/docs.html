@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ get_url(path='css/docs.css', cachebust=true) }}">
+<script type="module" src="{{ get_url(path='js/copy.js', cachebust=true) }}" data-copy="{{ trans(key='copy', lang=lang) }}" data-copied="{{ trans(key='copied', lang=lang) }}"></script>
+{% endblock styles %}
+{% block content %}
+{% set docs = get_section(path="docs/_index.md", lang=lang) -%}
+<div class="docs">
+<nav class="pages" aria-label="{{ trans(key='docs', lang=lang) }}">
+<button type="button" data-pages aria-expanded="false">{{ trans(key="pages", lang=lang) }}</button>
+<div>
+{% for group in config.extra.groups -%}
+<h2>{{ trans(key=group, lang=lang) }}</h2>
+<ul>
+{% for p in docs.pages %}{% if p.extra.group == group -%}
+<li><a href="{{ p.permalink }}"{% if current_path == p.path %} aria-current="page"{% endif %}>{{ p.title }}</a></li>
+{% endif %}{% endfor -%}
+</ul>
+{% endfor -%}
+</div>
+</nav>
+{% block article %}{% endblock article %}
+</div>
+{% endblock content %}

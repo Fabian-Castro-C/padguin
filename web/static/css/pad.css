@@ -1,0 +1,79 @@
+/* The controller of the home page. One unit is a thousandth of its width. */
+.demo { display: grid; gap: clamp(14px, 2vw, 22px); min-width: 0; }
+.pad { position: relative; container-type: inline-size; aspect-ratio: 1000 / 740; filter: drop-shadow(0 26px 34px light-dark(#0b10201f, #0009)); }
+.pad > svg, .pad > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pad > svg { overflow: visible; }
+.pad > svg path { fill: url(#case); stroke: #ffffff38; stroke-width: 1.8; }
+.pad > svg path.held { fill: #4cc3ee; }
+.pad > .cross { left: 31.1%; top: 37.97%; width: 14.2%; height: auto; }
+
+.pad button {
+  --u: 0.1cqw;
+  position: absolute;
+  left: calc((var(--x) - var(--w) / 2) * var(--u));
+  top: calc((var(--y) - var(--h) / 2) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--r, 500) * var(--u));
+  background: none;
+  color: #dfe2e7;
+  font-weight: 600;
+  line-height: 1;
+  touch-action: manipulation;
+}
+/* Larger than it looks, for fingers. */
+.pad button::before { content: ""; position: absolute; inset: calc(-7 * var(--u)); }
+.pad button:focus-visible { outline: calc(4 * var(--u)) solid #fff; outline-offset: calc(5 * var(--u)); }
+.pad .chosen { outline: calc(4 * var(--u)) solid #4cc3ee; outline-offset: calc(5 * var(--u)); }
+
+.pad .key {
+  background: linear-gradient(#484c54, #2a2c31 45%, #17181b);
+  box-shadow: inset 0 0 0 calc(1.6 * var(--u)) #ffffff30, 0 calc(5 * var(--u)) calc(9 * var(--u)) #000a;
+  font-size: calc(min(var(--w), 54) * 0.45 * var(--u));
+}
+.pad .key svg { width: 66%; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pad .key svg path { fill: none; stroke: currentColor; }
+.pad .key svg .heavy { stroke-width: 3.2; }
+.pad .key svg .solid { fill: currentColor; }
+.pad .key.behind { background: #0003; box-shadow: inset 0 0 0 calc(2 * var(--u)) #ffffff40; }
+.pad .key.behind.chosen { outline-color: #ff8a72; }
+.pad .key:hover, .pad .arm:hover { filter: brightness(1.3); }
+.pad .held, .pad .key:active { background: linear-gradient(#7bd8f8, #2fa9d6); color: #04222d; }
+
+.pad .shoulder { font-size: calc(21 * var(--u)); }
+.pad .shoulder.chosen { outline-offset: 0; border-radius: calc(12 * var(--u)); }
+.pad .shoulder.held { background: none; }
+
+.pad .stick { --lean-x: 0; --lean-y: 0; }
+.pad .stick::before { inset: calc(12 * var(--u)); }
+.pad .stick img { width: 100%; height: 100%; transform: translate(calc(var(--lean-x) * 13%), calc(var(--lean-y) * 13%)); }
+.pad .stick.chosen { outline-offset: calc(-18 * var(--u)); }
+.pad .stick.held { background: radial-gradient(#4cc3ee 52%, transparent 53%); }
+.pad .stick.held img { opacity: 0.6; }
+.pad .arm { --r: 6; }
+.pad .arm.chosen { outline-offset: calc(-2 * var(--u)); }
+.pad .arm.held { background: #4cc3eec0; }
+
+.demo figcaption { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px 28px; }
+.modes { display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.modes span { padding: 0 10px; color: var(--dim); }
+.modes label { position: relative; padding: 7px 13px; border-radius: 9px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.modes label:hover { background: var(--raised); }
+.modes label:has(:checked) { background: var(--blue); color: var(--on-blue); }
+.modes label:has(:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.reading { display: flex; gap: 28px; }
+.reading dt { color: var(--dim); font-size: 0.88rem; }
+.reading dd { font-size: 1.3rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.01em; }
+.reading div:last-child { min-width: 7.5em; }
+.reading dd.nothing { color: var(--dim); }
+.hint { grid-column: 1 / -1; color: var(--dim); font-size: 0.92rem; }
+
+@media (max-width: 560px) {
+  .demo figcaption { grid-template-columns: 1fr; }
+  .modes { justify-content: space-between; }
+  .modes span { padding: 0 6px; }
+  .modes label { padding: 7px 9px; }
+}

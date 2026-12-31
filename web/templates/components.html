@@ -1,0 +1,13 @@
+{# A picture of the window, in the theme that the visitor uses. #}
+{% component window(page, alt) -%}
+<div class="shot">
+{% for theme in ["dark", "light"] -%}
+<img class="only-{{ theme }}" src="{{ get_url(path='img/window-' ~ page ~ '-' ~ theme ~ '.webp') }}" alt="{{ alt }}" width="1800" height="1161" loading="lazy" decoding="async">
+{%- endfor %}
+</div>
+{%- endcomponent %}
+
+{# A drawing of a controller. #}
+{% component drawing(name, alt, width = 900, height = 360) -%}
+<img class="drawing" src="{{ get_url(path='img/' ~ name ~ '.webp') }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
+{%- endcomponent %}

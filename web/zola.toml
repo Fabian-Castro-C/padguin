@@ -1,0 +1,102 @@
+base_url = "https://fabian-castro-c.github.io/sw2pad"
+title = "sw2pad"
+description = "Use Nintendo Switch 2 controllers on Linux, as gamepads that Steam and your games already know."
+default_language = "en"
+build_search_index = true
+minify_html = true
+
+[markdown]
+github_alerts = true
+insert_anchor_links = "right"
+lazy_async_image = true
+
+[markdown.highlighting]
+error_on_missing_language = true
+light_theme = "github-light"
+dark_theme = "github-dark"
+# The page chooses it, so that the switch of the header also changes the code.
+add_color_scheme = false
+
+[search]
+index_format = "fuse_json"
+include_description = true
+
+[extra]
+repository = "https://github.com/Fabian-Castro-C/sw2pad"
+languages = [{ code = "en", name = "English" }, { code = "es", name = "Español" }]
+groups = ["start", "use", "reference"]
+
+[translations]
+docs = "Documentation"
+menu = "Menu"
+pages = "All the pages"
+start = "Start"
+use = "Use"
+reference = "Reference"
+search = "Search"
+search_help = "Search the documentation"
+search_none = "Nothing found. Try another word."
+close = "Close"
+theme = "Change between light and dark"
+language = "Language"
+on_this_page = "On this page"
+previous = "Previous"
+next = "Next"
+skip = "Skip to the content"
+copy = "Copy"
+copied = "Copied"
+anchor = "Link to this section"
+source = "Source code"
+license = "Free software, under the GPL 3 or later."
+disclaimer = "Not affiliated with Nintendo, Sony, Microsoft or Valve."
+lost = "This page does not exist"
+lost_help = "It may have moved. Search for it, or start from the documentation."
+pad_sees = "The game sees"
+pad_you = "You press"
+pad_gets = "The game gets"
+pad_nothing = "Nothing yet"
+pad_hint = "Click a button. If you have a gamepad connected, use it: it lights up here too."
+pad_live = "Showing your gamepad."
+pad_label = "Pro Controller 2"
+
+[languages.es]
+title = "sw2pad"
+description = "Usa los controles de Nintendo Switch 2 en Linux, como mandos que Steam y tus juegos ya conocen."
+build_search_index = true
+
+[languages.es.search]
+index_format = "fuse_json"
+include_description = true
+
+[languages.es.translations]
+docs = "Documentación"
+menu = "Menú"
+pages = "Todas las páginas"
+start = "Empezar"
+use = "Usar"
+reference = "Referencia"
+search = "Buscar"
+search_help = "Buscar en la documentación"
+search_none = "No hay resultados. Prueba con otra palabra."
+close = "Cerrar"
+theme = "Cambiar entre claro y oscuro"
+language = "Idioma"
+on_this_page = "En esta página"
+previous = "Anterior"
+next = "Siguiente"
+skip = "Saltar al contenido"
+copy = "Copiar"
+copied = "Copiado"
+anchor = "Enlace a esta sección"
+source = "Código fuente"
+license = "Software libre, con licencia GPL 3 o posterior."
+disclaimer = "Sin relación con Nintendo, Sony, Microsoft ni Valve."
+lost = "Esta página no existe"
+lost_help = "Puede que haya cambiado de lugar. Búscala o parte desde la documentación."
+pad_sees = "El juego ve"
+pad_you = "Aprietas"
+pad_gets = "El juego recibe"
+pad_nothing = "Nada todavía"
+pad_hint = "Haz clic en un botón. Si tienes un mando conectado, úsalo: también se ilumina aquí."
+pad_live = "Mostrando tu mando."
+pad_label = "Pro Controller 2"

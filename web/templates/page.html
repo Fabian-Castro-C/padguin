@@ -1,0 +1,21 @@
+{% extends "docs.html" %}
+{% block title %}{{ page.title }} · sw2pad{% endblock title %}
+{% block description %}{{ page.description }}{% endblock description %}
+{% block languages %}{% for t in page.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
+{% block article %}
+<main id="content" class="prose">
+<h1>{{ page.title }}</h1>
+<p class="lead">{{ page.description }}</p>
+{{ page.content | safe }}
+<nav class="around">
+{% if page.lower %}<a rel="prev" href="{{ page.lower.permalink }}"><span>{{ trans(key="previous", lang=lang) }}</span>{{ page.lower.title }}</a>{% endif %}
+{% if page.higher %}<a rel="next" href="{{ page.higher.permalink }}"><span>{{ trans(key="next", lang=lang) }}</span>{{ page.higher.title }}</a>{% endif %}
+</nav>
+</main>
+{% if page.toc | length > 1 -%}
+<nav class="toc" aria-label="{{ trans(key='on_this_page', lang=lang) }}">
+<h2>{{ trans(key="on_this_page", lang=lang) }}</h2>
+<ul>{% for h in page.toc %}<li><a href="{{ h.permalink }}">{{ h.title }}</a></li>{% endfor %}</ul>
+</nav>
+{%- endif %}
+{% endblock article %}

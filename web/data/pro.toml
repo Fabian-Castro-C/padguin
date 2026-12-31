@@ -1,0 +1,201 @@
+# The Pro Controller 2 of the home page, drawn in a space of 1000 by 740.
+# `at` is the number of the button in the gamepad API of browsers.
+modes = [
+  { id = "ps5", name = "PS5" },
+  { id = "xbox", name = "Xbox" },
+  { id = "switch2", name = "Switch 2" },
+]
+
+[[shoulders]]
+id = "ZL"
+at = 6
+path = "M 356 70 L 346 20 C 344 12 339 9 331 9 C 296 10 264 16 238 27 C 204 42 180 70 164 122 L 210 150 Z"
+x = 268
+y = 43
+ps5 = "L2"
+xbox = "LT"
+
+[[shoulders]]
+id = "ZR"
+at = 7
+path = "M 644 70 L 654 20 C 656 12 661 9 669 9 C 704 10 736 16 762 27 C 796 42 820 70 836 122 L 790 150 Z"
+x = 732
+y = 43
+ps5 = "R2"
+xbox = "RT"
+
+[[shoulders]]
+id = "L"
+at = 4
+path = "M 384 96 L 378 62 C 377 55 372 52 364 52 C 314 53 272 58 240 68 C 192 84 156 120 130 192 L 180 224 Z"
+x = 284
+y = 80
+ps5 = "L1"
+xbox = "LB"
+
+[[shoulders]]
+id = "R"
+at = 5
+path = "M 616 96 L 622 62 C 623 55 628 52 636 52 C 686 53 728 58 760 68 C 808 84 844 120 870 192 L 820 224 Z"
+x = 716
+y = 80
+ps5 = "R1"
+xbox = "RB"
+
+[[sticks]]
+id = "L3"
+at = 10
+axis = 0
+x = 268
+y = 236
+ps5 = "L3"
+xbox = "LS"
+
+[[sticks]]
+id = "R3"
+at = 11
+axis = 2
+x = 618
+y = 352
+ps5 = "R3"
+xbox = "RS"
+
+[[arms]]
+id = "↑"
+at = 12
+x = 382
+y = 305
+
+[[arms]]
+id = "↓"
+at = 13
+x = 382
+y = 399
+
+[[arms]]
+id = "←"
+at = 14
+x = 335
+y = 352
+
+[[arms]]
+id = "→"
+at = 15
+x = 429
+y = 352
+
+[[keys]]
+id = "X"
+at = 3
+x = 732
+y = 176
+ps5 = "Triangle"
+ps5_es = "Triángulo"
+xbox = "Y"
+
+[[keys]]
+id = "Y"
+at = 2
+x = 672
+y = 236
+ps5 = "Square"
+ps5_es = "Cuadrado"
+xbox = "X"
+
+[[keys]]
+id = "A"
+at = 1
+x = 792
+y = 236
+ps5 = "Circle"
+ps5_es = "Círculo"
+xbox = "B"
+
+[[keys]]
+id = "B"
+at = 0
+x = 732
+y = 296
+ps5 = "Cross"
+ps5_es = "Cruz"
+xbox = "A"
+
+[[keys]]
+id = "−"
+icon = "M5 12h14"
+style = "heavy"
+at = 8
+x = 398
+y = 166
+w = 34
+ps5 = "Create"
+xbox = "View"
+
+[[keys]]
+id = "+"
+icon = "M5 12h14M12 5v14"
+style = "heavy"
+at = 9
+x = 602
+y = 166
+w = 34
+ps5 = "Options"
+xbox = "Menu"
+
+[[keys]]
+id = "Capture"
+at = 17
+x = 442
+y = 232
+w = 34
+round = 8
+icon = "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10"
+style = "solid"
+ps5 = "Touchpad"
+ps5_es = "Panel táctil"
+xbox = ""
+
+[[keys]]
+id = "Home"
+at = 16
+x = 558
+y = 232
+w = 36
+icon = "M4 11.500L12 4.500l8 7M6.500 10v9h11v-9"
+ps5 = "PS"
+xbox = "Xbox"
+
+[[keys]]
+id = "C"
+at = -1
+x = 500
+y = 420
+w = 36
+round = 9
+ps5 = "Mute"
+ps5_es = "Silencio"
+xbox = ""
+
+[[keys]]
+id = "GL"
+at = -1
+x = 122
+y = 566
+w = 62
+h = 104
+round = 24
+behind = true
+ps5 = ""
+xbox = ""
+
+[[keys]]
+id = "GR"
+at = -1
+x = 878
+y = 566
+w = 62
+h = 104
+round = 24
+behind = true
+ps5 = ""
+xbox = ""

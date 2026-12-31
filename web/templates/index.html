@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }}{% endblock title %}
+{% block styles %}
+<link rel="stylesheet" href="{{ get_url(path='css/pad.css', cachebust=true) }}">
+<link rel="stylesheet" href="{{ get_url(path='css/home.css', cachebust=true) }}">
+<script type="module" src="{{ get_url(path='js/pad.js', cachebust=true) }}"></script>
+<script type="module" src="{{ get_url(path='js/copy.js', cachebust=true) }}" data-copy="{{ trans(key='copy', lang=lang) }}" data-copied="{{ trans(key='copied', lang=lang) }}"></script>
+{% endblock styles %}
+{% block languages %}{% for t in section.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
+{% block content %}
+{% set x = section.extra -%}
+<main id="content" class="home">
+<section class="hero">
+<div class="pitch">
+<h1>{{ x.headline }}</h1>
+<p>{{ x.intro }}</p>
+<p class="actions"><a class="button" href="{{ get_url(path='@/docs/install.md', lang=lang) }}">{{ x.install }}</a> <a class="button quiet" href="{{ get_url(path='@/docs/_index.md', lang=lang) }}">{{ x.read }}</a></p>
+</div>
+{% include "parts/pad.html" %}
+</section>
+<section class="window">
+<div><h2>{{ x.window.title }}</h2><p>{{ x.window.text }}</p></div>
+{{ <window page="buttons" alt={x.window.alt} /> }}
+</section>
+<section class="holds">
+<h2>{{ x.holds.title }}</h2>
+<ul>
+{% for way in x.holds.ways -%}
+<li><div class="stage">{% for name in way.pictures %}<img src="{{ get_url(path='img/' ~ name ~ '.webp') }}" alt="" loading="lazy" decoding="async">{% endfor %}</div><h3>{{ way.title }}</h3><p>{{ way.text }}</p></li>
+{% endfor -%}
+</ul>
+</section>
+<section class="more prose">
+{{ section.content | safe }}
+</section>
+</main>
+{% endblock content %}

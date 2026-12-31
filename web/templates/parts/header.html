@@ -1,0 +1,21 @@
+<header class="top">
+<a class="brand" href="{{ get_url(path='@/_index.md', lang=lang) }}"><img src="{{ get_url(path='icon.svg') }}" alt="" width="28" height="28">sw2pad</a>
+<nav class="main" aria-label="{{ trans(key='menu', lang=lang) }}">
+<a href="{{ get_url(path='@/docs/_index.md', lang=lang) }}">{{ trans(key="docs", lang=lang) }}</a>
+<a href="{{ config.extra.repository }}">GitHub</a>
+</nav>
+<div class="tools">
+<button class="find" type="button" data-search hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/></svg><span>{{ trans(key="search", lang=lang) }}</span><kbd>/</kbd></button>
+{% block languages_menu -%}
+{% set here = page or section or null -%}
+<nav class="languages" aria-label="{{ trans(key='language', lang=lang) }}">
+{% for l in config.extra.languages -%}
+{% set_global to = get_url(path="@/_index.md", lang=l.code) -%}
+{% if here %}{% for t in here.translations %}{% if t.lang == l.code %}{% set_global to = t.permalink %}{% endif %}{% endfor %}{% endif -%}
+<a href="{{ to }}" hreflang="{{ l.code }}" lang="{{ l.code }}" title="{{ l.name }}"{% if l.code == lang %} aria-current="true"{% endif %}>{{ l.code | upper }}</a>
+{% endfor -%}
+</nav>
+{%- endblock languages_menu %}
+<button class="icon" type="button" data-theme-switch hidden aria-label="{{ trans(key='theme', lang=lang) }}" title="{{ trans(key='theme', lang=lang) }}"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.500M12 19.500V21M3 12h1.500M19.500 12H21M5.600 5.600l1.100 1.100M17.300 17.300l1.100 1.100M5.600 18.400l1.100-1.100M17.300 6.700l1.100-1.100"/></svg></button>
+</div>
+</header>

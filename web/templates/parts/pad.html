@@ -1,0 +1,34 @@
+{% set pad = load_data(path="data/pro.toml") -%}
+<figure class="demo" data-pad data-nothing="{{ trans(key='pad_nothing', lang=lang) }}" data-live="{{ trans(key='pad_live', lang=lang) }}">
+<div class="pad" role="group" aria-label="{{ trans(key='pad_label', lang=lang) }}">
+<svg viewBox="0 0 1000 740" aria-hidden="true"><defs><linearGradient id="case" x2="0" y2="1"><stop stop-color="#545861"/><stop offset="1" stop-color="#313339"/></linearGradient></defs>
+{% for s in pad.shoulders %}<path data-shape="{{ s.id }}" d="{{ s.path }}"/>{% endfor %}</svg>
+<img src="{{ get_url(path='img/pro.webp') }}" alt="" width="1400" height="1036">
+<img class="cross" src="{{ get_url(path='img/dpad.webp') }}" alt="" width="300" height="312">
+{% for s in pad.sticks -%}
+<button type="button" class="stick" data-key="{{ s.id }}" data-at="{{ s.at }}" data-axis="{{ s.axis }}" data-ps5="{{ s.ps5 }}" data-xbox="{{ s.xbox }}" data-switch2="{{ s.id }}" aria-label="{{ s.id }}" style="--x:{{ s.x }};--y:{{ s.y }};--w:150;--h:150"><img src="{{ get_url(path='img/stick.webp') }}" alt="" width="300" height="300"></button>
+{% endfor -%}
+{% for a in pad.arms -%}
+<button type="button" class="arm" data-key="{{ a.id }}" data-at="{{ a.at }}" data-ps5="{{ a.id }}" data-xbox="{{ a.id }}" data-switch2="{{ a.id }}" aria-label="{{ a.id }}" style="--x:{{ a.x }};--y:{{ a.y }};--w:47;--h:47"></button>
+{% endfor -%}
+{% for s in pad.shoulders -%}
+<button type="button" class="shoulder" data-key="{{ s.id }}" data-at="{{ s.at }}" data-ps5="{{ s.ps5 }}" data-xbox="{{ s.xbox }}" data-switch2="{{ s.id }}" style="--x:{{ s.x }};--y:{{ s.y - 5 }};--w:190;--h:38">{{ s.id }}</button>
+{% endfor -%}
+{% for k in pad.keys -%}
+{% set w = k?.w or 54 -%}
+<button type="button" class="key{% if k?.behind %} behind{% endif %}" data-key="{{ k.id }}" data-at="{{ k.at }}" data-ps5="{{ k?.ps5_es or k.ps5 if lang == "es" else k.ps5 }}" data-xbox="{{ k.xbox }}" data-switch2="{{ k.id }}" aria-label="{{ k.id }}" style="--x:{{ k.x }};--y:{{ k.y }};--w:{{ w }};--h:{{ k?.h or w }}{% if k?.round %};--r:{{ k.round }}{% endif %}">{% if k?.icon %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ k.icon }}"{% if k?.style %} class="{{ k.style }}"{% endif %}/></svg>{% else %}{{ k.id }}{% endif %}</button>
+{% endfor -%}
+</div>
+<figcaption>
+<div class="modes" role="radiogroup" aria-label="{{ trans(key='pad_sees', lang=lang) }}"><span>{{ trans(key="pad_sees", lang=lang) }}</span>
+{% for m in pad.modes -%}
+<label><input type="radio" name="mode" value="{{ m.id }}"{% if loop.first %} checked{% endif %}>{{ m.name }}</label>
+{% endfor -%}
+</div>
+<dl class="reading" aria-live="polite">
+<div><dt>{{ trans(key="pad_you", lang=lang) }}</dt><dd data-you>B</dd></div>
+<div><dt>{{ trans(key="pad_gets", lang=lang) }}</dt><dd data-gets>{{ "Cruz" if lang == "es" else "Cross" }}</dd></div>
+</dl>
+<p class="hint" data-hint>{{ trans(key="pad_hint", lang=lang) }}</p>
+</figcaption>
+</figure>

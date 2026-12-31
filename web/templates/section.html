@@ -1,0 +1,18 @@
+{% extends "docs.html" %}
+{% block title %}{{ section.title }} · sw2pad{% endblock title %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block languages %}{% for t in section.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
+{% block article %}
+<main id="content" class="prose">
+<h1>{{ section.title }}</h1>
+{{ section.content | safe }}
+{% for group in config.extra.groups -%}
+<h2>{{ trans(key=group, lang=lang) }}</h2>
+<ul class="index">
+{% for p in section.pages %}{% if p.extra.group == group -%}
+<li><a href="{{ p.permalink }}"><strong>{{ p.title }}</strong><span>{{ p.description }}</span></a></li>
+{% endif %}{% endfor -%}
+</ul>
+{% endfor -%}
+</main>
+{% endblock article %}
