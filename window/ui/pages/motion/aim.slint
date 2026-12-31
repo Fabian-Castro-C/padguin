@@ -3,7 +3,11 @@ import { Choice } from "../../parts/choice.slint";
 import { Theme } from "../../theme.slint";
 import { State, Do, Kind } from "../../data.slint";
 import { Controller } from "../../controller/controller.slint";
-import { Card, Stage, Speed, Heading, Help } from "parts.slint";
+import { Card, Heading, Help } from "../../parts/card.slint";
+import { Button } from "../../parts/button.slint";
+import { Pill } from "../../parts/pill.slint";
+import { Usual } from "../../parts/usual.slint";
+import { Stage, Speed } from "parts.slint";
 
 /// The controller that has to be turned, as the player holds it.
 component Scene inherits Stage {
@@ -31,6 +35,8 @@ component Scene inherits Stage {
 
 component Settings inherits VerticalLayout {
     in property <Kind> kind;
+    /// Shows every button that could be held.
+    private property <bool> chooses;
     padding: 20px;
     padding-top: 6px;
     spacing: 12px;
@@ -45,7 +51,20 @@ component Settings inherits VerticalLayout {
         alignment: start;
         Choice { options: ["Off", "While holding " + State.gyro-hold, "Always"]; chosen: State.gyro; pick(i) => { Do.set-gyro(i); } }
     }
+    if State.gyro == 1 && !root.chooses: HorizontalLayout {
+        alignment: start;
+        Button { text: "Hold another button"; clicked => { root.chooses = true; } }
+    }
+    if State.gyro == 1 && root.chooses: FlexboxLayout {
+        spacing: 6px;
+        for hold in State.holds: Pill {
+            text: hold.name;
+            on: hold.on;
+            clicked => { root.chooses = false; Do.set-gyro-hold(hold.bit); }
+        }
+    }
     Speed { value: State.gyro-speed; opacity: State.gyro > 0 ? 1 : 0.4; changed(value) => { Do.set-gyro-speed(value); } }
+    Usual { names: "mouse.gyro mouse.gyro_speed"; own: State.own-gyro; }
 }
 
 /// Moving the pointer by turning a controller in the air. Every controller can.

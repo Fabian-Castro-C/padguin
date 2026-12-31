@@ -21,6 +21,16 @@ pub fn path() -> io::Result<PathBuf> {
     Ok(folder.join("sw2pad/config.toml"))
 }
 
+/// Where the file is, the way people write it.
+pub fn shown_path() -> String {
+    let home = env::var_os("HOME").unwrap_or_default();
+    let path = path().unwrap_or_default();
+    match path.strip_prefix(home) {
+        Ok(rest) => Path::new("~").join(rest).display().to_string(),
+        Err(_) => path.display().to_string(),
+    }
+}
+
 /// An absent file is like an empty one.
 pub(super) fn read(path: &Path) -> io::Result<String> {
     match fs::read_to_string(path) {

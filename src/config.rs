@@ -22,7 +22,7 @@ use crate::remap::Remap;
 
 pub use change::Change;
 pub use choices::Choices;
-pub use file::{change, create, path, set_vibration};
+pub use file::{change, create, path, set_vibration, shown_path};
 pub use key::Key;
 pub use value::{keys, table_buttons};
 pub use watch::watch;

@@ -20,6 +20,13 @@ export struct Player {
     can-join: bool,
 }
 
+/// A button that can be held to move the pointer.
+export struct Hold {
+    bit: int,
+    name: string,
+    on: bool,
+}
+
 /// What a button does instead of its own job.
 export struct Change {
     bit: int,
@@ -81,10 +88,31 @@ export global State {
     in-out property <int> chosen;
     in-out property <int> page;
     in-out property <int> button: 25;
+    /// Shows the settings of the program instead of a player.
+    in-out property <bool> settings;
+    /// Whether the page with buttons is about a Joy-Con that slides on a table.
+    in-out property <bool> on-table;
+    /// Follows the desktop, dark or light.
+    in property <int> look;
+    /// Where the configuration is.
+    in property <string> file;
+    /// What everyone gets.
+    in property <string> usual-gamepad: "ps5";
+    /// Whether Joy-Con join on their own.
+    in property <bool> joins: true;
+    /// Readings per second of the chosen player.
+    in property <string> pace;
 
     /// Every game first, and then one per game with its own settings.
     in property <[string]> scopes: ["Every game"];
     in property <int> scope;
+    /// What the chosen game has of its own.
+    in property <bool> own-settings;
+    in property <bool> own-vibration;
+    in property <bool> own-table;
+    in property <bool> own-gyro;
+    /// Whether the user changed what buttons do on a table, for any game.
+    in property <bool> own-table-buttons;
     /// The game that is running, if any.
     in property <string> playing;
 
@@ -103,6 +131,8 @@ export global State {
     /// Which button that is on the chosen controller.
     in property <string> gyro-hold: "ZL";
     in property <float> gyro-speed: 1;
+    /// Those of the chosen player that can be held.
+    in property <[Hold]> holds;
     /// Whether emulators can read what players do.
     in property <bool> emulators: true;
     in property <int> emulators-port: 26760;
@@ -136,6 +166,17 @@ export global Do {
     callback set-gyro-speed(float);
     callback set-emulators(bool);
     callback set-emulators-port(string);
-    callback set-dark(bool);
+    /// The button with this number.
+    callback set-gyro-hold(int);
+    callback set-look(int);
+    callback set-usual-gamepad(string);
+    callback set-joins(bool);
+    /// Gives settings of a game back to what they are in the rest, by name.
+    callback forget(string);
+    callback forget-game();
+    callback open-file();
+    callback stop();
+    /// Shows the player again, after the window changed what it is about.
+    callback look-again();
     callback forget-problem();
 }

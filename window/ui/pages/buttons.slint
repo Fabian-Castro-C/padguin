@@ -1,8 +1,9 @@
 import { Theme } from "../theme.slint";
-import { State, Do, Player } from "../data.slint";
+import { State, Do, Player, Kind } from "../data.slint";
 import { Names, Target } from "../names.slint";
 import { Controller } from "../controller/controller.slint";
 import { Button } from "../parts/button.slint";
+import { Choice } from "../parts/choice.slint";
 import { SharedNote } from "../parts/note.slint";
 import { Room } from "../room.slint";
 
@@ -208,6 +209,15 @@ component Stage inherits VerticalLayout {
     in property <length> least: 260px;
     in property <bool> brief;
     spacing: 12px;
+    // The buttons of a Joy-Con have other jobs while it is a mouse.
+    if root.player.kind != Kind.pro: HorizontalLayout {
+        alignment: center;
+        Choice {
+            options: ["In your hands", "On a table"];
+            chosen: State.on-table ? 1 : 0;
+            pick(i) => { State.on-table = i == 1; Do.look-again(); }
+        }
+    }
     Rectangle {
         vertical-stretch: 1;
         min-height: root.least;
@@ -227,7 +237,8 @@ component Stage inherits VerticalLayout {
     // The choices below say the same.
     if State.changes.length == 0 && !root.brief: Text {
         height: 34px;
-        text: "Click a button, or press it on your controller, to change what it does.";
+        text: State.on-table ? "Click a button to change what it does while its Joy-Con is a mouse."
+            : "Click a button, or press it on your controller, to change what it does.";
         color: Theme.dim;
         font-size: 14px;
         horizontal-alignment: center;

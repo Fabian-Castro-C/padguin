@@ -1,9 +1,7 @@
 import { Kind } from "../data.slint";
 import { Room } from "../room.slint";
-import { SharedNote } from "../parts/note.slint";
 import { TableCard } from "motion/table.slint";
 import { AimCard } from "motion/aim.slint";
-import { EmulatorsCard } from "motion/emulators.slint";
 
 /// What the chosen controller can do by moving.
 export component MotionPage inherits VerticalLayout {
@@ -19,7 +17,6 @@ export component MotionPage inherits VerticalLayout {
     alignment: start;
     spacing: 12px;
 
-    SharedNote { }
     if root.beside: HorizontalLayout {
         spacing: root.gap;
         if root.slides: VerticalLayout {
@@ -39,9 +36,5 @@ export component MotionPage inherits VerticalLayout {
         spacing: root.gap;
         if root.slides: TableCard { kind: root.kind; unit: root.unit; }
         AimCard { kind: root.kind; unit: root.unit; }
-    }
-    VerticalLayout {
-        padding-top: root.gap - 12px;
-        EmulatorsCard { }
     }
 }

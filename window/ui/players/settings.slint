@@ -1,25 +1,28 @@
 import { Theme } from "../theme.slint";
-import { State, Do } from "../data.slint";
-import { Switch } from "../parts/switch.slint";
+import { State } from "../data.slint";
 
-component Setting inherits HorizontalLayout {
-    in property <string> text;
-    in property <bool> on;
-    callback toggled(bool);
-    spacing: 10px;
-    Text { text: root.text; color: Theme.ink; font-size: 13.5px; vertical-alignment: center; horizontal-stretch: 1; }
-    VerticalLayout {
-        alignment: center;
-        Switch { on: root.on; name: root.text; toggled(on) => { root.toggled(on); } }
+/// Opens what belongs to the program and not to a player.
+export component Gear inherits Rectangle {
+    height: 44px;
+    border-radius: 10px;
+    background: State.settings ? Theme.raised : touch.has-hover ? Theme.hover : transparent;
+    animate background { duration: Theme.quick; }
+    HorizontalLayout {
+        padding-left: 12px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("../icons/gear.svg"); width: 20px; height: 20px; colorize: Theme.ink; }
+        }
+        Text { text: "Settings"; color: Theme.ink; font-size: 14.5px; font-weight: 500; vertical-alignment: center; horizontal-stretch: 1; }
     }
-}
-
-/// What belongs to the program and not to a player.
-export component Settings inherits VerticalLayout {
-    padding: 10px;
-    spacing: 14px;
-    Setting { text: "Start with my session"; on: State.autostart; toggled(on) => { Do.set-autostart(on); } }
-    Setting { text: "Dark theme"; on: Theme.dark; toggled(on) => { Do.set-dark(on); } }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { State.settings = !State.settings; }
+    }
+    accessible-role: button;
+    accessible-label: "Settings";
+    accessible-action-default => { touch.clicked(); }
 }
 
 export component Hint inherits HorizontalLayout {

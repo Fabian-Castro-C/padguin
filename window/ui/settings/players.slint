@@ -1,0 +1,41 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Card, Heading, Help } from "../parts/card.slint";
+import { Pill } from "../parts/pill.slint";
+import { Row } from "row.slint";
+
+/// What every player gets, also those who come later.
+export component PlayersCard inherits Card {
+    private property <[{id: string, name: string}]> gamepads: [
+        { id: "ps5", name: "PS5" },
+        { id: "ps5haptics", name: "PS5 with haptics" },
+        { id: "ps4", name: "PS4" },
+        { id: "xbox", name: "Xbox 360" },
+        { id: "xboxone", name: "Xbox One" },
+        { id: "switch", name: "Switch" },
+        { id: "switch2", name: "Switch 2" },
+    ];
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        Heading { text: "Every player"; }
+        Help { text: "What games see from everyone, now and from now on. You can still choose another one for a player or for a game."; }
+        FlexboxLayout {
+            spacing: 6px;
+            opacity: State.running ? 1 : 0.4;
+            for gamepad in root.gamepads: Pill {
+                text: gamepad.name;
+                on: gamepad.id == State.usual-gamepad;
+                clicked => { Do.set-usual-gamepad(gamepad.id); }
+            }
+        }
+        Row {
+            name: "Join Joy-Con on their own";
+            help: "A left and a right one become one gamepad. If not, each one is held sideways.";
+            on: State.joins;
+            opacity: State.running ? 1 : 0.4;
+            toggled(on) => { Do.set-joins(on); }
+        }
+        if !State.running: Help { text: "Start sw2pad to change these."; }
+    }
+}

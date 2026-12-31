@@ -6,6 +6,7 @@
 
 mod actions;
 mod buttons;
+mod file;
 mod look;
 mod order;
 mod pictures;

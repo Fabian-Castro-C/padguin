@@ -1,0 +1,21 @@
+import { Theme } from "../theme.slint";
+import { Switch } from "../parts/switch.slint";
+
+/// Something that is on or off, and what that means.
+export component Row inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> help;
+    in property <bool> on;
+    callback toggled(bool);
+    spacing: 14px;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        spacing: 2px;
+        Text { text: root.name; color: Theme.ink; font-size: 15px; wrap: word-wrap; }
+        if root.help != "": Text { text: root.help; color: Theme.dim; font-size: 13.5px; wrap: word-wrap; }
+    }
+    VerticalLayout {
+        alignment: center;
+        Switch { on: root.on; name: root.name; toggled(on) => { root.toggled(on); } }
+    }
+}

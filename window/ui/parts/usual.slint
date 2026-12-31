@@ -1,0 +1,39 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { SharedNote } from "note.slint";
+
+/// Says whether a game has settings of its own, and goes back to the usual ones.
+export component Usual inherits HorizontalLayout {
+    /// Those that go back together, by their names in the configuration.
+    in property <string> names;
+    in property <bool> own;
+    alignment: start;
+    if State.scope == 0: SharedNote { }
+    if State.scope > 0 && !root.own: Text {
+        text: "The same as in every game.";
+        color: Theme.dim;
+        font-size: 13px;
+    }
+    if State.scope > 0 && root.own: Rectangle {
+        HorizontalLayout {
+            spacing: 6px;
+            VerticalLayout {
+                alignment: center;
+                Image { source: @image-url("../icons/undo.svg"); width: 14px; height: 14px; colorize: Theme.blue; }
+            }
+            Text {
+                text: "Only for this game. Use the usual one";
+                color: touch.has-hover ? Theme.ink : Theme.blue;
+                font-size: 13px;
+                vertical-alignment: center;
+            }
+        }
+        touch := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { Do.forget(root.names); }
+        }
+        accessible-role: button;
+        accessible-label: "Use the usual one";
+        accessible-action-default => { touch.clicked(); }
+    }
+}

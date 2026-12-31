@@ -8,11 +8,11 @@ use std::{io, mem};
 
 use slint::{EventLoopError, Weak};
 use sw2pad::commands;
-use sw2pad::config::{self, Change, Choices};
+use sw2pad::config::{self, Change, Choices, Key};
 use sw2pad::protocol::advertisement::Model;
 use sw2pad::request::Request;
 use sw2pad::status::{Player, Status};
-use sw2pad::{control, service};
+use sw2pad::{control, service, settings};
 
 use crate::show;
 use crate::ui::App;
@@ -31,9 +31,14 @@ pub enum Task {
     Join(usize),
     /// Changes the settings that are open.
     Change(Change),
+    /// Gives these back to what they usually are.
+    Forget(Vec<Key>),
+    /// Forgets everything that the open game has of its own.
+    ForgetGame,
     /// Opens the settings of a game, or those for every game.
     Open(Option<String>),
     Start,
+    Stop,
     Autostart(bool),
     Complain(String),
     ForgetProblem,
@@ -140,7 +145,7 @@ impl Worker {
     fn look(&mut self) {
         let status = control::send(&Request::Status);
         self.seen.running = status.is_ok() || control::is_running();
-        self.seen.status = status.unwrap_or_default();
+        self.seen.status = status.unwrap_or_else(|_| remembered());
         if Instant::now() >= self.read_due {
             self.read_due = Instant::now() + READ_EVERY;
             match Choices::read(self.seen.game.as_deref()) {
@@ -162,6 +167,11 @@ impl Worker {
         news.unwrap_or_default()
     }
 
+    /// Changes the settings that are open.
+    fn change(&self, change: &Change) -> io::Result<()> {
+        config::change(&config::path()?, self.seen.game.as_deref(), change)
+    }
+
     fn carry_out(&mut self, task: Task) -> io::Result<()> {
         let other = |e: Box<dyn std::error::Error>| io::Error::other(e.to_string());
         match task {
@@ -171,14 +181,22 @@ impl Worker {
                     .ok_or_else(|| io::Error::other("there is no other Joy-Con to join"))?;
                 control::send(&Request::Join(Some((player, partner)))).map(|_| ())
             }
-            Task::Change(change) => {
-                config::change(&config::path()?, self.seen.game.as_deref(), &change)
+            Task::Change(change) => self.change(&change),
+            Task::Forget(keys) => {
+                let mut changes = keys.into_iter().map(Change::Forget);
+                changes.try_for_each(|change| self.change(&change))
+            }
+            Task::ForgetGame => {
+                self.change(&Change::ForgetGame)?;
+                self.seen.game = None;
+                Ok(())
             }
             Task::Open(game) => {
                 self.seen.game = game;
                 Ok(())
             }
             Task::Start => commands::service::launch().map_err(other),
+            Task::Stop => commands::service::halt().map_err(other),
             Task::Autostart(on) => {
                 service::set_autostart(on)?;
                 self.seen.autostart = on;
@@ -190,6 +208,15 @@ impl Worker {
                 Ok(())
             }
         }
+    }
+}
+
+/// What a stopped sw2pad will start with.
+fn remembered() -> Status {
+    Status {
+        mode: settings::load(),
+        grip: settings::load(),
+        ..Status::default()
     }
 }
 

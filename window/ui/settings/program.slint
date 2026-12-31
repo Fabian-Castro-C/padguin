@@ -1,0 +1,56 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Card, Heading, Help } from "../parts/card.slint";
+import { Button } from "../parts/button.slint";
+import { Choice } from "../parts/choice.slint";
+import { Row } from "row.slint";
+
+/// Starting, stopping and what the program looks like.
+export component ProgramCard inherits Card {
+    /// Waits for a second click, because it disconnects everyone.
+    private property <bool> asks;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+        Heading { text: "sw2pad"; }
+        Row {
+            name: "Start when you log in";
+            help: "Your controllers work without opening anything.";
+            on: State.autostart;
+            toggled(on) => { Do.set-autostart(on); }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            Text { text: "Theme"; color: Theme.ink; font-size: 15px; }
+            HorizontalLayout {
+                alignment: start;
+                Choice { options: ["Automatic", "Dark", "Light"]; chosen: State.look; pick(i) => { Do.set-look(i); } }
+            }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            Text { text: "Configuration file"; color: Theme.ink; font-size: 15px; }
+            Help { text: State.file; wrap: char-wrap; }
+            HorizontalLayout {
+                alignment: start;
+                Button { text: "Open it"; icon: @image-url("../icons/file.svg"); clicked => { Do.open-file(); } }
+            }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            Help {
+                text: !State.running ? "sw2pad is stopped, so controllers do nothing."
+                    : root.asks ? "Every controller will disconnect. Stop it?"
+                    : "sw2pad keeps running when you close this window.";
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                if !State.running: Button { text: "Start"; filled: true; clicked => { Do.start(); } }
+                if State.running && !root.asks: Button { text: "Stop sw2pad"; icon: @image-url("../icons/off.svg"); clicked => { root.asks = true; } }
+                if State.running && root.asks: Button { text: "Stop"; filled: true; clicked => { root.asks = false; Do.stop(); } }
+                if State.running && root.asks: Button { text: "Cancel"; clicked => { root.asks = false; } }
+            }
+        }
+    }
+}

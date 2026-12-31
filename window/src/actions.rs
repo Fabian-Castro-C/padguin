@@ -16,11 +16,11 @@ use sw2pad::request::Request;
 
 use crate::ui::{App, Do, State};
 use crate::worker::Task;
-use crate::{buttons, look, show};
+use crate::{buttons, file, look, show};
 
 pub fn connect(app: &App, tasks: &Sender<Task>) {
     let does = app.global::<Do>();
-    let tasks = tasks.clone();
+    let (tasks, files) = (tasks.clone(), tasks.clone());
     // Fails only if the program is ending.
     let send = Rc::new(move |task: Task| drop(tasks.send(task)));
 
@@ -40,12 +40,29 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
     on!(on_start, |_app| Some(Task::Start));
     on!(on_set_autostart, |_app, on| Some(Task::Autostart(on)));
     on!(on_forget_problem, |_app| Some(Task::ForgetProblem));
-    on!(on_set_dark, |app, dark| {
-        let result = look::set_dark(&app, dark);
+    on!(on_stop, |_app| Some(Task::Stop));
+    on!(on_set_look, |app, place| {
+        let result = look::choose(&app, place);
         result.err().map(|e| Task::Complain(e.to_string()))
     });
+    on!(on_set_usual_gamepad, |_app, name| {
+        Mode::parse(&name).map(|mode| Task::Ask(Request::Mode(mode, None)))
+    });
+    on!(on_set_joins, |_app, on| {
+        Some(Task::Ask(if on {
+            Request::Join(None)
+        } else {
+            Request::Split(None)
+        }))
+    });
+    does.on_open_file(move || file::open(files.clone()));
 
+    on!(on_look_again, |app| {
+        show::choose_player(&app, app.global::<State>().get_chosen());
+        None
+    });
     on!(on_choose_player, |app, place| {
+        app.global::<State>().set_settings(false);
         show::choose_player(&app, place);
         None
     });
@@ -82,9 +99,20 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
         assign(&app, button, Some(target.to_string()))
     });
     on!(on_reset, |app, button| assign(&app, button, None));
-    on!(on_reset_all, |_app| Some(Task::Change(Change::Forget(
-        Key::Buttons
-    ))));
+    on!(on_reset_all, |app| {
+        let is_on_table = app.global::<State>().get_on_table();
+        Some(Task::Forget(vec![if is_on_table {
+            Key::TableButtons
+        } else {
+            Key::Buttons
+        }]))
+    });
+    on!(on_forget, |_app, names| {
+        Some(Task::Forget(
+            names.split(' ').filter_map(Key::parse).collect(),
+        ))
+    });
+    on!(on_forget_game, |_app| Some(Task::ForgetGame));
     on!(on_set_gamepad, |app, name| set_gamepad(&app, &name));
     on!(on_set_vibration, |_app, level| {
         Some(Task::Change(Change::Vibration(percent(level))))
@@ -103,6 +131,11 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
             _ => Gyro::Always,
         };
         Some(Task::Change(Change::Gyro(when)))
+    });
+    on!(on_set_gyro_hold, |app, button| {
+        let button = buttons::from_number(button);
+        let button = button.map(|b| show::configured(&app, b));
+        button.map(|b| Task::Change(Change::Gyro(Gyro::While(b))))
     });
     on!(on_set_gyro_speed, |_app, speed| {
         Some(Task::Change(Change::GyroSpeed(speed)))
@@ -124,11 +157,19 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
 }
 
 fn assign(app: &App, button: i32, target: Option<String>) -> Option<Task> {
-    let button = show::configured(app, buttons::from_number(button)?);
-    Some(Task::Change(match target {
-        Some(target) => Change::Button(button, target),
-        None => Change::Forget(Key::Button(button)),
-    }))
+    let button = buttons::from_number(button)?;
+    // On a table, it does not matter how a Joy-Con is held.
+    if app.global::<State>().get_on_table() {
+        return Some(match target {
+            Some(target) => Task::Change(Change::TableButton(button, target)),
+            None => Task::Forget(vec![Key::TableButton(button)]),
+        });
+    }
+    let button = show::configured(app, button);
+    Some(match target {
+        Some(target) => Task::Change(Change::Button(button, target)),
+        None => Task::Forget(vec![Key::Button(button)]),
+    })
 }
 
 /// A game remembers its gamepad in its settings, and a player theirs until they leave.

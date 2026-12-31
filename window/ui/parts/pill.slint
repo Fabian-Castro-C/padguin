@@ -1,0 +1,31 @@
+import { Theme } from "../theme.slint";
+
+/// One of many options, for lists that need more than one line.
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    height: 34px;
+    border-radius: 9px;
+    background: root.on ? Theme.blue : touch.has-hover ? Theme.hover : Theme.raised;
+    border-width: 1px;
+    border-color: root.on ? transparent : Theme.line;
+    animate background { duration: Theme.quick; }
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.text;
+            color: root.on ? Theme.on-blue : Theme.ink;
+            font-size: 14px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: radio-button;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+}

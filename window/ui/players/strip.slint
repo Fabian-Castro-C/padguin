@@ -2,7 +2,7 @@ import { Theme } from "../theme.slint";
 import { State } from "../data.slint";
 import { Button } from "../parts/button.slint";
 import { PlayerList } from "list.slint";
-import { Settings, Hint, Logo } from "settings.slint";
+import { Logo } from "settings.slint";
 
 /// The players above the page, for narrow windows.
 export component Strip inherits Rectangle {
@@ -14,29 +14,12 @@ export component Strip inherits Rectangle {
         x: 8px;
         width: root.width - 68px;
     }
-    more := Button {
+    Button {
         x: root.width - self.width - 14px;
         width: 38px;
-        icon: @image-url("../icons/more.svg");
+        icon: @image-url("../icons/gear.svg");
         name: "Settings";
-        clicked => { menu.show(); }
-    }
-    menu := PopupWindow {
-        x: root.width - self.width - 14px;
-        y: more.y + more.height + 6px;
-        width: Math.min(270px, root.width - 28px);
-        height: all.preferred-height;
-        close-policy: close-on-click-outside;
-        Rectangle {
-            border-radius: 12px;
-            border-width: 1px;
-            border-color: Theme.line;
-            background: Theme.panel;
-            all := VerticalLayout {
-                padding: 6px;
-                Settings { }
-                Hint { }
-            }
-        }
+        background: State.settings ? Theme.hover : transparent;
+        clicked => { State.settings = !State.settings; }
     }
 }

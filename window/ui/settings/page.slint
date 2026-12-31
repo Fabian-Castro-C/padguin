@@ -1,0 +1,59 @@
+import { Theme } from "../theme.slint";
+import { State } from "../data.slint";
+import { Room } from "../room.slint";
+import { Button } from "../parts/button.slint";
+import { Hint } from "../players/settings.slint";
+import { PlayersCard } from "players.slint";
+import { ProgramCard } from "program.slint";
+import { EmulatorsCard } from "emulators.slint";
+
+/// What belongs to the program, and not to a player nor to a game.
+export component SettingsPage inherits VerticalLayout {
+    in property <Room> room;
+    private property <bool> beside: root.room.width >= 640px;
+    spacing: 14px;
+    HorizontalLayout {
+        height: 40px;
+        Text { text: "Settings"; color: Theme.ink; font-size: root.beside ? 25px : 18px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 1; }
+        VerticalLayout {
+            alignment: center;
+            Button { icon: @image-url("../icons/close.svg"); name: "Close the settings"; clicked => { State.settings = false; } }
+        }
+    }
+    // In a low window, the wheel shows the rest.
+    Flickable {
+        vertical-stretch: 1;
+        interactive: false;
+        content-width: self.width;
+        content-height: Math.max(self.height, all.min-height);
+        all := VerticalLayout {
+            alignment: start;
+            padding-bottom: 20px;
+            spacing: 18px;
+            if root.beside: HorizontalLayout {
+                spacing: 18px;
+                VerticalLayout {
+                    alignment: start;
+                    horizontal-stretch: 1;
+                    preferred-width: 100px;
+                    spacing: 18px;
+                    PlayersCard { }
+                    EmulatorsCard { }
+                }
+                VerticalLayout {
+                    alignment: start;
+                    horizontal-stretch: 1;
+                    preferred-width: 100px;
+                    ProgramCard { }
+                }
+            }
+            if !root.beside: VerticalLayout {
+                spacing: 14px;
+                PlayersCard { }
+                ProgramCard { }
+                EmulatorsCard { }
+                Hint { }
+            }
+        }
+    }
+}

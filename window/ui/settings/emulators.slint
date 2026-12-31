@@ -1,7 +1,7 @@
-import { Switch } from "../../parts/switch.slint";
-import { Theme } from "../../theme.slint";
-import { State, Do } from "../../data.slint";
-import { Card, Heading, Help } from "parts.slint";
+import { Switch } from "../parts/switch.slint";
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Card, Heading, Help } from "../parts/card.slint";
 
 component Field inherits HorizontalLayout {
     in property <string> name;
@@ -55,12 +55,10 @@ export component EmulatorsCard inherits Card {
             VerticalLayout { alignment: center; Switch { on: State.emulators; name: "Motion for emulators"; toggled(on) => { Do.set-emulators(on); } } }
         }
         Help {
-            text: "Cemu, Dolphin and others can read how the first four players move, whatever gamepad games see. In the emulator, choose Cemuhook or DSU with this server."
-                + (State.scope > 0 ? " This is for every game." : "");
+            text: "Cemu, Dolphin and others can read how the first four players move, whatever gamepad games see. In the emulator, choose Cemuhook or DSU with this server.";
         }
-        HorizontalLayout {
-            alignment: start;
-            spacing: 18px;
+        FlexboxLayout {
+            spacing: 14px;
             opacity: State.emulators ? 1 : 0.4;
             Field { name: "Address"; value: "127.0.0.1"; size: 92px; read-only: true; }
             Field { name: "Port"; value: State.emulators-port; size: 74px; changed(port) => { Do.set-emulators-port(port); } }

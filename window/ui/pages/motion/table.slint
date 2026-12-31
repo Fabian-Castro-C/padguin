@@ -2,7 +2,10 @@ import { Picture } from "../../parts/picture.slint";
 import { Switch } from "../../parts/switch.slint";
 import { Theme } from "../../theme.slint";
 import { State, Do, Kind } from "../../data.slint";
-import { Card, Stage, Speed, Heading, Help } from "parts.slint";
+import { Button } from "../../parts/button.slint";
+import { Card, Heading, Help } from "../../parts/card.slint";
+import { Usual } from "../../parts/usual.slint";
+import { Stage, Speed } from "parts.slint";
 
 /// Sliding a Joy-Con on a table. Only they have the sensor for it.
 export component TableCard inherits Card {
@@ -27,11 +30,19 @@ export component TableCard inherits Card {
                 VerticalLayout { alignment: center; Switch { on: State.table; name: "Joy-Con as a mouse"; toggled(on) => { Do.set-table(on); } } }
             }
             Help {
-                text: root.kind == Kind.left ? "Stand it on a table, on its rail, and slide it. L clicks, ZL right-clicks, and the stick scrolls."
-                    : root.kind == Kind.right ? "Stand it on a table, on its rail, and slide it. R clicks, ZR right-clicks, and the stick scrolls."
-                    : "Stand either one on a table, on its rail, and slide it. L and R click, ZL and ZR right-click, and the stick scrolls.";
+                text: (root.kind == Kind.pair ? "Stand either one on a table, on its rail, and slide it. " : "Stand it on a table, on its rail, and slide it. ")
+                    + (State.own-table-buttons ? "Its buttons do what you chose, "
+                    : root.kind == Kind.left ? "L clicks, ZL right-clicks, "
+                    : root.kind == Kind.right ? "R clicks, ZR right-clicks, "
+                    : "L and R click, ZL and ZR right-click, ")
+                    + "and the stick scrolls.";
             }
             Speed { value: State.table-speed; opacity: State.table ? 1 : 0.4; changed(value) => { Do.set-table-speed(value); } }
+            HorizontalLayout {
+                alignment: start;
+                Button { text: "Change its buttons"; clicked => { State.on-table = true; State.page = 0; Do.look-again(); } }
+            }
+            Usual { names: "mouse.table mouse.table_speed"; own: State.own-table; }
         }
     }
 }

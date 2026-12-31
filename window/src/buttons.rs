@@ -79,6 +79,19 @@ pub fn label(name: &str) -> String {
     names.join(" + ")
 }
 
+/// Says which SL and SR, for a player who has two of each.
+pub fn full_label(player: &Player, button: Buttons) -> String {
+    let name = button.names()[0];
+    let side = ["Left", "Right"].into_iter().find(|side| {
+        let rest = name.strip_prefix(side);
+        rest.is_some_and(|rest| !rest.is_empty())
+    });
+    match side {
+        Some(side) if player.controllers.len() > 1 => format!("{side} {}", label(name)),
+        _ => label(name),
+    }
+}
+
 fn everything() -> Buttons {
     Buttons::ALL
         .iter()

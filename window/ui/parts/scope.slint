@@ -37,6 +37,8 @@ component Entry inherits Rectangle {
 /// Chooses whether changes are for every game or for one.
 export component Scope inherits Rectangle {
     height: 36px;
+    /// Whether the next click forgets the settings of the chosen game.
+    private property <bool> asks;
     // Needs a width.
     border-radius: 9px;
     border-width: 1px;
@@ -62,7 +64,7 @@ export component Scope inherits Rectangle {
     }
     touch := TouchArea {
         mouse-cursor: pointer;
-        clicked => { menu.show(); }
+        clicked => { root.asks = false; menu.show(); }
     }
     accessible-role: combobox;
     accessible-label: "Settings for";
@@ -90,6 +92,16 @@ export component Scope inherits Rectangle {
                     clicked => { Do.choose-scope(i); menu.close(); }
                 }
                 Rectangle { height: 9px; Rectangle { height: 1px; background: Theme.line; } }
+                if State.own-settings: Entry {
+                    text: root.asks ? "Click again to forget them" : "Forget the settings of this game";
+                    clicked => {
+                        if (root.asks) {
+                            Do.forget-game();
+                            menu.close();
+                        }
+                        root.asks = !root.asks;
+                    }
+                }
                 HorizontalLayout {
                     padding: 4px;
                     spacing: 6px;

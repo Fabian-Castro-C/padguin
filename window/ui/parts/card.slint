@@ -1,0 +1,23 @@
+import { Theme } from "../theme.slint";
+
+export component Card inherits Rectangle {
+    horizontal-stretch: 1;
+    min-width: 300px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.panel;
+}
+
+export component Heading inherits Text {
+    color: Theme.ink;
+    font-size: 17px;
+    font-weight: 600;
+    vertical-alignment: center;
+}
+
+export component Help inherits Text {
+    color: Theme.dim;
+    font-size: 14px;
+    wrap: word-wrap;
+}

@@ -5,6 +5,14 @@ import { Gauge } from "parts/battery.slint";
 import { Scope } from "parts/scope.slint";
 import { Room } from "room.slint";
 
+/// How many readings per second arrive. Less than 100 feels slow.
+component Pace inherits Text {
+    text: State.pace;
+    color: Theme.dim;
+    font-size: 13px;
+    vertical-alignment: center;
+}
+
 /// The chosen player and what can be done with their controllers.
 export component Header inherits HorizontalLayout {
     in property <Player> player;
@@ -21,8 +29,10 @@ export component Header inherits HorizontalLayout {
             alignment: start;
             spacing: 10px;
             for battery in root.player.batteries: Gauge { battery: battery; }
+            Pace { }
         }
     }
+    if !root.brief: HorizontalLayout { padding-right: 8px; Pace { } }
     VerticalLayout {
         alignment: center;
         HorizontalLayout {

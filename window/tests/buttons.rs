@@ -74,3 +74,18 @@ fn labels_are_short() {
     assert_eq!(label("L+LeftClick"), "L + Left click");
     assert_eq!(label("none"), "Nothing");
 }
+
+#[test]
+fn a_pair_has_two_of_some_buttons() {
+    let pair = player(&[LEFT, RIGHT]);
+    let own = (0..COUNT).map(|i| Buttons(1 << i));
+    let own = own.filter(|b| of(&pair).contains(*b));
+    let mut labels: Vec<_> = own.map(|b| full_label(&pair, b)).collect();
+    assert!(labels.contains(&"Left SL".to_string()) && labels.contains(&"Left".to_string()));
+    let count = labels.len();
+    labels.sort();
+    labels.dedup();
+    assert_eq!(labels.len(), count);
+    let rail = from_number(21).unwrap();
+    assert_eq!(full_label(&player(&[LEFT]), rail), "SL");
+}

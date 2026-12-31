@@ -1,8 +1,5 @@
 //! What the settings view lists.
 
-use std::env;
-use std::path::Path;
-
 use super::Around;
 use crate::config::{self, Choices, Key};
 use crate::grip::Grip;
@@ -115,7 +112,6 @@ fn of_the_program(around: Around) -> [Row; 4] {
         Grip::Joined => "join on their own",
         Grip::Separate => "stay separate",
     };
-    let path = config::path().map_or(String::new(), |path| short(&path));
     let mode = around.status.mode.label().to_string();
     [
         row(Item::Mode, "Gamepad for everyone", mode),
@@ -125,7 +121,7 @@ fn of_the_program(around: Around) -> [Row; 4] {
             "Start when you log in",
             on(around.autostart),
         ),
-        row(Item::File, "Configuration file", path),
+        row(Item::File, "Configuration file", config::shown_path()),
     ]
 }
 
@@ -181,15 +177,6 @@ fn value(key: Key, choices: &Choices, around: Around) -> String {
         (Key::Button(_) | Key::TableButton(_), None) => "itself".into(),
         (Key::Button(_) | Key::TableButton(_), Some(text)) if text == NOTHING => "nothing".into(),
         (_, text) => text.unwrap_or_default(),
-    }
-}
-
-/// The way people write it.
-fn short(path: &Path) -> String {
-    let home = env::var_os("HOME").unwrap_or_default();
-    match path.strip_prefix(home) {
-        Ok(rest) => Path::new("~").join(rest).display().to_string(),
-        Err(_) => path.display().to_string(),
     }
 }
 
