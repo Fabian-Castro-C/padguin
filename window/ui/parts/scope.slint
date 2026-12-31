@@ -20,7 +20,9 @@ component Entry inherits Rectangle {
                 source: @image-url("../icons/check.svg");
                 width: 15px;
                 height: 15px;
-                colorize: root.on ? Theme.blue : transparent;
+                colorize: Theme.blue;
+                // It keeps its place, so that every name starts at the same one.
+                visible: root.on;
             }
         }
         Text { text: root.text; color: Theme.ink; font-size: 14px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
