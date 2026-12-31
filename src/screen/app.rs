@@ -37,6 +37,9 @@ pub struct App {
 const PAIR: &str = "It will stop waking your console until you pair it there again. Pair?";
 const STOP: &str = "Every controller will disconnect. Stop sw2pad?";
 
+/// In percent.
+const VIBRATION_STEP: u8 = 10;
+
 impl App {
     pub fn new(autostart: bool) -> Self {
         Self {
@@ -51,7 +54,7 @@ impl App {
     /// Takes the latest status, or why there is none.
     pub fn refresh(&mut self, status: io::Result<Status>) {
         self.status = status.unwrap_or_else(|e| Status {
-            problem: Some(e.to_string()),
+            problems: vec![e.to_string()],
             ..Status::default()
         });
         let numbers = || self.status.players.iter().map(|p| p.number);
@@ -76,6 +79,10 @@ impl App {
             KeyCode::Char('q') => return Some(Action::Quit),
             KeyCode::Char('a') => return Some(Action::SetAutostart(!self.autostart)),
             KeyCode::Char('x') => self.message = Some(Message::Question(STOP, Action::Stop)),
+            KeyCode::Char(sign @ ('+' | '=' | '-')) => {
+                let level = self.status.vibration.step(sign != '-', VIBRATION_STEP);
+                return Some(Action::Ask(Request::Vibration(level)));
+            }
             KeyCode::Up => self.step(-1),
             KeyCode::Down => self.step(1),
             KeyCode::Esc if self.joining.is_some() => self.joining = None,

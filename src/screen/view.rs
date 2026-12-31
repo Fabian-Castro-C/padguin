@@ -10,13 +10,14 @@ use super::app::{App, Message};
 use crate::protocol::power::{FULL, Power};
 use crate::status::{Controller, Player};
 
-const KEYS: [(&str, &str); 9] = [
+const KEYS: [(&str, &str); 10] = [
     ("↑↓", "choose"),
     ("m", "gamepad"),
     ("M", "gamepad for all"),
     ("j", "join"),
     ("s", "split"),
     ("p", "pair"),
+    ("+-", "vibration"),
     ("a", "autostart"),
     ("x", "stop"),
     ("q", "close"),
@@ -32,9 +33,12 @@ pub fn draw(frame: &mut Frame, app: &App) {
     .areas(frame.area());
 
     let autostart = if app.autostart { "on" } else { "off" };
+    let game = app.status.game.iter().map(|g| format!(" Playing {g} "));
     let block = Block::bordered()
         .border_style(Style::new().dim())
         .title(" sw2pad ".bold())
+        .title(Line::from(game.collect::<String>()).right_aligned())
+        .title_bottom(format!(" vibration {} ", app.status.vibration))
         .title_bottom(Line::from(format!(" autostart {autostart} ")).right_aligned())
         .padding(Padding::uniform(1));
     frame.render_widget(players(app).block(block), body);
@@ -44,7 +48,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
 
 fn players(app: &App) -> Paragraph<'_> {
     let mut lines = Vec::new();
-    if let Some(problem) = &app.status.problem {
+    for problem in &app.status.problems {
         lines.extend([Line::from(problem.as_str()).red(), Line::default()]);
     }
     for player in &app.status.players {

@@ -10,6 +10,7 @@ fn survives_the_trip() {
         Request::Split(Some(3)),
         Request::Mode(Mode::Xbox, None),
         Request::Mode(Mode::Ps5, Some(2)),
+        Request::Vibration(Percent::new(70).unwrap()),
         Request::Pair(None),
         Request::Pair(Some(1)),
     ] {
@@ -28,6 +29,8 @@ fn rejects_what_makes_no_sense() {
         &["mode"],
         &["mode", "wii"],
         &["status", "1"],
+        &["vibration", "101"],
+        &["vibration", "-1"],
         &[],
     ] {
         assert_eq!(Request::parse(bad), None);

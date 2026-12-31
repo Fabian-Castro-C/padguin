@@ -2,6 +2,7 @@
 
 use crate::gamepad::Mode;
 use crate::named::Named;
+use crate::percent::Percent;
 
 /// Player numbers start at 1. Without them, a request applies to everyone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -11,6 +12,7 @@ pub enum Request {
     Join(Option<(usize, usize)>),
     Split(Option<usize>),
     Mode(Mode, Option<usize>),
+    Vibration(Percent),
     /// Makes controllers call this computer when a button wakes them.
     Pair(Option<usize>),
 }
@@ -26,6 +28,7 @@ impl Request {
             ["split", player] => Self::Split(Some(number(player)?)),
             ["mode", mode] => Self::Mode(Mode::parse(mode)?, None),
             ["mode", mode, player] => Self::Mode(Mode::parse(mode)?, Some(number(player)?)),
+            ["vibration", level] => Self::Vibration(Percent::parse(level)?),
             ["pair"] => Self::Pair(None),
             ["pair", player] => Self::Pair(Some(number(player)?)),
             _ => return None,
@@ -44,6 +47,7 @@ impl Request {
             Self::Join(Some((a, b))) => format!("join {a} {b}"),
             Self::Split(player) => with("split", player),
             Self::Mode(mode, player) => with(&format!("mode {}", mode.name()), player),
+            Self::Vibration(level) => format!("vibration {}", level.get()),
             Self::Pair(player) => with("pair", player),
         }
     }

@@ -4,14 +4,18 @@ use std::fmt;
 
 use crate::gamepad::Mode;
 use crate::named::Named;
+use crate::percent::Percent;
+use crate::profile::Game;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Status {
     pub players: Vec<Player>,
-    /// Why no controller can connect right now, if so.
-    pub problem: Option<String>,
+    /// What does not work right now.
+    pub problems: Vec<String>,
+    pub game: Option<Game>,
+    pub vibration: Percent,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -38,9 +42,13 @@ impl Status {
 
     /// One line per item. The controllers follow their player.
     pub fn encode(&self) -> String {
-        let mut lines = Vec::new();
-        if let Some(problem) = &self.problem {
-            lines.push(format!("problem {}", problem.replace('\n', " ")));
+        let one_line = |text: &str| text.replace('\n', " ");
+        let mut lines = vec![format!("vibration {}", self.vibration.get())];
+        let problems = self.problems.iter().map(|p| one_line(p));
+        lines.extend(problems.map(|p| format!("problem {p}")));
+        if let Some(Game { label, key }) = &self.game {
+            lines.push(format!("game {}", one_line(label)));
+            lines.extend(key.iter().map(|k| format!("rules {}", one_line(k))));
         }
         for player in &self.players {
             let joined = if player.joined { "joined" } else { "single" };
@@ -62,7 +70,15 @@ impl Status {
             let (kind, rest) = line.split_once(' ')?;
             let words: Vec<&str> = rest.split(' ').collect();
             match (kind, &words[..]) {
-                ("problem", _) => status.problem = Some(rest.to_string()),
+                ("vibration", [level]) => status.vibration = Percent::parse(level)?,
+                ("problem", _) => status.problems.push(rest.to_string()),
+                ("game", _) => {
+                    status.game = Some(Game {
+                        label: rest.to_string(),
+                        key: None,
+                    });
+                }
+                ("rules", _) => status.game.as_mut()?.key = Some(rest.to_string()),
                 ("player", [number, mode, joined]) => status.players.push(Player {
                     number: number.parse().ok()?,
                     mode: Mode::parse(mode)?,
@@ -85,8 +101,12 @@ impl Status {
 
 impl fmt::Display for Status {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let problem = self.problem.iter().map(|p| format!("  Problem: {p}"));
-        let mut lines: Vec<String> = problem.collect();
+        let problems = self.problems.iter().map(|p| format!("  Problem: {p}"));
+        let mut lines: Vec<String> = problems.collect();
+        lines.extend(self.game.iter().map(|g| format!("  Playing {g}")));
+        if self.vibration != Percent::FULL {
+            lines.push(format!("  Vibration at {}", self.vibration));
+        }
         for player in &self.players {
             let controllers: Vec<_> = player.controllers.iter().map(|c| c.to_string()).collect();
             let (number, mode) = (player.number, player.mode.label());
@@ -99,6 +119,17 @@ impl fmt::Display for Status {
             lines.push("  No controllers connected".into());
         }
         write!(f, "{}", lines.join("\n"))
+    }
+}
+
+impl fmt::Display for Game {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let note = if self.key.is_some() {
+            " with its own settings"
+        } else {
+            ""
+        };
+        write!(f, "{}{note}", self.label)
     }
 }
 

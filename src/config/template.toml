@@ -1,0 +1,21 @@
+# How sw2pad behaves. Changes apply as soon as you save this file.
+
+# How strong controllers vibrate, from 0 to 100.
+vibration = 100
+
+# Make a button act like another one of your controller, like several ("L+ZL"),
+# or like none ("none"). The rest keep doing what they do.
+#
+# A B X Y  L R ZL ZR  Up Down Left Right  Plus Minus Home Capture C
+# LStick RStick (or L3 R3)  GL GR  LeftSL LeftSR RightSL RightSR
+[buttons]
+# GL = "L3"
+# GR = "R3"
+
+# Changes for one game only. Use the name that sw2pad shows while you play it.
+# Spaces and capital letters do not matter.
+#
+# [games."Fall Guys"]
+# mode = "xbox"        # or "ps5"
+# vibration = 50
+# buttons.GL = "A"

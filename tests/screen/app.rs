@@ -1,5 +1,6 @@
 use super::*;
 use crate::gamepad::Mode;
+use crate::percent::Percent;
 use crate::status::Controller;
 
 const LEFT: Model = Model::JoyConLeft;
@@ -30,7 +31,7 @@ fn app(players: &[&[Model]]) -> App {
 fn show(app: &mut App, players: impl Iterator<Item = Player>) {
     app.refresh(Ok(Status {
         players: players.collect(),
-        problem: None,
+        ..Status::default()
     }));
 }
 
@@ -119,5 +120,24 @@ fn says_why_there_is_no_status() {
     let mut app = app(&[&[PRO]]);
     app.refresh(Err(io::Error::other("sw2pad is not running")));
     assert!(app.status.players.is_empty());
-    assert_eq!(app.status.problem.as_deref(), Some("sw2pad is not running"));
+    assert_eq!(app.status.problems, ["sw2pad is not running"]);
+}
+
+#[test]
+fn plus_and_minus_change_the_vibration() {
+    let percent = |n| Percent::new(n).unwrap();
+    let mut app = app(&[]);
+    // Works with nobody connected, and never goes past the ends.
+    for (now, sign, next) in [
+        (100, '-', 90),
+        (85, '-', 80),
+        (85, '+', 90),
+        (85, '=', 90),
+        (0, '-', 0),
+        (100, '+', 100),
+    ] {
+        app.status.vibration = percent(now);
+        let expected = ask(Request::Vibration(percent(next)));
+        assert_eq!(key(&mut app, sign), expected);
+    }
 }

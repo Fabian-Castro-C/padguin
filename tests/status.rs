@@ -27,7 +27,15 @@ fn sample() -> Status {
                 controllers: vec![controller(Model::ProController, true, "unknown")],
             },
         ],
-        problem: Some("no powered Bluetooth adapter found".into()),
+        problems: vec![
+            "no powered Bluetooth adapter found".into(),
+            "config.toml, line 3: oops".into(),
+        ],
+        game: Some(Game {
+            label: "Fall Guys".into(),
+            key: Some("fall guys".into()),
+        }),
+        vibration: Percent::new(80).unwrap(),
     }
 }
 
@@ -38,7 +46,11 @@ fn survives_the_trip() {
     }
     // A problem must not be able to add lines of its own.
     let tricky = Status {
-        problem: Some("bad\nplayer 1 ps5 single".into()),
+        problems: vec!["bad\nplayer 1 ps5 single".into()],
+        game: Some(Game {
+            label: "worse\nplayer 1 ps5 single".into(),
+            key: None,
+        }),
         ..Status::default()
     };
     assert_eq!(Status::parse(&tricky.encode()).unwrap().players, []);
@@ -46,7 +58,13 @@ fn survives_the_trip() {
 
 #[test]
 fn rejects_nonsense() {
-    for bad in ["hello", "player x ps5 single", "controller pro paired 9"] {
+    for bad in [
+        "hello",
+        "player x ps5 single",
+        "controller pro paired 9",
+        "rules x",
+        "vibration 101",
+    ] {
         assert_eq!(Status::parse(bad), None);
     }
 }
@@ -56,6 +74,9 @@ fn reads_well() {
     assert_eq!(
         sample().to_string(),
         "  Problem: no powered Bluetooth adapter found\n\
+         \x20 Problem: config.toml, line 3: oops\n\
+         \x20 Playing Fall Guys with its own settings\n\
+         \x20 Vibration at 80%\n\
          \x20 Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 44%, charging\n\
          \x20 Player 3 (Xbox): Pro Controller 2"
     );

@@ -10,6 +10,7 @@ use crate::layout;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 use crate::protocol::vibration::Rumble;
+use crate::remap::Remap;
 
 pub struct Device {
     pub(super) id: Id,
@@ -42,6 +43,9 @@ pub(super) struct Seat<G> {
     pub(super) pad: PadId,
     pub(super) gamepad: G,
     pub(super) mode: Mode,
+    /// What the player goes back to after a game that needs another one.
+    pub(super) usual_mode: Mode,
+    /// As the game wants it.
     pub(super) rumble: Rumble,
     /// Never empty. Has two only if joined, with the left Joy-Con first.
     pub(super) devices: Vec<Device>,
@@ -51,13 +55,14 @@ pub(super) struct Seat<G> {
 }
 
 impl<G: Gamepad> Seat<G> {
-    pub(super) fn update(&mut self) -> io::Result<()> {
-        let state = match &self.devices[..] {
+    pub(super) fn update(&mut self, remap: &Remap) -> io::Result<()> {
+        let mut state = match &self.devices[..] {
             [device] if !self.joined => layout::alone(device.model, &device.state),
             devices => devices
                 .iter()
                 .fold(State::default(), |all, d| layout::together(&all, &d.state)),
         };
+        state.buttons = remap.apply(state.buttons);
         self.gamepad.update(&state)
     }
 

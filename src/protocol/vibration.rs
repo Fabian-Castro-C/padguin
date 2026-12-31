@@ -4,6 +4,7 @@ use std::time::{Duration, Instant};
 
 use super::advertisement::Model;
 use super::uuid;
+use crate::percent::Percent;
 
 /// How hard a gamepad with two motors should shake.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -16,6 +17,13 @@ pub struct Rumble {
 
 impl Rumble {
     const NONE: Self = Self { strong: 0, weak: 0 };
+
+    pub fn scaled(self, level: Percent) -> Self {
+        Self {
+            strong: level.of(self.strong),
+            weak: level.of(self.weak),
+        }
+    }
 }
 
 /// Full strength could harm the controller. SDL uses the same limit.

@@ -9,10 +9,11 @@ use crate::bluetooth::link;
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
 use crate::players::{Device, Grip, NewPad, Players};
+use crate::profile::Profile;
 use crate::request::Request;
 use crate::settings::{self, Setting};
 use crate::status::Status;
-use crate::{control, radio};
+use crate::{config, control, radio};
 
 pub fn run() -> Result<Infallible> {
     let (sender, events) = channel();
@@ -27,8 +28,10 @@ pub fn run() -> Result<Infallible> {
     let mut server = Server {
         players: Players::new(gamepads(sender.clone()), settings::load(), mode),
         mode,
-        problem: None,
+        radio_problem: None,
+        config_problem: None,
     };
+    config::watch(sender.clone());
     radio::start(sender);
     loop {
         server.handle(events.recv()?)?;
@@ -52,7 +55,8 @@ struct Server {
     players: Players<Pad>,
     /// What the user wants for new players.
     mode: Mode,
-    problem: Option<String>,
+    radio_problem: Option<String>,
+    config_problem: Option<String>,
 }
 
 impl Server {
@@ -92,15 +96,16 @@ impl Server {
                 println!("{name} has a slow connection: {hz:.0} Hz instead of 133.\n");
             }
             Event::RadioFailed(reason) => {
-                if self.problem.as_ref() != Some(&reason) {
+                if self.radio_problem.as_ref() != Some(&reason) {
                     println!("Bluetooth is not working: {reason}. Trying again...\n");
                 }
-                self.problem = Some(reason);
+                self.radio_problem = Some(reason);
             }
             Event::RadioRecovered => {
                 println!("Bluetooth works again.\n");
-                self.problem = None;
+                self.radio_problem = None;
             }
+            Event::Configured { profile, problem } => self.configure(profile, problem)?,
             Event::Requested { request, reply } => {
                 let result = self.apply(request).map_err(|e| e.to_string());
                 if result.is_ok() && request != Request::Status {
@@ -134,6 +139,12 @@ impl Server {
                 }
                 Ok(())
             }
+            Request::Vibration(level) => {
+                let game = players.profile().game.as_ref();
+                let key = game.and_then(|g| g.key.as_deref());
+                config::set_vibration(&config::path()?, key, level)?;
+                players.set_vibration(level)
+            }
             // Without the helper, a paired controller may ignore this computer and
             // would no longer wake its console either.
             Request::Pair(_) if !link::helper_is_installed() => Err(io::Error::other(format!(
@@ -143,10 +154,33 @@ impl Server {
         }
     }
 
+    fn configure(&mut self, mut profile: Profile, problem: Option<String>) -> Result<()> {
+        if let Some(problem) = problem
+            .as_ref()
+            .filter(|p| self.config_problem.as_ref() != Some(p))
+        {
+            println!("Keeping the last good settings. {problem}\n");
+        }
+        self.config_problem = problem;
+        profile.mode = profile.mode.map(usable);
+        let is_new_game = profile.game != self.players.profile().game;
+        self.players.set_profile(profile)?;
+        if is_new_game {
+            println!("{}\n", self.status());
+        }
+        Ok(())
+    }
+
     fn status(&self) -> Status {
         Status {
             players: self.players.status(),
-            problem: self.problem.clone(),
+            problems: [&self.radio_problem, &self.config_problem]
+                .into_iter()
+                .flatten()
+                .cloned()
+                .collect(),
+            game: self.players.profile().game.clone(),
+            vibration: self.players.profile().vibration,
         }
     }
 

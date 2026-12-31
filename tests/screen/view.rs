@@ -21,14 +21,17 @@ fn app(status: &str) -> App {
 
 #[test]
 fn shows_players_and_batteries() {
-    let mut app = app("player 1 ps5 joined\n\
+    let mut app = app("vibration 80\n\
+                       game Fall Guys\n\
+                       rules fallguys\n\
+                       player 1 ps5 joined\n\
                        controller left paired 9\n\
                        controller right guest 1+\n\
                        player 2 xbox single\n\
                        controller pro paired unknown");
     app.press(KeyCode::Char('x'));
     let expected = "
- ┌ sw2pad ──────────────────────────────────────────────────────────────┐
+ ┌ sw2pad ───────────────────── Playing Fall Guys with its own settings ┐
  │                                                                      │
  │ ▸ Player 1  PS5 gamepad                                              │
  │     Joy-Con 2 (L)     ━━━━━━━━━ 100%                                 │
@@ -38,11 +41,11 @@ fn shows_players_and_batteries() {
  │     Pro Controller 2                                                 │
  │                                                                      │
  │                                                                      │
- └──────────────────────────────────────────────────────── autostart on ┘
+ └ vibration 80% ───────────────────────────────────────── autostart on ┘
  Every controller will disconnect. Stop sw2pad? (y/n)
 
  ↑↓ choose   m gamepad   M gamepad for all   j join   s split   p pair
- a autostart   x stop   q close";
+ +- vibration   a autostart   x stop   q close";
     assert_eq!(drawn(&app, 74, 15), expected.trim_start_matches('\n'));
 }
 

@@ -2,6 +2,7 @@ use std::sync::mpsc::{Receiver, channel};
 
 use super::*;
 use crate::controller::State;
+use crate::profile::Game;
 use crate::protocol::buttons::Buttons;
 
 #[derive(Default)]
@@ -233,4 +234,76 @@ fn tells_who_is_playing() {
     assert_eq!((status[0].number, status[0].joined), (2, true));
     let power: Vec<_> = status[0].controllers.iter().map(|c| c.power).collect();
     assert_eq!(power, [None, Power::decode("5")]);
+}
+
+fn profile(game: Option<&str>, mode: Option<Mode>) -> Profile {
+    Profile {
+        game: game.map(|label| Game {
+            label: label.into(),
+            key: None,
+        }),
+        mode,
+        ..Profile::default()
+    }
+}
+
+fn modes(players: &Players<FakePad>) -> Vec<Mode> {
+    players.status().iter().map(|p| p.mode).collect()
+}
+
+#[test]
+fn a_game_borrows_the_gamepad() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[PRO, PRO]);
+    players.set_mode(Mode::Xbox, Some(2)).unwrap();
+    let game = profile(Some("Game"), Some(Mode::Xbox));
+    players.set_profile(game).unwrap();
+    // It also applies to who arrives later.
+    let _inbox = connect(&mut players, 3, PRO);
+    assert_eq!(modes(&players), [Mode::Xbox; 3]);
+
+    players.set_profile(Profile::default()).unwrap();
+    assert_eq!(modes(&players), [Mode::Ps5, Mode::Xbox, Mode::Ps5]);
+}
+
+#[test]
+fn a_player_has_the_last_word_during_a_game() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[PRO]);
+    let mut game = profile(Some("Game"), Some(Mode::Xbox));
+    players.set_profile(game.clone()).unwrap();
+    players.set_mode(Mode::Ps5, Some(1)).unwrap();
+    // Other changes during the same game do not take it back.
+    game.vibration = Percent::new(50).unwrap();
+    players.set_profile(game).unwrap();
+    assert_eq!(modes(&players), [Mode::Ps5]);
+}
+
+#[test]
+fn buttons_change_right_away() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[PRO]);
+    press(&mut players, 1, Buttons::GL);
+    assert_eq!(held(&players, 1), Buttons::GL);
+    let buttons = toml_edit::de::from_str("GL = 'A'").unwrap();
+    players
+        .set_profile(Profile {
+            buttons,
+            ..Profile::default()
+        })
+        .unwrap();
+    assert_eq!(held(&players, 1), Buttons::A);
+}
+
+#[test]
+fn the_vibration_level_applies_to_what_is_already_shaking() {
+    let (mut players, inboxes) = with(Grip::Joined, &[PRO]);
+    let pad = players.seat(1).unwrap().pad;
+    let full = Rumble {
+        strong: 1000,
+        weak: 500,
+    };
+    players.rumble(pad, full);
+    assert_eq!(shaking(&inboxes[0]), Some(full));
+    for (level, strong, weak) in [(50, 500, 250), (0, 0, 0), (100, 1000, 500)] {
+        players.set_vibration(Percent::new(level).unwrap()).unwrap();
+        assert_eq!(shaking(&inboxes[0]), Some(Rumble { strong, weak }));
+    }
 }

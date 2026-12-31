@@ -2,16 +2,21 @@
 
 mod bluetooth;
 mod commands;
+mod config;
 mod control;
 mod controller;
 mod event;
 mod gamepad;
+mod games;
 mod layout;
 mod named;
 mod pace;
+mod percent;
 mod players;
+mod profile;
 mod protocol;
 mod radio;
+mod remap;
 mod request;
 mod screen;
 mod service;
@@ -36,6 +41,8 @@ Without a command, opens a screen to see and change everything.
   split [PLAYER]        Use the Joy-Con of a pair as two gamepads
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
   mode MODE [PLAYER]    Choose what games see: ps5 (has gyroscope) or xbox
+  vibration PERCENT     Choose how strong controllers vibrate
+  config                Change what buttons do, also for each game
   run                   Like start, but in this terminal
   probe [SECONDS]       Show what a controller sends and measure its pace
 
@@ -57,7 +64,8 @@ fn main() -> ExitCode {
             Ok(seconds @ 1..=3600) => commands::probe::run(Duration::from_secs(seconds)),
             _ => return usage(),
         },
-        ["status" | "join" | "split" | "mode", ..] => match Request::parse(&args) {
+        ["config"] => commands::config::run(),
+        ["status" | "join" | "split" | "mode" | "vibration", ..] => match Request::parse(&args) {
             Some(request) => commands::ask::run(&request),
             None => return usage(),
         },

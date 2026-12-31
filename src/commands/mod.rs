@@ -1,6 +1,7 @@
 //! One module per `sw2pad` subcommand.
 
 pub mod ask;
+pub mod config;
 pub mod pair;
 pub mod probe;
 pub mod run;

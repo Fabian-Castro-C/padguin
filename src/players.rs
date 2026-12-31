@@ -8,6 +8,8 @@ use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
 use crate::named::Named;
+use crate::percent::Percent;
+use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 use crate::protocol::vibration::Rumble;
@@ -41,6 +43,7 @@ pub struct Players<G> {
     grip: Grip,
     /// For new players.
     mode: Mode,
+    profile: Profile,
     create: Create<G>,
     last_pad: PadId,
 }
@@ -66,6 +69,7 @@ impl<G: Gamepad> Players<G> {
             seats: Vec::new(),
             grip,
             mode,
+            profile: Profile::default(),
             create: Box::new(create),
             last_pad: 0,
         }
@@ -90,7 +94,7 @@ impl<G: Gamepad> Players<G> {
             if seat.devices.is_empty() {
                 *place = None;
             } else {
-                seat.update()?;
+                seat.update(&self.profile.buttons)?;
             }
             return Ok(Some(model));
         }
@@ -101,7 +105,7 @@ impl<G: Gamepad> Players<G> {
         for seat in self.seats.iter_mut().flatten() {
             if let Some(device) = seat.devices.iter_mut().find(|d| d.id == id) {
                 device.state = state;
-                return seat.update();
+                return seat.update(&self.profile.buttons);
             }
         }
         Ok(())
@@ -112,7 +116,7 @@ impl<G: Gamepad> Players<G> {
         if let Some(seat) = self.seats.iter_mut().flatten().find(|s| s.pad == pad) {
             seat.rumble = rumble;
             for device in &seat.devices {
-                device.order(Order::Rumble(rumble));
+                device.order(Order::Rumble(rumble.scaled(self.profile.vibration)));
             }
         }
     }
@@ -213,16 +217,49 @@ impl<G: Gamepad> Players<G> {
             }
         };
         for player in players {
-            if self.seat(player).is_none_or(|s| s.mode == mode) {
-                continue;
-            }
-            let (pad, gamepad) = self.new_pad(player, mode)?;
             if let Some(seat) = &mut self.seats[player - 1] {
-                (seat.pad, seat.gamepad, seat.mode) = (pad, gamepad, mode);
-                seat.rumble = Rumble::default();
+                seat.usual_mode = mode;
+            }
+            self.give(player, mode)?;
+        }
+        self.refresh()
+    }
+
+    pub fn profile(&self) -> &Profile {
+        &self.profile
+    }
+
+    /// Changes how every controller behaves. The gamepad that a game needs replaces
+    /// the ones in use until the game ends, unless a player chooses again.
+    pub fn set_profile(&mut self, new: Profile) -> io::Result<()> {
+        let old = std::mem::replace(&mut self.profile, new);
+        if (&old.game, old.mode) != (&self.profile.game, self.profile.mode) {
+            for player in 1..=self.seats.len() {
+                let Some(seat) = self.seat(player) else {
+                    continue;
+                };
+                self.give(player, self.profile.mode.unwrap_or(seat.usual_mode))?;
             }
         }
         self.refresh()
+    }
+
+    pub fn set_vibration(&mut self, level: Percent) -> io::Result<()> {
+        self.profile.vibration = level;
+        self.refresh()
+    }
+
+    /// Replaces the gamepad of a player, unless it is already of that kind.
+    fn give(&mut self, player: usize, mode: Mode) -> io::Result<()> {
+        if self.seat(player).is_none_or(|s| s.mode == mode) {
+            return Ok(());
+        }
+        let (pad, gamepad) = self.new_pad(player, mode)?;
+        if let Some(seat) = &mut self.seats[player - 1] {
+            (seat.pad, seat.gamepad, seat.mode) = (pad, gamepad, mode);
+            seat.rumble = Rumble::default();
+        }
+        Ok(())
     }
 
     /// Joins two players, who keep the lower number.
@@ -281,14 +318,16 @@ impl<G: Gamepad> Players<G> {
     fn sit(&mut self, device: Device) -> io::Result<()> {
         let free = self.seats.iter().position(Option::is_none);
         let index = free.unwrap_or(self.seats.len());
-        let (pad, gamepad) = self.new_pad(index + 1, self.mode)?;
+        let mode = self.profile.mode.unwrap_or(self.mode);
+        let (pad, gamepad) = self.new_pad(index + 1, mode)?;
         if free.is_none() {
             self.seats.push(None);
         }
         self.seats[index] = Some(Seat {
             pad,
             gamepad,
-            mode: self.mode,
+            mode,
+            usual_mode: self.mode,
             rumble: Rumble::default(),
             devices: vec![device],
             joined: false,
@@ -308,9 +347,9 @@ impl<G: Gamepad> Players<G> {
             let Some(seat) = seat else { continue };
             for device in &seat.devices {
                 device.order(Order::ShowPlayer(i + 1));
-                device.order(Order::Rumble(seat.rumble));
+                device.order(Order::Rumble(seat.rumble.scaled(self.profile.vibration)));
             }
-            seat.update()?;
+            seat.update(&self.profile.buttons)?;
         }
         Ok(())
     }

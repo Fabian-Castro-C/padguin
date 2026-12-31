@@ -10,7 +10,7 @@ fn answers_requests_and_allows_only_one_listener() {
     assert!(listen_at(&path, sender).is_err());
 
     let status = Status {
-        problem: Some("just a test".into()),
+        problems: vec!["just a test".into()],
         ..Status::default()
     };
     let answer = status.clone();

@@ -3,6 +3,7 @@
 use std::sync::mpsc::Sender;
 
 use crate::controller::State;
+use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 use crate::protocol::vibration::Rumble;
@@ -51,6 +52,12 @@ pub enum Event {
     Rumbled {
         pad: PadId,
         rumble: Rumble,
+    },
+    /// The configuration changed, or a game started or ended.
+    Configured {
+        profile: Profile,
+        /// Why the latest configuration is not in use, if so.
+        problem: Option<String>,
     },
     /// No controller can connect for now.
     RadioFailed(String),
