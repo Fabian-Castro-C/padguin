@@ -22,13 +22,14 @@ Without a command, opens a screen in the terminal to see and change everything.
   move PLAYER NUMBER    Give a player the number of another one
   mode MODE [PLAYER]    Choose what games see: ps5, ps5haptics, ps4, xbox,
                         xboxone, switch or switch2
-  find PLAYER           Make its controllers vibrate, to know which ones they are
+  find PLAYER [PERCENT] Make its controllers vibrate, to know which they are
   disconnect PLAYER     Turn its controllers off
   vibration PERCENT     Choose how strong controllers vibrate
-  cemuhook on|off       Choose whether emulators can read the motion of controllers
+  cemuhook on|off       Choose whether emulators can read motion
   config                Change what buttons do, also for each game
   run                   Like start, but in this terminal
   probe [SECONDS]       Show what a controller sends and measure its pace
+  help                  Show this
 
 Without players, split, join and mode apply to everyone from now on.";
 
@@ -37,6 +38,10 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match args[..] {
         [] => commands::screen::run(),
+        ["help" | "--help" | "-h"] => {
+            println!("{USAGE}");
+            Ok(())
+        }
         ["window"] => commands::window::run(),
         ["start"] => commands::service::start(),
         ["stop"] => commands::service::stop(),
@@ -73,3 +78,7 @@ fn usage() -> ExitCode {
     eprintln!("{USAGE}");
     ExitCode::from(2)
 }
+
+#[cfg(test)]
+#[path = "../tests/main.rs"]
+mod tests;
