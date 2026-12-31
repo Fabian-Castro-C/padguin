@@ -12,7 +12,7 @@ use ratatui::DefaultTerminal;
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use crate::request::Request;
-use crate::{control, service};
+use crate::{commands, control, service};
 use app::{Action, App};
 
 const REFRESH_EVERY: Duration = Duration::from_millis(400);
@@ -44,7 +44,7 @@ fn drive(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
         }
         match app.press(key.code) {
             Some(Action::Quit) => return Ok(()),
-            Some(Action::Stop) => match service::stop() {
+            Some(Action::Stop) => match commands::service::halt() {
                 Ok(()) => return Ok(()),
                 Err(e) => app.complain(&e),
             },

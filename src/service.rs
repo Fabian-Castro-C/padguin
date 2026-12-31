@@ -17,6 +17,11 @@ pub fn stop() -> io::Result<()> {
     systemctl(&["stop", UNIT])
 }
 
+/// Whether the running sw2pad is the service, and not one in a terminal.
+pub fn is_active() -> bool {
+    systemctl(&["is-active", UNIT]).is_ok()
+}
+
 /// Chooses whether it starts with the session.
 pub fn set_autostart(on: bool) -> io::Result<()> {
     install()?;

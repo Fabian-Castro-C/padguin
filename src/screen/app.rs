@@ -67,7 +67,7 @@ impl App {
         }
     }
 
-    pub fn complain(&mut self, error: &io::Error) {
+    pub fn complain(&mut self, error: &impl ToString) {
         self.message = Some(Message::Error(error.to_string()));
     }
 

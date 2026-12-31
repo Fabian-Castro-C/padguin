@@ -32,11 +32,21 @@ pub fn stop() -> Result<()> {
         println!("sw2pad is not running.");
         return Ok(());
     }
-    service::stop()?;
-    if !settles(false) {
-        return Err("it is running in a terminal. Press Ctrl+C there".into());
-    }
+    halt()?;
     println!("sw2pad stopped.");
+    Ok(())
+}
+
+/// Stops the service and waits until it ends. Fails if it is not what is running.
+pub fn halt() -> Result<()> {
+    let is_service = service::is_active();
+    service::stop()?;
+    if !is_service && control::is_running() {
+        return Err("sw2pad is running in a terminal. Press Ctrl+C there".into());
+    }
+    if !settles(false) {
+        return Err("it did not stop. See `journalctl --user -u sw2pad`".into());
+    }
     Ok(())
 }
 
