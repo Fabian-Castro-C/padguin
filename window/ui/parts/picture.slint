@@ -1,0 +1,11 @@
+/// Where pictures come from: a name and the space for it, in pixels of the screen.
+export global Pictures {
+    pure callback get(string, int, int) -> image;
+}
+
+/// A picture of a controller, sharp in any size. It needs a width and a height.
+export component Picture inherits Image {
+    in property <string> name;
+    image-fit: contain;
+    source: Pictures.get(root.name, Math.round(self.width / 1phx), Math.round(self.height / 1phx));
+}

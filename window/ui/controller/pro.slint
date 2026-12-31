@@ -1,3 +1,4 @@
+import { Picture } from "../parts/picture.slint";
 import { Bit } from "../data.slint";
 import { Shapes } from "shapes.slint";
 import { Key, Shoulder } from "key.slint";
@@ -7,10 +8,6 @@ import { Dpad } from "dpad.slint";
 /// A Pro Controller 2, drawn in a space of 1000 by 740.
 export component Pro inherits Rectangle {
     in property <bool> live;
-    in property <float> left-x;
-    in property <float> left-y;
-    in property <float> right-x;
-    in property <float> right-y;
     private property <length> u: self.width / 1000;
     height: self.width * 0.74;
 
@@ -18,7 +15,7 @@ export component Pro inherits Rectangle {
     Shoulder { bit: Bit.zr; label: "ZR"; outline: Shapes.pro-zr; live: root.live; unit: root.u; label-x: 732; label-y: 36; touch-x: 644; touch-y: 6; touch-w: 206; touch-h: 46; }
     Shoulder { bit: Bit.l; label: "L"; outline: Shapes.pro-l; live: root.live; unit: root.u; label-x: 284; label-y: 73; touch-x: 130; touch-y: 54; touch-w: 250; touch-h: 40; }
     Shoulder { bit: Bit.r; label: "R"; outline: Shapes.pro-r; live: root.live; unit: root.u; label-x: 716; label-y: 73; touch-x: 620; touch-y: 54; touch-w: 250; touch-h: 40; }
-    Image { x: 0; y: 0; width: 100%; height: 100%; source: @image-url("../art/pro.svg"); }
+    Picture { x: 0; y: 0; width: 100%; height: 100%; name: "pro"; }
 
     Key { bit: Bit.gl; label: "GL"; behind: true; live: root.live; unit: root.u; cx: 122; cy: 566; w: 62; h: 104; round: 24; text-size: 24; }
     Key { bit: Bit.gr; label: "GR"; behind: true; live: root.live; unit: root.u; cx: 878; cy: 566; w: 62; h: 104; round: 24; text-size: 24; }
@@ -32,6 +29,6 @@ export component Pro inherits Rectangle {
     Key { bit: Bit.y; label: "Y"; live: root.live; unit: root.u; cx: 672; cy: 236; }
     Key { bit: Bit.a; label: "A"; live: root.live; unit: root.u; cx: 792; cy: 236; }
     Key { bit: Bit.b; label: "B"; live: root.live; unit: root.u; cx: 732; cy: 296; }
-    Stick { bit: Bit.left-stick; live: root.live; unit: root.u; cx: 268; cy: 236; at-x: root.left-x; at-y: root.left-y; }
-    Stick { bit: Bit.right-stick; live: root.live; unit: root.u; cx: 618; cy: 352; at-x: root.right-x; at-y: root.right-y; }
+    Stick { bit: Bit.left-stick; live: root.live; unit: root.u; cx: 268; cy: 236; }
+    Stick { bit: Bit.right-stick; live: root.live; unit: root.u; cx: 618; cy: 352; }
 }

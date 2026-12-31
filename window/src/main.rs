@@ -7,6 +7,7 @@
 mod actions;
 mod buttons;
 mod look;
+mod pictures;
 mod show;
 mod worker;
 
@@ -25,6 +26,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     // Desktops use it to find the icon of the window. Slint only takes it from now on.
     slint::set_xdg_app_id("sw2pad")?;
     look::restore(&app);
+    pictures::connect(&app);
     show::prepare(&app);
     let tasks = worker::start(app.as_weak());
     actions::connect(&app, &tasks);

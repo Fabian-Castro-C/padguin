@@ -2,6 +2,7 @@ import { Theme, Scheme } from "theme.slint";
 import { State, Do, Player, Kind, Battery, Change } from "data.slint";
 import { Controller } from "controller/controller.slint";
 import { Button } from "parts/button.slint";
+import { Pictures } from "parts/picture.slint";
 import { Switch } from "parts/switch.slint";
 import { Gauge } from "parts/battery.slint";
 import { Scope } from "parts/scope.slint";
@@ -9,7 +10,7 @@ import { ButtonsPage } from "pages/buttons.slint";
 import { GamepadPage } from "pages/gamepad.slint";
 import { MotionPage } from "pages/motion.slint";
 
-export { Theme, Scheme, State, Do, Player, Kind, Battery, Change }
+export { Pictures, Theme, Scheme, State, Do, Player, Kind, Battery, Change }
 
 /// The four lights of a controller, which say who is who.
 component Lights inherits HorizontalLayout {

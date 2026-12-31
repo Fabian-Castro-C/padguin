@@ -1,3 +1,4 @@
+import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
 import { State, Bit } from "../data.slint";
 
@@ -36,12 +37,12 @@ export component Dpad inherits Rectangle {
     y: (root.cy - root.size / 2) * root.unit;
     width: root.size * root.unit;
     height: root.size * root.unit;
-    Image {
+    Picture {
         x: 0;
         y: 0;
         width: 100%;
         height: self.width * 166 / 160;
-        source: @image-url("../art/dpad.svg");
+        name: "dpad";
     }
     Arm { bit: Bit.up; name: "Up"; live: root.live; unit: root.unit; x: root.middle; y: 0; width: root.arm; height: root.middle; }
     Arm { bit: Bit.down; name: "Down"; live: root.live; unit: root.unit; x: root.middle; y: root.middle + root.arm; width: root.arm; height: root.middle; }

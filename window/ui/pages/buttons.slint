@@ -207,7 +207,7 @@ component Stage inherits VerticalLayout {
         vertical-stretch: 1;
         min-height: 260px;
         Rectangle {
-            width: Math.min(parent.width, parent.height * 1.5);
+            width: Math.min(parent.width, parent.height);
             height: self.width;
             background: @radial-gradient(circle, Theme.glow 0%, Theme.glow.with-alpha(0.55) 30%, Theme.glow.with-alpha(0) 70%);
             opacity: 0.75;

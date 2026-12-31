@@ -1,3 +1,4 @@
+import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
 import { State, Do, Player, Kind, Version } from "../data.slint";
 import { Controller } from "../controller/controller.slint";
@@ -35,10 +36,12 @@ component Family inherits Rectangle {
     accessible-action-default => { touch.clicked(); }
 }
 
-component Art inherits Image {
+component Art inherits Picture {
+    // With a position of its own, the card does not ask it for a size.
+    x: 0;
+    y: 0;
     width: 100%;
     height: 100%;
-    image-fit: contain;
 }
 
 export component GamepadPage inherits VerticalLayout {
@@ -95,8 +98,8 @@ export component GamepadPage inherits VerticalLayout {
             spacing: 14px;
             height: Math.clamp(root.room-y * 0.4, 200px, Math.min(420px, root.room-x * 0.36));
             opacity: State.own-gamepad ? 1 : 0.45;
-            Family { name: "PlayStation"; on: root.family == 0; clicked => { Do.set-gamepad("ps5"); } Art { source: root.id == "ps4" ? @image-url("../art/ps4.svg") : @image-url("../art/ps5.svg"); } }
-            Family { name: "Xbox"; on: root.family == 1; clicked => { Do.set-gamepad("xbox"); } Art { source: root.id == "xboxone" ? @image-url("../art/xboxone.svg") : @image-url("../art/xbox.svg"); } }
+            Family { name: "PlayStation"; on: root.family == 0; clicked => { Do.set-gamepad("ps5"); } Art { name: root.id == "ps4" ? "ps4" : "ps5"; } }
+            Family { name: "Xbox"; on: root.family == 1; clicked => { Do.set-gamepad("xbox"); } Art { name: root.id == "xboxone" ? "xboxone" : "xbox"; } }
             Family { name: "Switch"; on: root.family == 2; clicked => { Do.set-gamepad("switch"); } Controller { player: { kind: Kind.pro }; } }
         }
         HorizontalLayout {

@@ -12,23 +12,15 @@ export component Controller inherits Rectangle {
     if root.player.kind == Kind.pro: Pro {
         width: Math.min(root.width, root.height / 0.74);
         live: root.live;
-        left-x: root.player.left-x;
-        left-y: root.player.left-y;
-        right-x: root.player.right-x;
-        right-y: root.player.right-y;
     }
     if root.player.kind == Kind.pair || root.player.kind == Kind.left: LeftJoyCon {
         width: root.joycon;
         x: root.player.kind == Kind.left ? (root.width - self.width) / 2 : root.width / 2 - self.width * 1.1;
         live: root.live;
-        stick-x: root.player.left-x;
-        stick-y: root.player.left-y;
     }
     if root.player.kind == Kind.pair || root.player.kind == Kind.right: RightJoyCon {
         width: root.joycon;
         x: root.player.kind == Kind.right ? (root.width - self.width) / 2 : root.width / 2 + self.width * 0.1;
         live: root.live;
-        stick-x: root.player.right-x;
-        stick-y: root.player.right-y;
     }
 }

@@ -45,13 +45,10 @@ pub fn show(app: &App, seen: &Seen) {
         .iter()
         .position(|p| Some(p.number as i32) == before)
         .unwrap_or(0);
-    fill(
-        &state.get_players(),
-        (0..)
-            .zip(players)
-            .map(|(i, p)| player(p, players, i == same))
-            .collect(),
-    );
+    let shown = state.get_players();
+    let rows = players.iter().enumerate();
+    let rows = rows.map(|(i, p)| player(p, players, shown.row_data(i)));
+    fill(&shown, rows.collect());
     show_settings(&state, seen);
     SEEN.replace(seen.clone());
     if before == players.get(same).map(|p| p.number as i32) {
@@ -111,6 +108,11 @@ fn show_player(state: &State, seen: &Seen) {
     let held = numbers.clone().map(|i| Buttons(1 << i));
     let held = held.map(|b| player.input.buttons.contains(b));
     fill(&state.get_held(), held.collect());
+    let lean = |v: i8| f32::from(v) / 100.0;
+    state.set_left_x(lean(player.input.left.x));
+    state.set_left_y(lean(player.input.left.y));
+    state.set_right_x(lean(player.input.right.x));
+    state.set_right_y(lean(player.input.right.y));
 
     let own = buttons::of(player);
     let target = |i: usize| {
@@ -164,8 +166,9 @@ fn show_settings(state: &State, seen: &Seen) {
     });
 }
 
-/// Only the one on the screen needs its sticks, which move all the time.
-fn player(player: &status::Player, all: &[status::Player], on_screen: bool) -> Player {
+/// `shown` is what its row has now. A new list of batteries would count as a change,
+/// and then everything about the player would be drawn again.
+fn player(player: &status::Player, all: &[status::Player], shown: Option<Player>) -> Player {
     use advertisement::Model::{JoyConLeft, JoyConRight, ProController};
     let models: Vec<_> = player.controllers.iter().map(|c| c.model).collect();
     let (kind, name) = match models[..] {
@@ -180,24 +183,16 @@ fn player(player: &status::Player, all: &[status::Player], on_screen: bool) -> P
         charging: power.charging,
         low: power.is_low(),
     });
-    let lean = |v: i8| f32::from(v) / 100.0;
-    let input = if on_screen {
-        player.input
-    } else {
-        status::Input::default()
-    };
+    let shown = shown.map_or_else(empty, |row| row.batteries);
+    fill(&shown, batteries.collect());
     Player {
         number: player.number as i32,
         kind,
         name: name.into(),
         gamepad: player.mode.label().into(),
-        batteries: ModelRc::new(VecModel::from_iter(batteries)),
+        batteries: shown,
         paired: player.controllers.iter().all(|c| c.paired),
         can_join: partner(all, player.number).is_some(),
-        left_x: lean(input.left.x),
-        left_y: lean(input.left.y),
-        right_x: lean(input.right.x),
-        right_y: lean(input.right.y),
     }
 }
 

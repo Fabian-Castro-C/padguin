@@ -1,3 +1,4 @@
+import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
 import { State, Do, Kind } from "../data.slint";
 import { Controller } from "../controller/controller.slint";
@@ -61,7 +62,7 @@ export component MotionPage inherits HorizontalLayout {
                     unit: root.unit;
                     Rectangle { y: 206 * root.unit; height: 44 * root.unit; background: @linear-gradient(180deg, #00000038 0%, #00000000 100%); }
                     Rectangle { y: 205 * root.unit; height: 1px; background: Theme.line; }
-                    Image { x: (parent.width - self.width) / 2; y: 88 * root.unit; width: 330 * root.unit; height: 132 * root.unit; source: @image-url("../art/resting.svg"); }
+                    Picture { x: (parent.width - self.width) / 2; y: 88 * root.unit; width: 330 * root.unit; height: 132 * root.unit; name: "resting"; }
                     Image { x: parent.width / 2 - 222 * root.unit; y: 136 * root.unit; width: 30 * root.unit; height: 30 * root.unit; source: @image-url("../icons/arrow-left.svg"); colorize: Theme.blue; }
                     Image { x: parent.width / 2 + 192 * root.unit; y: 136 * root.unit; width: 30 * root.unit; height: 30 * root.unit; source: @image-url("../icons/arrow-right.svg"); colorize: Theme.blue; }
                 }

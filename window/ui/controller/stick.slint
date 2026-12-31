@@ -1,3 +1,4 @@
+import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
 import { State, Bit } from "../data.slint";
 import { Halo } from "key.slint";
@@ -9,22 +10,23 @@ export component Stick inherits Rectangle {
     in property <float> cx;
     in property <float> cy;
     in property <float> size: 150;
-    in property <float> at-x;
-    in property <float> at-y;
     in property <bool> live;
     private property <bool> held: root.live && State.held[root.bit];
+    private property <bool> is-left: root.bit == Bit.left-stick;
+    private property <float> at-x: !root.live ? 0 : root.is-left ? State.left-x : State.right-x;
+    private property <float> at-y: !root.live ? 0 : root.is-left ? State.left-y : State.right-y;
     private property <length> reach: 0.13 * root.size * root.unit;
 
     x: (root.cx - root.size / 2) * root.unit;
     y: (root.cy - root.size / 2) * root.unit;
     width: root.size * root.unit;
     height: root.size * root.unit;
-    Image {
+    Picture {
         x: root.at-x * root.reach;
         y: -root.at-y * root.reach;
         width: 100%;
         height: 100%;
-        source: @image-url("../art/stick.svg");
+        name: "stick";
         Rectangle {
             width: 51%;
             height: 51%;
@@ -52,6 +54,6 @@ export component Stick inherits Rectangle {
         clicked => { State.button = root.bit; }
     }
     accessible-role: button;
-    accessible-label: root.bit == Bit.left-stick ? "Left stick" : "Right stick";
+    accessible-label: root.is-left ? "Left stick" : "Right stick";
     accessible-action-default => { touch.clicked(); }
 }

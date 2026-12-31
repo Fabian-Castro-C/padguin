@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
 import { State } from "../data.slint";
+import { Outline } from "shapes.slint";
 
 /// The light around a button: the one being changed, or one that does something else.
 export component Halo inherits Rectangle {
@@ -96,9 +97,7 @@ export component Key inherits Rectangle {
 export component Shoulder inherits Rectangle {
     in property <int> bit;
     in property <string> label;
-    in property <string> outline;
-    in property <float> view-width: 1000;
-    in property <float> view-height: 740;
+    in property <Outline> outline;
     in property <length> unit;
     in property <float> label-x;
     in property <float> label-y;
@@ -114,13 +113,19 @@ export component Shoulder inherits Rectangle {
 
     x: 0;
     y: 0;
-    width: root.view-width * root.unit;
-    height: root.view-height * root.unit;
+    width: 0;
+    height: 0;
     Path {
-        viewbox-width: root.view-width;
-        viewbox-height: root.view-height;
-        commands: root.outline;
-        fill: root.held ? @linear-gradient(180deg, #7bd8f8 0%, #2fa9d6 40%) : @linear-gradient(180deg, #565a63 0%, #1b1c20 32%);
+        x: root.outline.x * root.unit;
+        y: root.outline.y * root.unit;
+        width: root.outline.width * root.unit;
+        height: root.outline.height * root.unit;
+        viewbox-x: root.outline.x;
+        viewbox-y: root.outline.y;
+        viewbox-width: root.outline.width;
+        viewbox-height: root.outline.height;
+        commands: root.outline.path;
+        fill: root.held ? @linear-gradient(180deg, #7bd8f8 0%, #55c1e7 100%) : @linear-gradient(180deg, #545861 0%, #313339 100%);
         stroke: root.chosen ? #4cc3ee : root.changed ? #ff8a72 : touch.has-hover ? #ffffff90 : #ffffff38;
         stroke-width: (root.chosen ? 5 : root.changed ? 3.5 : 1.8) * root.unit;
         animate stroke { duration: Theme.quick; }
