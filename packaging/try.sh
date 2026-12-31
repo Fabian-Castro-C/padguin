@@ -1,6 +1,7 @@
 #!/bin/sh
 # Installs the package from dist/ on a fresh system and checks that it works,
-# without a controller. Runs as root in a container: it changes the system.
+# without a controller. Runs as root in a container that may use CAP_NET_RAW,
+# because it changes the system.
 set -eu
 cd "$(dirname "$0")/.."
 
