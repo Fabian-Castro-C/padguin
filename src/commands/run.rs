@@ -1,11 +1,13 @@
 //! `sw2pad run`: turn controllers into virtual gamepads until interrupted.
 
 mod modes;
+mod port;
 mod problems;
 
 use std::convert::Infallible;
 use std::io;
-use std::sync::mpsc::{Sender, channel};
+use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
+use std::time::Instant;
 
 use super::{INSTALL, Result};
 use crate::bluetooth::link;
@@ -18,9 +20,10 @@ use crate::players::{Device, Grip, Mouse, NewPad, Players};
 use crate::profile::Profile;
 use crate::request::Request;
 use crate::settings::{self, Setting};
-use crate::status::{Emulators, Status};
+use crate::status::Status;
 use crate::{config, control, radio};
 use modes::usable;
+use port::Port;
 use problems::{Part, Problems};
 
 pub fn run() -> Result<Infallible> {
@@ -38,15 +41,18 @@ pub fn run() -> Result<Infallible> {
     let mut server = Server {
         players: Players::new(create, mouse, settings::load(), mode),
         mode,
-        cemuhook,
-        cemuhook_settings: cemuhook::Settings::default(),
-        cemuhook_problem: None,
+        port: Port::new(cemuhook),
         problems: Problems::default(),
     };
     config::watch(sender.clone());
     radio::start(sender);
     loop {
-        server.handle(events.recv()?)?;
+        match events.recv_timeout(port::RETRY_EVERY) {
+            Ok(event) => server.handle(event)?,
+            Err(RecvTimeoutError::Timeout) => {}
+            Err(e @ RecvTimeoutError::Disconnected) => return Err(e.into()),
+        }
+        note(server.port.retry(Instant::now()));
     }
 }
 
@@ -75,9 +81,7 @@ struct Server {
     players: Players<Pad>,
     /// What the user wants for new players.
     mode: Mode,
-    cemuhook: Cemuhook,
-    cemuhook_settings: cemuhook::Settings,
-    cemuhook_problem: Option<String>,
+    port: Port,
     problems: Problems,
 }
 
@@ -193,9 +197,9 @@ impl Server {
             }
             Request::Cemuhook(enabled) => {
                 config::change(&config::path()?, None, &Change::Cemuhook(enabled))?;
-                self.configure_cemuhook(cemuhook::Settings {
+                self.open_port(cemuhook::Settings {
                     enabled,
-                    ..self.cemuhook_settings
+                    ..self.port.settings()
                 });
                 Ok(())
             }
@@ -217,7 +221,7 @@ impl Server {
             println!("Keeping the last good settings. {problem}\n");
         }
         profile.mode = profile.mode.map(usable);
-        self.configure_cemuhook(profile.cemuhook);
+        self.open_port(profile.cemuhook);
         let is_new_game = profile.game != self.players.profile().game;
         let result = self.players.set_profile(profile);
         self.has_gamepad(result);
@@ -226,29 +230,8 @@ impl Server {
         }
     }
 
-    /// Controllers work without it, so a problem is only worth a line.
-    fn configure_cemuhook(&mut self, settings: cemuhook::Settings) {
-        let result = self.cemuhook.configure(settings);
-        let problem = result.err().map(|e| {
-            let port = settings.port.get();
-            format!("Emulators cannot read the motion of controllers: port {port}: {e}\n")
-        });
-        if let Some(problem) = &problem
-            && self.cemuhook_problem.as_ref() != Some(problem)
-        {
-            println!("{problem}");
-        }
-        self.cemuhook_settings = settings;
-        self.cemuhook_problem = problem;
-    }
-
-    fn emulators(&self) -> Emulators {
-        let cemuhook::Settings { enabled, port } = self.cemuhook_settings;
-        match self.cemuhook_problem {
-            _ if !enabled => Emulators::Off,
-            Some(_) => Emulators::Blocked(port.get()),
-            None => Emulators::Ready(port.get()),
-        }
+    fn open_port(&mut self, settings: cemuhook::Settings) {
+        note(self.port.configure(settings, Instant::now()));
     }
 
     fn status(&self) -> Status {
@@ -257,12 +240,18 @@ impl Server {
             problems: self.problems.list(),
             game: self.players.profile().game.clone(),
             vibration: self.players.profile().vibration,
-            emulators: self.emulators(),
+            emulators: self.port.state(),
         }
     }
 
     fn name(&self, id: u32) -> &'static str {
         self.players.model(id).map_or("A controller", |m| m.label())
+    }
+}
+
+fn note(news: Option<String>) {
+    if let Some(news) = news {
+        println!("{news}\n");
     }
 }
 
