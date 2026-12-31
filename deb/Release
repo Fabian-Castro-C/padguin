@@ -1,0 +1,16 @@
+Architectures: amd64
+Date: Thu, 31 Dec 2026 21:20:06 +0000
+Label: Padguin
+Origin: Padguin
+MD5Sum:
+ 4042a9b98cc9ac622b1fc436102f0f9e              808 Packages
+ d87b8eb032aacb73bfc8681a8c6e3080              571 Packages.gz
+SHA1:
+ 7b7c39a03b31ac1ca21301b87893712d62d05314              808 Packages
+ d748a4256327ed665da3cc9f799caf4ba905ffad              571 Packages.gz
+SHA256:
+ 4c2fc38a576df88e88f107b8fdb8ea6a9798cf6ff0ce0f34a72a8da0955760bd              808 Packages
+ 52c44d6b455ba7a5b10a200bea2913b18370958be2dce50c58c47c6853a0f65f              571 Packages.gz
+SHA512:
+ bab9c1f96870d3b53b52f467d22b748d8bd7a74a22b98a44b22047deae548ff89ae13d61c09afdef2696aa20753a36deab97c97d20fba402bfe177cfb477cf09              808 Packages
+ eb17a6adcff9a3af42adb24d0ad757c44149e9dafc69712f6cd27cb2d8a54a338e9611d99f8cca3bb8faa178b3846e623b9ac920031a256f59b3ba91f97d7f63              571 Packages.gz

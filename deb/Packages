@@ -1,0 +1,17 @@
+Package: padguin
+Architecture: amd64
+Version: 0.1.1-1
+Priority: optional
+Section: games
+Maintainer: Fabian-Castro-C <80862685+Fabian-Castro-C@users.noreply.github.com>
+Installed-Size: 32351
+Depends: bluez, systemd, udev, kmod, libcap2-bin, libc6 (>= 2.36), libgcc-s1, libfontconfig1, libxkbcommon0, libwayland-client0
+Filename: ./padguin_0.1.1-1_amd64.deb
+Size: 15592096
+MD5sum: 3be04f9c498494362b5cf4432e7bd328
+SHA1: dd7b3bd1c0e6d2aecd21b68d2c0de3e2a96aa15c
+SHA256: 674afe29a7f4cb508f9e9e7ceed0f6c235266abf8d5f866613511b63e8dadad3
+SHA512: 57ffcf27403b486fe3004605e87adcdb4c31e9d11ec92d5d9106bbeec8ba35569a6e9f4435138fe5237defad65aa7096c391d77d850da7fd67cb1982656062d7
+Homepage: https://fabian-castro-c.github.io/padguin/
+Description: Nintendo Switch 2 controllers on Linux, as PS5, Xbox or Switch gamepads
+
