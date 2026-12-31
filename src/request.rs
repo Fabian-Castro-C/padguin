@@ -11,6 +11,8 @@ pub enum Request {
     Status,
     Join(Option<(usize, usize)>),
     Split(Option<usize>),
+    /// Gives a player the number of another one, while those in between make room.
+    Move(usize, usize),
     Mode(Mode, Option<usize>),
     Vibration(Percent),
     /// Makes controllers call this computer when a button wakes them.
@@ -29,6 +31,7 @@ impl Request {
             ["join", a, b] => Self::Join(Some((number(a)?, number(b)?))),
             ["split"] => Self::Split(None),
             ["split", player] => Self::Split(Some(number(player)?)),
+            ["move", player, place] => Self::Move(number(player)?, number(place)?),
             ["mode", mode] => Self::Mode(Mode::parse(mode)?, None),
             ["mode", mode, player] => Self::Mode(Mode::parse(mode)?, Some(number(player)?)),
             ["vibration", level] => Self::Vibration(Percent::parse(level)?),
@@ -52,6 +55,7 @@ impl Request {
             Self::Join(None) => "join".into(),
             Self::Join(Some((a, b))) => format!("join {a} {b}"),
             Self::Split(player) => with("split", player),
+            Self::Move(player, number) => format!("move {player} {number}"),
             Self::Mode(mode, player) => with(&format!("mode {}", mode.name()), player),
             Self::Vibration(level) => format!("vibration {}", level.get()),
             Self::Pair(player) => with("pair", player),

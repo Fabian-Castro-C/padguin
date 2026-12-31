@@ -10,8 +10,9 @@ use super::app::{App, Message};
 use crate::protocol::power::{FULL, Power};
 use crate::status::{Controller, Player};
 
-const KEYS: [(&str, &str); 10] = [
+const KEYS: [(&str, &str); 11] = [
     ("↑↓", "choose"),
+    ("< >", "reorder"),
     ("m", "gamepad"),
     ("M", "gamepad for all"),
     ("j", "join"),

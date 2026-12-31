@@ -19,6 +19,7 @@ Without a command, opens a screen in the terminal to see and change everything.
   pair                  Pair a controller, so any button connects it
   split [PLAYER]        Use the Joy-Con of a pair as two gamepads
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
+  move PLAYER NUMBER    Give a player the number of another one
   mode MODE [PLAYER]    Choose what games see: ps5, ps5haptics, ps4, xbox,
                         xboxone, switch or switch2
   find PLAYER           Make its controllers vibrate, to know which ones they are
@@ -49,7 +50,7 @@ fn main() -> ExitCode {
         },
         ["config"] => commands::config::run(),
         [
-            "status" | "join" | "split" | "mode" | "vibration" | "find" | "disconnect",
+            "status" | "join" | "split" | "move" | "mode" | "vibration" | "find" | "disconnect",
             ..,
         ] => match Request::parse(&args) {
             Some(request) => commands::ask::run(&request),

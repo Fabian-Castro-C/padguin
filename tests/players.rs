@@ -10,7 +10,7 @@ use crate::protocol::buttons::Buttons;
 use crate::protocol::vibration::Rumble;
 
 #[derive(Default)]
-struct FakePad(State);
+pub struct FakePad(State);
 
 impl Gamepad for FakePad {
     fn update(&mut self, state: &State) -> io::Result<()> {
@@ -19,9 +19,9 @@ impl Gamepad for FakePad {
     }
 }
 
-const LEFT: Model = Model::JoyConLeft;
-const RIGHT: Model = Model::JoyConRight;
-const PRO: Model = Model::ProController;
+pub const LEFT: Model = Model::JoyConLeft;
+pub const RIGHT: Model = Model::JoyConRight;
+pub const PRO: Model = Model::ProController;
 
 fn players(grip: Grip) -> Players<FakePad> {
     let no_mouse = || Err(refuse("nobody should need a mouse"));
@@ -29,7 +29,7 @@ fn players(grip: Grip) -> Players<FakePad> {
 }
 
 /// Connects controllers with IDs 1, 2, 3...
-fn with(grip: Grip, models: &[Model]) -> (Players<FakePad>, Vec<Receiver<Order>>) {
+pub fn with(grip: Grip, models: &[Model]) -> (Players<FakePad>, Vec<Receiver<Order>>) {
     let mut players = players(grip);
     let inboxes = (1..)
         .zip(models)
@@ -38,7 +38,7 @@ fn with(grip: Grip, models: &[Model]) -> (Players<FakePad>, Vec<Receiver<Order>>
     (players, inboxes)
 }
 
-fn connect(players: &mut Players<FakePad>, id: Id, model: Model) -> Receiver<Order> {
+pub fn connect(players: &mut Players<FakePad>, id: Id, model: Model) -> Receiver<Order> {
     let (orders, inbox) = channel();
     players
         .connect(Device::new(id, model, false, orders))
@@ -46,7 +46,7 @@ fn connect(players: &mut Players<FakePad>, id: Id, model: Model) -> Receiver<Ord
     inbox
 }
 
-fn press(players: &mut Players<FakePad>, id: Id, buttons: Buttons) {
+pub fn press(players: &mut Players<FakePad>, id: Id, buttons: Buttons) {
     players
         .moved(
             id,
@@ -59,7 +59,7 @@ fn press(players: &mut Players<FakePad>, id: Id, buttons: Buttons) {
 }
 
 /// The models of each player, by number.
-fn seating(players: &Players<FakePad>) -> Vec<Vec<Model>> {
+pub fn seating(players: &Players<FakePad>) -> Vec<Vec<Model>> {
     let models = |s: &Seat<FakePad>| s.devices.iter().map(|d| d.model).collect();
     players
         .seats
@@ -68,12 +68,12 @@ fn seating(players: &Players<FakePad>) -> Vec<Vec<Model>> {
         .collect()
 }
 
-fn held(players: &Players<FakePad>, player: usize) -> Buttons {
+pub fn held(players: &Players<FakePad>, player: usize) -> Buttons {
     players.seat(player).unwrap().gamepad.0.buttons
 }
 
 /// The last number its lights were told to show.
-fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
+pub fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
     let number = |order| match order {
         Order::ShowPlayer(number) => Some(number),
         _ => None,
@@ -82,7 +82,7 @@ fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
 }
 
 /// The last vibration it was told to make.
-fn shaking(inbox: &Receiver<Order>) -> Option<Vibration> {
+pub fn shaking(inbox: &Receiver<Order>) -> Option<Vibration> {
     let vibration = |order| match order {
         Order::Vibrate(vibration) => Some(vibration),
         _ => None,
@@ -263,7 +263,7 @@ fn profile(game: Option<&str>, mode: Option<Mode>) -> Profile {
     }
 }
 
-fn modes(players: &Players<FakePad>) -> Vec<Mode> {
+pub fn modes(players: &Players<FakePad>) -> Vec<Mode> {
     players.status().iter().map(|p| p.mode).collect()
 }
 

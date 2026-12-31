@@ -147,3 +147,14 @@ fn sideways_arrows_change_the_vibration() {
         assert_eq!(app.press(arrow), expected);
     }
 }
+
+#[test]
+fn the_selection_goes_along_when_players_change_places() {
+    let mut app = app(&[&[PRO], &[LEFT, RIGHT]]);
+    assert_eq!(key(&mut app, '<'), None);
+    assert_eq!(key(&mut app, '>'), ask(Request::Move(1, 2)));
+    assert_eq!(app.selected, 2);
+    assert_eq!(key(&mut app, '>'), None);
+    assert_eq!(key(&mut app, '<'), ask(Request::Move(2, 1)));
+    assert_eq!(app.selected, 1);
+}

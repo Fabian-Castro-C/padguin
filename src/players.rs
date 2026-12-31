@@ -1,5 +1,6 @@
 //! Decides which controllers make up each virtual gamepad.
 
+mod order;
 mod seat;
 
 use std::io;

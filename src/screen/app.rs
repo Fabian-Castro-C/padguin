@@ -104,6 +104,8 @@ impl App {
             KeyCode::Char('M') => Request::Mode(player.mode.next(), None),
             KeyCode::Char('s') => Request::Split(Some(number)),
             KeyCode::Char('j') => return self.join(player),
+            KeyCode::Char('<') => return self.renumber(number, -1),
+            KeyCode::Char('>') => return self.renumber(number, 1),
             KeyCode::Char('p') if player.controllers.iter().all(|c| c.paired) => {
                 self.message = Some(Message::Info("It is already paired.".into()));
                 return None;
@@ -149,11 +151,22 @@ impl App {
         }
     }
 
+    /// Moves the selected player up or down in the list. The selection goes along.
+    fn renumber(&mut self, player: usize, by: isize) -> Option<Action> {
+        let number = self.neighbor(by)?;
+        self.selected = number;
+        Some(Action::Ask(Request::Move(player, number)))
+    }
+
     fn step(&mut self, by: isize) {
+        self.selected = self.neighbor(by).unwrap_or(self.selected);
+    }
+
+    /// The number of the player this far below the selected one.
+    fn neighbor(&self, by: isize) -> Option<usize> {
         let numbers: Vec<usize> = self.status.players.iter().map(|p| p.number).collect();
-        let at = numbers.iter().position(|&n| n == self.selected);
-        let next = at.and_then(|i| numbers.get(i.checked_add_signed(by)?));
-        self.selected = next.copied().unwrap_or(self.selected);
+        let at = numbers.iter().position(|&n| n == self.selected)?;
+        numbers.get(at.checked_add_signed(by)?).copied()
     }
 
     fn player(&self, number: usize) -> Option<&Player> {

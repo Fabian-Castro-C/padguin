@@ -135,6 +135,7 @@ impl Server {
             Request::Split(None) => players.set_grip(Grip::Separate).map(|()| {
                 remember(Grip::Separate);
             }),
+            Request::Move(player, number) => players.renumber(player, number),
             Request::Mode(mode, player) => {
                 mode.check()?;
                 players.set_mode(mode, player)?;

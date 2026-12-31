@@ -44,8 +44,8 @@ fn shows_players_and_batteries() {
  └ vibration 80% ───────────────────────────────────────── autostart on ┘
  Every controller will disconnect. Stop sw2pad? (y/n)
 
- ↑↓ choose   m gamepad   M gamepad for all   j join   s split   p pair
- ←→ vibration   a autostart   x stop   q close";
+ ↑↓ choose   < > reorder   m gamepad   M gamepad for all   j join
+ s split   p pair   ←→ vibration   a autostart   x stop   q close";
     assert_eq!(drawn(&app, 74, 15), expected.trim_start_matches('\n'));
 }
 
