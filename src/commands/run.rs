@@ -1,5 +1,8 @@
 //! `sw2pad run`: turn controllers into virtual gamepads until interrupted.
 
+mod modes;
+mod problems;
+
 use std::convert::Infallible;
 use std::io;
 use std::sync::mpsc::{Sender, channel};
@@ -17,6 +20,8 @@ use crate::request::Request;
 use crate::settings::{self, Setting};
 use crate::status::{Emulators, Status};
 use crate::{config, control, radio};
+use modes::usable;
+use problems::{Part, Problems};
 
 pub fn run() -> Result<Infallible> {
     let (sender, events) = channel();
@@ -36,8 +41,7 @@ pub fn run() -> Result<Infallible> {
         cemuhook,
         cemuhook_settings: cemuhook::Settings::default(),
         cemuhook_problem: None,
-        radio_problem: None,
-        config_problem: None,
+        problems: Problems::default(),
     };
     config::watch(sender.clone());
     radio::start(sender);
@@ -74,8 +78,7 @@ struct Server {
     cemuhook: Cemuhook,
     cemuhook_settings: cemuhook::Settings,
     cemuhook_problem: Option<String>,
-    radio_problem: Option<String>,
-    config_problem: Option<String>,
+    problems: Problems,
 }
 
 impl Server {
@@ -96,10 +99,11 @@ impl Server {
                 orders,
             } => {
                 players.set_next_mode(usable(self.mode));
-                players
-                    .connect(Device::new(id, model, paired, orders))
-                    .map_err(|e| format!("cannot create a virtual gamepad: {e}"))?;
-                println!("{} connected.\n{}\n", model.label(), self.status());
+                // Without a gamepad it hangs up, and can call again.
+                let result = players.connect(Device::new(id, model, paired, orders));
+                if self.has_gamepad(result) {
+                    println!("{} connected.\n{}\n", model.label(), self.status());
+                }
             }
             Event::Disconnected { id, reason } => {
                 if let Some(model) = players.disconnect(id)? {
@@ -115,16 +119,15 @@ impl Server {
                 println!("{name} has a slow connection: {hz:.0} Hz instead of 133.\n");
             }
             Event::RadioFailed(reason) => {
-                if self.radio_problem.as_ref() != Some(&reason) {
+                if self.problems.set(Part::Radio, Some(&reason)) {
                     println!("Bluetooth is not working: {reason}. Trying again...\n");
                 }
-                self.radio_problem = Some(reason);
             }
             Event::RadioRecovered => {
                 println!("Bluetooth works again.\n");
-                self.radio_problem = None;
+                self.problems.set(Part::Radio, None);
             }
-            Event::Configured { profile, problem } => self.configure(profile, problem)?,
+            Event::Configured { profile, problem } => self.configure(profile, problem),
             Event::Requested { request, reply } => {
                 let result = self.apply(request).map_err(|e| e.to_string());
                 if result.is_ok() && request != Request::Status {
@@ -134,7 +137,30 @@ impl Server {
                 let _ = reply.send(result.map(|()| self.status()));
             }
         }
+        self.look_at_mouse();
         Ok(())
+    }
+
+    /// Whether players have the gamepad that they need. The rest works without it.
+    fn has_gamepad(&mut self, result: io::Result<()>) -> bool {
+        let problem = result.err();
+        let problem = problem.map(|e| format!("cannot create a virtual gamepad: {e}"));
+        if self.problems.set(Part::Gamepad, problem.as_deref())
+            && let Some(problem) = &problem
+        {
+            println!("Error: {problem}\n");
+        }
+        problem.is_none()
+    }
+
+    fn look_at_mouse(&mut self) {
+        let problem = self.players.mouse_problem();
+        let problem = problem.map(|e| format!("cannot move the pointer: {e}"));
+        if self.problems.set(Part::Mouse, problem.as_deref())
+            && let Some(problem) = problem
+        {
+            println!("Error: {problem}\n");
+        }
     }
 
     fn apply(&mut self, request: Request) -> io::Result<()> {
@@ -184,22 +210,20 @@ impl Server {
         }
     }
 
-    fn configure(&mut self, mut profile: Profile, problem: Option<String>) -> Result<()> {
-        if let Some(problem) = problem
-            .as_ref()
-            .filter(|p| self.config_problem.as_ref() != Some(p))
+    fn configure(&mut self, mut profile: Profile, problem: Option<String>) {
+        if self.problems.set(Part::Config, problem.as_deref())
+            && let Some(problem) = problem
         {
             println!("Keeping the last good settings. {problem}\n");
         }
-        self.config_problem = problem;
         profile.mode = profile.mode.map(usable);
         self.configure_cemuhook(profile.cemuhook);
         let is_new_game = profile.game != self.players.profile().game;
-        self.players.set_profile(profile)?;
+        let result = self.players.set_profile(profile);
+        self.has_gamepad(result);
         if is_new_game {
             println!("{}\n", self.status());
         }
-        Ok(())
     }
 
     /// Controllers work without it, so a problem is only worth a line.
@@ -230,11 +254,7 @@ impl Server {
     fn status(&self) -> Status {
         Status {
             players: self.players.status(),
-            problems: [&self.radio_problem, &self.config_problem]
-                .into_iter()
-                .flatten()
-                .cloned()
-                .collect(),
+            problems: self.problems.list(),
             game: self.players.profile().game.clone(),
             vibration: self.players.profile().vibration,
             emulators: self.emulators(),
@@ -243,18 +263,6 @@ impl Server {
 
     fn name(&self, id: u32) -> &'static str {
         self.players.model(id).map_or("A controller", |m| m.label())
-    }
-}
-
-/// Falls back to a gamepad that this user may create. Asked again every time,
-/// because access can arrive a moment after sw2pad starts with the session.
-fn usable(mode: Mode) -> Mode {
-    match mode.check() {
-        Ok(()) => mode,
-        Err(e) => {
-            println!("No {} gamepads: {e}. {INSTALL}\n", mode.label());
-            Mode::Xbox360
-        }
     }
 }
 

@@ -422,3 +422,20 @@ fn finds_and_lets_go_of_the_controllers_of_a_player() {
     assert!(players.find(1, Percent::FULL).is_err());
     assert!(players.dismiss(7).is_err());
 }
+
+#[test]
+fn plays_on_without_a_mouse() {
+    let no_mouse = || Err(refuse("no access"));
+    let create = |_| Ok(FakePad::default());
+    let mut players = Players::new(create, no_mouse, Grip::Joined, Mode::Ps5);
+    let _pro = connect(&mut players, 1, PRO);
+    assert_eq!(players.mouse_problem(), None);
+    let profile = Profile {
+        buttons: toml_edit::de::from_str("GL = 'LeftClick'").unwrap(),
+        ..Profile::default()
+    };
+    players.set_profile(profile).unwrap();
+    press(&mut players, 1, Buttons::GL | Buttons::A);
+    assert_eq!(held(&players, 1), Buttons::A);
+    assert_eq!(players.mouse_problem(), Some("no access"));
+}

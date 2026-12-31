@@ -29,5 +29,6 @@ pub mod service;
 pub mod settings;
 pub mod status;
 mod stopwatch;
+mod uinput;
 mod usb;
 mod watch;

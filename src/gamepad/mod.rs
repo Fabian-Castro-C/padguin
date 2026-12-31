@@ -16,6 +16,7 @@ use crate::controller::State;
 use crate::named::Named;
 use crate::protocol::vibration::{Rumble, Vibration};
 use crate::settings::Setting;
+use crate::uinput;
 use crate::usb::port;
 use playstation::{DualSense, DualShock4, PlayStation, WiredDualSense};
 use switch::SwitchPro;
@@ -60,7 +61,7 @@ impl Mode {
         match self {
             Self::Ps5 | Self::Ps4 | Self::Switch => uhid::open().map(drop),
             Self::Ps5Haptics | Self::Switch2 => port::open().map(drop),
-            Self::Xbox360 | Self::XboxOne => Ok(()),
+            Self::Xbox360 | Self::XboxOne => uinput::builder().map(drop),
         }
     }
 

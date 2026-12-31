@@ -8,6 +8,7 @@ use evdev::{
 };
 
 use super::{Clicks, Pointer, Pointing};
+use crate::uinput;
 
 const BUTTONS: [(Clicks, KeyCode); 5] = [
     (Clicks::LEFT, KeyCode::BTN_LEFT),
@@ -36,7 +37,7 @@ impl VirtualMouse {
     pub fn new() -> io::Result<Self> {
         let keys: AttributeSet<KeyCode> = BUTTONS.iter().map(|&(_, key)| key).collect();
         let axes: AttributeSet<Axis> = AXES.into_iter().collect();
-        let device = VirtualDevice::builder()?
+        let device = uinput::builder()?
             .name("sw2pad mouse")
             .input_id(InputId::new(BusType::BUS_VIRTUAL, 0, 0, 0))
             .with_keys(&keys)?

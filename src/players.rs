@@ -1,5 +1,6 @@
 //! Decides which controllers make up each virtual gamepad.
 
+mod mice;
 mod order;
 mod seat;
 
@@ -19,8 +20,10 @@ use crate::protocol::vibration::{Rumble, Vibration};
 use crate::settings::Setting;
 use crate::status;
 
-pub use seat::{Device, Mouse};
-use seat::{NewMouse, Seat};
+use mice::Mice;
+pub use mice::Mouse;
+pub use seat::Device;
+use seat::Seat;
 
 /// What to do with a left and a right Joy-Con.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -54,7 +57,7 @@ pub struct Players<G> {
     mode: Mode,
     profile: Profile,
     create: Create<G>,
-    new_mouse: NewMouse,
+    mice: Mice,
     last_pad: PadId,
 }
 
@@ -82,7 +85,7 @@ impl<G: Gamepad> Players<G> {
             mode,
             profile: Profile::default(),
             create: Box::new(create),
-            new_mouse: Box::new(new_mouse),
+            mice: Mice::new(new_mouse),
             last_pad: 0,
         }
     }
@@ -106,7 +109,7 @@ impl<G: Gamepad> Players<G> {
             if seat.devices.is_empty() {
                 *place = None;
             } else {
-                seat.update(&self.profile, &mut self.new_mouse)?;
+                seat.update(&self.profile, &mut self.mice)?;
             }
             return Ok(Some(model));
         }
@@ -117,7 +120,7 @@ impl<G: Gamepad> Players<G> {
         for seat in self.seats.iter_mut().flatten() {
             if let Some(device) = seat.devices.iter_mut().find(|d| d.id == id) {
                 device.state = state;
-                return seat.update(&self.profile, &mut self.new_mouse);
+                return seat.update(&self.profile, &mut self.mice);
             }
         }
         Ok(())
@@ -259,6 +262,11 @@ impl<G: Gamepad> Players<G> {
         self.refresh()
     }
 
+    /// Why nobody can move the pointer, if someone tried.
+    pub fn mouse_problem(&self) -> Option<&str> {
+        self.mice.problem()
+    }
+
     pub fn profile(&self) -> &Profile {
         &self.profile
     }
@@ -385,7 +393,7 @@ impl<G: Gamepad> Players<G> {
                 device.order(Order::ShowPlayer(i + 1));
             }
             seat.vibrate(self.profile.vibration);
-            seat.update(&self.profile, &mut self.new_mouse)?;
+            seat.update(&self.profile, &mut self.mice)?;
         }
         Ok(())
     }

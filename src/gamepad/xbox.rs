@@ -2,7 +2,6 @@
 
 use std::io;
 
-use evdev::uinput::VirtualDevice;
 use evdev::{
     AbsInfo, AbsoluteAxisCode, AttributeSet, BusType, EventType, FFEffectCode, InputEvent, InputId,
     KeyCode, UinputAbsSetup,
@@ -13,6 +12,7 @@ use super::feedback::Feedback;
 use crate::controller::State;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::vibration::Rumble;
+use crate::uinput;
 
 /// Buttons go by position, as in Switch2Connect: the bottom one is A on an Xbox
 /// gamepad and B on a Nintendo one.
@@ -88,7 +88,7 @@ impl XboxPad {
     pub fn new(kind: &Kind, on_rumble: impl Fn(Rumble) + Send + 'static) -> io::Result<Self> {
         let trigger_max = kind.trigger_max;
         let keys: AttributeSet<KeyCode> = KEYS.iter().map(|&(key, _)| key).collect();
-        let mut builder = VirtualDevice::builder()?
+        let mut builder = uinput::builder()?
             .name(kind.name)
             .input_id(InputId::new(
                 BusType::BUS_USB,

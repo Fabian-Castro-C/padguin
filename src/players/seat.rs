@@ -2,12 +2,14 @@
 
 use std::io;
 use std::sync::mpsc::Sender;
+use std::time::Instant;
 
+use super::mice::{Mice, Mouse};
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
 use crate::layout;
-use crate::mouse::{Aim, Pointer, Pointing, Table};
+use crate::mouse::{Aim, Pointing, Table};
 use crate::percent::Percent;
 use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
@@ -23,9 +25,6 @@ pub struct Device {
     table: Table,
     orders: Sender<Order>,
 }
-
-pub type Mouse = Box<dyn Pointer>;
-pub(super) type NewMouse = Box<dyn FnMut() -> io::Result<Mouse>>;
 
 impl Device {
     pub fn new(id: Id, model: Model, paired: bool, orders: Sender<Order>) -> Self {
@@ -78,7 +77,7 @@ impl<G: Gamepad> Seat<G> {
         }
     }
 
-    pub(super) fn update(&mut self, profile: &Profile, new_mouse: &mut NewMouse) -> io::Result<()> {
+    pub(super) fn update(&mut self, profile: &Profile, mice: &mut Mice) -> io::Result<()> {
         let mut pointing: Option<Pointing> = None;
         let mut point = |more: Option<Pointing>| {
             pointing = match (pointing, more) {
@@ -101,15 +100,15 @@ impl<G: Gamepad> Seat<G> {
             clicks: profile.buttons.clicks(all.buttons),
             ..Pointing::default()
         }));
-        self.point(pointing, new_mouse)?;
+        self.point(pointing, mice)?;
         all.buttons = profile.buttons.apply(all.buttons);
         self.gamepad.update(&all)
     }
 
     /// `None` also lets go of every button of the mouse.
-    fn point(&mut self, pointing: Option<Pointing>, new_mouse: &mut NewMouse) -> io::Result<()> {
+    fn point(&mut self, pointing: Option<Pointing>, mice: &mut Mice) -> io::Result<()> {
         if self.mouse.is_none() && pointing.is_some() {
-            self.mouse = Some(new_mouse()?);
+            self.mouse = mice.create(Instant::now());
         }
         match &mut self.mouse {
             Some(mouse) => mouse.update(&pointing.unwrap_or_default()),
