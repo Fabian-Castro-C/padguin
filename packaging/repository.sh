@@ -12,8 +12,7 @@ out=$2
 # Where they are served from. Only the tests use other places.
 site=${SITE:-https://fabian-castro-c.github.io/padguin/packages}
 version=$(basename "$dist"/padguin_*_amd64.deb | sed 's/^padguin_\(.*\)-1_amd64\.deb$/\1/')
-releases=https://github.com/Fabian-Castro-C/padguin/releases
-rpms=${RPMS:-$releases/download/v$version}
+rpms=${RPMS:-https://github.com/Fabian-Castro-C/padguin/releases/download/v$version}
 
 mkdir -p "$out/deb" "$out/rpm" "$out/arch/x86_64"
 out=$(realpath "$out")
@@ -64,11 +63,8 @@ for list in db files; do
     mv "padguin.$list.tar.gz" "padguin.$list"
     mv "padguin.$list.tar.gz.sig" "padguin.$list.sig"
 done
-# It takes the package from the release, where GitHub counts its downloads, and
-# from here if that fails.
 cat > ../../padguin.conf <<REPO
 [padguin]
 SigLevel = Required
-CacheServer = ${CACHE:-$releases/latest/download}
 Server = $site/arch/\$arch
 REPO
