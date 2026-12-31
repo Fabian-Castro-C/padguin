@@ -3,6 +3,7 @@
 //! It only talks to the running sw2pad, so closing it disconnects nobody.
 
 mod app;
+mod hints;
 mod view;
 
 use std::io;

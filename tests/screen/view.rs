@@ -64,6 +64,14 @@ fn warns_when_the_port_for_emulators_is_taken() {
 }
 
 #[test]
+fn narrow_terminals_show_every_key() {
+    let text = drawn(&app(""), 40, 20);
+    for key in ["x stop", "q close"] {
+        assert!(text.contains(key), "{text}");
+    }
+}
+
+#[test]
 fn fits_anywhere() {
     let app = app("player 1 ps5 single\ncontroller pro paired 5");
     for (width, height) in [(1, 1), (10, 3), (200, 60)] {

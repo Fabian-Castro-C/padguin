@@ -1,16 +1,18 @@
 //! Draws the screen. Uses only the colors of the terminal's own theme.
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect};
+use ratatui::layout::{Constraint, Layout};
 use ratatui::style::{Style, Stylize};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Padding, Paragraph, Wrap};
 
 use super::app::{App, Message};
+use super::hints::{self, Hint};
 use crate::protocol::power::{FULL, Power};
 use crate::status::{Controller, Emulators, Player};
 
-const KEYS: [(&str, &str); 12] = [
+const MARGIN: u16 = 1;
+const KEYS: [Hint; 12] = [
     ("↑↓", "choose"),
     ("< >", "reorder"),
     ("m", "gamepad"),
@@ -26,12 +28,13 @@ const KEYS: [(&str, &str); 12] = [
 ];
 
 pub fn draw(frame: &mut Frame, app: &App) {
+    let hints = hints::lines(&KEYS, frame.area().width.saturating_sub(2 * MARGIN));
     let [body, message, keys] = Layout::vertical([
         Constraint::Min(5),
         Constraint::Length(2),
-        Constraint::Length(2),
+        Constraint::Length(hints.len() as u16),
     ])
-    .horizontal_margin(1)
+    .horizontal_margin(MARGIN)
     .areas(frame.area());
 
     let autostart = if app.autostart { "on" } else { "off" };
@@ -46,7 +49,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
         .padding(Padding::uniform(1));
     frame.render_widget(players(app).block(block), body);
     frame.render_widget(announcement(app), message);
-    draw_keys(frame, keys);
+    frame.render_widget(Paragraph::new(hints), keys);
 }
 
 fn emulators<'a>(emulators: Emulators) -> Line<'a> {
@@ -128,16 +131,6 @@ fn announcement(app: &App) -> Paragraph<'_> {
         None => Line::default(),
     };
     Paragraph::new(line).wrap(Wrap { trim: true })
-}
-
-fn draw_keys(frame: &mut Frame, area: Rect) {
-    // No-break spaces keep each key next to what it does.
-    let keys = KEYS.iter().flat_map(|&(key, does)| {
-        let does = format!("\u{a0}{}", does.replace(' ', "\u{a0}"));
-        [key.cyan(), does.dim(), "   ".into()]
-    });
-    let line: Line = keys.collect();
-    frame.render_widget(Paragraph::new(line).wrap(Wrap { trim: true }), area);
 }
 
 #[cfg(test)]
