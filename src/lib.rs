@@ -13,6 +13,7 @@ mod controller;
 mod event;
 pub mod gamepad;
 mod games;
+pub mod grip;
 pub mod layout;
 pub mod mouse;
 pub mod named;

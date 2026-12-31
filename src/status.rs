@@ -3,6 +3,7 @@
 use std::fmt;
 
 use crate::gamepad::Mode;
+use crate::grip::Grip;
 use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::Game;
@@ -17,6 +18,10 @@ pub struct Status {
     /// What does not work right now.
     pub problems: Vec<String>,
     pub game: Option<Game>,
+    /// What games see from players who come later.
+    pub mode: Mode,
+    /// What Joy-Con do when they come.
+    pub grip: Grip,
     pub vibration: Percent,
     pub emulators: Emulators,
 }
@@ -91,6 +96,8 @@ pub struct Controller {
     /// Whether any button connects it to this computer.
     pub paired: bool,
     pub power: Option<Power>,
+    /// Readings per second, once there were enough to tell.
+    pub hz: Option<u16>,
 }
 
 impl Status {
@@ -104,6 +111,8 @@ impl Status {
         let mut lines = vec![
             format!("vibration {}", self.vibration.get()),
             format!("emulators {}", self.emulators.encode()),
+            format!("mode {}", self.mode.name()),
+            format!("grip {}", self.grip.name()),
         ];
         let problems = self.problems.iter().map(|p| one_line(p));
         lines.extend(problems.map(|p| format!("problem {p}")));
@@ -119,6 +128,7 @@ impl Status {
                 let paired = if c.paired { "paired" } else { "guest" };
                 let power = c.power.map_or("unknown".into(), Power::encode);
                 lines.push(format!("controller {} {paired} {power}", c.model.name()));
+                lines.extend(c.hz.map(|hz| format!("pace {hz}")));
             }
             let Input {
                 buttons,
@@ -141,6 +151,8 @@ impl Status {
             let words: Vec<&str> = rest.split(' ').collect();
             match (kind, &words[..]) {
                 ("vibration", [level]) => status.vibration = Percent::parse(level)?,
+                ("mode", [mode]) => status.mode = Mode::parse(mode)?,
+                ("grip", [grip]) => status.grip = Grip::parse(grip)?,
                 ("emulators", words) => status.emulators = Emulators::parse(words)?,
                 ("problem", _) => status.problems.push(rest.to_string()),
                 ("game", _) => {
@@ -176,9 +188,18 @@ impl Status {
                         model: Model::parse(model)?,
                         paired: *paired == "paired",
                         power: Power::decode(power),
+                        hz: None,
                     });
                 }
-                _ => return None,
+                ("pace", [hz]) => {
+                    let controller = status.players.last_mut()?.controllers.last_mut()?;
+                    controller.hz = Some(hz.parse().ok()?);
+                }
+                ("player" | "controller" | "input" | "vibration" | "mode" | "grip", _) => {
+                    return None;
+                }
+                // Something that a later version tells.
+                _ => {}
             }
         }
         Some(status)
@@ -192,6 +213,9 @@ impl fmt::Display for Status {
         lines.extend(self.game.iter().map(|g| format!("  Playing {g}")));
         if self.vibration != Percent::FULL {
             lines.push(format!("  Vibration at {}", self.vibration));
+        }
+        if self.grip == Grip::Separate {
+            lines.push("  Joy-Con stay separate".into());
         }
         match self.emulators {
             Emulators::Ready(_) => {}
@@ -229,8 +253,11 @@ impl fmt::Display for Game {
 impl fmt::Display for Controller {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.model.label())?;
-        match self.power {
-            Some(power) => write!(f, " {power}"),
+        if let Some(power) = self.power {
+            write!(f, " {power}")?;
+        }
+        match self.hz {
+            Some(hz) => write!(f, ", {hz} Hz"),
             None => Ok(()),
         }
     }

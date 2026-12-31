@@ -12,6 +12,7 @@ fn player(number: usize, models: &[Model]) -> Player {
         model,
         paired: false,
         power: None,
+        hz: None,
     };
     Player {
         number,

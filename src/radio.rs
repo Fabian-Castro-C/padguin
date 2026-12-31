@@ -12,7 +12,7 @@ use crate::bluetooth::l2cap::Address;
 use crate::bluetooth::scan::{self, Found};
 use crate::controller::{Controller, State};
 use crate::event::{Event, Id, Order};
-use crate::pace::Pace;
+use crate::pace::{Meter, Pace};
 use shaker::Shaker;
 
 const MEASURED_REPORTS: usize = 100;
@@ -138,6 +138,7 @@ fn read(
     let mut state = State::default();
     let mut last = controller.next_sample()?.at;
     let mut gaps = Vec::with_capacity(MEASURED_REPORTS);
+    let mut meter = Meter::default();
     let mut shaker = Shaker::default();
     loop {
         if state.is_idle() && Instant::now() >= power_due {
@@ -166,6 +167,9 @@ fn read(
         if sample.state != state {
             state = sample.state;
             tell(Event::Moved { id, state });
+        }
+        if let Some(hz) = meter.count(sample.at) {
+            tell(Event::Paced { id, hz });
         }
         if gaps.len() < MEASURED_REPORTS {
             gaps.push(sample.at - last);

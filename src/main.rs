@@ -45,6 +45,7 @@ fn main() -> ExitCode {
         ["window"] => commands::window::run(),
         ["start"] => commands::service::start(),
         ["stop"] => commands::service::stop(),
+        ["autostart"] => commands::show::autostart(),
         ["autostart", "on"] => commands::service::autostart(true),
         ["autostart", "off"] => commands::service::autostart(false),
         ["run"] => commands::run::run().map(|never| match never {}),
@@ -55,6 +56,13 @@ fn main() -> ExitCode {
             _ => return usage(),
         },
         ["config"] => commands::config::run(),
+        ["mode"] => commands::show::mode(),
+        ["vibration"] => commands::show::vibration(),
+        ["cemuhook"] => commands::show::cemuhook(),
+        ["set", ref rest @ ..] => match commands::set::Set::parse(rest) {
+            Some(set) => set.run(),
+            None => return usage(),
+        },
         [
             "status" | "join" | "split" | "move" | "mode" | "vibration" | "cemuhook" | "find"
             | "disconnect",

@@ -40,6 +40,11 @@ pub enum Event {
         id: Id,
         hz: f64,
     },
+    /// How many readings per second arrive, whenever that changes.
+    Paced {
+        id: Id,
+        hz: u16,
+    },
     Disconnected {
         id: Id,
         reason: String,

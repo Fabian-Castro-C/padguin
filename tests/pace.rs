@@ -14,3 +14,19 @@ fn measures_pace() {
 fn needs_at_least_one_gap() {
     assert_eq!(Pace::of(Vec::new()), None);
 }
+
+#[test]
+fn a_meter_tells_only_changes() {
+    let mut meter = Meter::default();
+    let mut now = Instant::now();
+    let mut news = |gap: u64, reports: usize| -> Vec<u16> {
+        let mut count = || {
+            now += Duration::from_micros(gap);
+            meter.count(now)
+        };
+        (0..reports).filter_map(|_| count()).collect()
+    };
+    assert_eq!(news(7500, 200), []);
+    assert_eq!(news(7500, 1000), [133]);
+    assert_eq!(news(15000, 1000).last(), Some(&67));
+}

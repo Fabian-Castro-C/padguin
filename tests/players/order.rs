@@ -2,7 +2,7 @@ use std::sync::mpsc::Receiver;
 
 use super::*;
 use crate::event::Order;
-use crate::players::Grip;
+use crate::grip::Grip;
 use crate::players::tests::{
     FakePad, LEFT, PRO, RIGHT, connect, held, modes, player_shown, press, seating, shaking, with,
 };

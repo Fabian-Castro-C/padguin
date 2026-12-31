@@ -7,6 +7,8 @@ pub mod probe;
 pub mod run;
 pub mod screen;
 pub mod service;
+pub mod set;
+pub mod show;
 pub mod window;
 
 use std::error::Error;

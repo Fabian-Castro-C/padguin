@@ -1,6 +1,6 @@
 use super::*;
 use crate::gamepad::Mode;
-use crate::players::Grip;
+use crate::grip::Grip;
 
 fn survives_the_trip<S: Setting + std::fmt::Debug>() {
     for &(value, name) in S::VALUES {

@@ -5,6 +5,7 @@ fn controller(model: Model, paired: bool, power: &str) -> Controller {
         model,
         paired,
         power: Power::decode(power),
+        hz: None,
     }
 }
 
@@ -29,7 +30,10 @@ fn sample() -> Status {
                 number: 3,
                 mode: Mode::Xbox360,
                 joined: false,
-                controllers: vec![controller(Model::ProController, true, "unknown")],
+                controllers: vec![Controller {
+                    hz: Some(133),
+                    ..controller(Model::ProController, true, "unknown")
+                }],
                 input: Input::default(),
             },
         ],
@@ -41,6 +45,8 @@ fn sample() -> Status {
             label: "Fall Guys".into(),
             key: Some("fall guys".into()),
         }),
+        mode: Mode::Switch,
+        grip: Grip::Separate,
         vibration: Percent::new(80).unwrap(),
         emulators: Emulators::Blocked(26760),
     }
@@ -71,6 +77,11 @@ fn survives_the_trip() {
 fn rejects_nonsense() {
     for bad in [
         "hello",
+        "mode wii",
+        "grip loose",
+        "pace 133",
+        "player 1 ps5 single\npace 133",
+        "player 1 ps5",
         "player x ps5 single",
         "controller pro paired 9",
         "rules x",
@@ -94,13 +105,23 @@ fn reads_well() {
          \x20 Problem: config.toml, line 3: oops\n\
          \x20 Playing Fall Guys with its own settings\n\
          \x20 Vibration at 80%\n\
+         \x20 Joy-Con stay separate\n\
          \x20 Emulators cannot read motion: something else is using port 26760\n\
          \x20 Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 44%, charging\n\
-         \x20 Player 3 (Xbox 360): Pro Controller 2"
+         \x20 Player 3 (Xbox 360): Pro Controller 2, 133 Hz"
     );
     let nobody = Status {
         emulators: Emulators::Ready(26760),
         ..Status::default()
     };
     assert_eq!(nobody.to_string(), "  No controllers connected");
+}
+
+#[test]
+fn other_versions_understand_each_other() {
+    // An older one tells less, and a later one more.
+    let text = "vibration 80\nweather sunny\nplayer 1 ps5 single\ncontroller pro paired 9";
+    let status = Status::parse(text).unwrap();
+    assert_eq!(status.grip, Grip::Joined);
+    assert_eq!(status.players[0].controllers[0].hz, None);
 }

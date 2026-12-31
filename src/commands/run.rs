@@ -15,8 +15,9 @@ use crate::cemuhook::{self, Cemuhook};
 use crate::config::Change;
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
+use crate::grip::Grip;
 use crate::mouse::VirtualMouse;
-use crate::players::{Device, Grip, Mouse, NewPad, Players};
+use crate::players::{Device, Mouse, NewPad, Players};
 use crate::profile::Profile;
 use crate::request::Request;
 use crate::settings::{self, Setting};
@@ -92,6 +93,7 @@ impl Server {
             Event::Moved { id, state } => players.moved(id, state)?,
             Event::Vibrated { pad, vibration } => players.vibrate(pad, vibration),
             Event::Powered { id, power } => players.set_power(id, power),
+            Event::Paced { id, hz } => players.set_pace(id, hz),
             Event::Paired { id } => {
                 players.set_paired(id);
                 println!("{} paired. Any button connects it now.\n", self.name(id));
@@ -237,6 +239,8 @@ impl Server {
     fn status(&self) -> Status {
         Status {
             players: self.players.status(),
+            mode: self.mode,
+            grip: self.players.grip(),
             problems: self.problems.list(),
             game: self.players.profile().game.clone(),
             vibration: self.players.profile().vibration,

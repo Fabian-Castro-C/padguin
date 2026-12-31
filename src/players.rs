@@ -9,39 +9,20 @@ use std::io;
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
+use crate::grip::Grip;
 use crate::layout;
 use crate::mouse::Aim;
-use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 use crate::protocol::vibration::{Rumble, Vibration};
-use crate::settings::Setting;
 use crate::status;
 
 use mice::Mice;
 pub use mice::Mouse;
 pub use seat::Device;
 use seat::Seat;
-
-/// What to do with a left and a right Joy-Con.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Grip {
-    /// Use them as one controller.
-    #[default]
-    Joined,
-    /// Use each one sideways, as its own controller.
-    Separate,
-}
-
-impl Named for Grip {
-    const VALUES: &[(Self, &str)] = &[(Self::Joined, "joined"), (Self::Separate, "separate")];
-}
-
-impl Setting for Grip {
-    const KEY: &str = "grip";
-}
 
 /// Strong enough to feel it on a table.
 const FIND: Rumble = Rumble {
@@ -145,6 +126,12 @@ impl<G: Gamepad> Players<G> {
         }
     }
 
+    pub fn set_pace(&mut self, id: Id, hz: u16) {
+        if let Some(device) = self.device_mut(id) {
+            device.hz = Some(hz);
+        }
+    }
+
     pub fn set_paired(&mut self, id: Id) {
         if let Some(device) = self.device_mut(id) {
             device.paired = true;
@@ -195,6 +182,7 @@ impl<G: Gamepad> Players<G> {
             model: d.model,
             paired: d.paired,
             power: d.power,
+            hz: d.hz,
         };
         let player = |(number, seat): (usize, &Option<Seat<G>>)| {
             let seat = seat.as_ref()?;
@@ -218,6 +206,10 @@ impl<G: Gamepad> Players<G> {
     /// Chooses the gamepad of players who come later.
     pub fn set_next_mode(&mut self, mode: Mode) {
         self.mode = mode;
+    }
+
+    pub fn grip(&self) -> Grip {
+        self.grip
     }
 
     /// Joins or splits every Joy-Con, now and from now on.

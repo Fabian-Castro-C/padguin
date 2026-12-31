@@ -22,6 +22,8 @@ pub struct Device {
     pub(super) state: State,
     pub(super) paired: bool,
     pub(super) power: Option<Power>,
+    /// Readings per second.
+    pub(super) hz: Option<u16>,
     table: Table,
     orders: Sender<Order>,
 }
@@ -34,6 +36,7 @@ impl Device {
             state: State::default(),
             paired,
             power: None,
+            hz: None,
             table: Table::default(),
             orders,
         }

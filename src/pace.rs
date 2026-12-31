@@ -1,6 +1,6 @@
 //! Measures how regularly input reports arrive.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How regularly reports arrive. This is not button-to-screen latency.
 #[derive(Debug, PartialEq)]
@@ -38,6 +38,32 @@ impl std::fmt::Display for Pace {
             ms(self.p99),
             ms(self.max)
         )
+    }
+}
+
+/// Counts how many reports arrive per second, for as long as a controller is here.
+#[derive(Debug, Default)]
+pub struct Meter {
+    since: Option<Instant>,
+    count: u32,
+    last: u16,
+}
+
+impl Meter {
+    const EVERY: Duration = Duration::from_secs(2);
+
+    /// Takes the time of a report. Returns the reports per second when they change.
+    pub fn count(&mut self, at: Instant) -> Option<u16> {
+        let since = *self.since.get_or_insert(at);
+        let elapsed = at.saturating_duration_since(since);
+        if elapsed < Self::EVERY {
+            self.count += 1;
+            return None;
+        }
+        let hz = (f64::from(self.count) / elapsed.as_secs_f64()).round() as u16;
+        (self.since, self.count) = (Some(at), 1);
+        let is_news = std::mem::replace(&mut self.last, hz) != hz;
+        is_news.then_some(hz)
     }
 }
 

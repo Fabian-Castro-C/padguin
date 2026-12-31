@@ -10,6 +10,7 @@ fn player(models: &[Model]) -> Player {
         model,
         paired: true,
         power: None,
+        hz: None,
     };
     Player {
         number: 1,
