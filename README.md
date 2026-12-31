@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="web/static/icon.svg" alt="The logo of sw2pad: a penguin whose face is a gamepad" width="128" height="128">
+
 # sw2pad
 
-[Español](README.es.md)
-
 Use Nintendo Switch 2 controllers on Linux. sw2pad connects them over Bluetooth and turns them into gamepads that Steam and your games already know, with vibration and motion.
+
+[Website](https://fabian-castro-c.github.io/sw2pad/) · [Documentation](https://fabian-castro-c.github.io/sw2pad/docs/) · [Español](README.es.md)
+
+</div>
 
 ![The window of sw2pad, with a Pro Controller 2 and what its buttons can do](web/static/img/window-buttons-dark.webp)
 
