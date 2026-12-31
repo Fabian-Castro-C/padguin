@@ -1,7 +1,7 @@
 //! Lets other `sw2pad` commands talk to the one that is running.
 //!
 //! A request is one line over a Unix socket that only this user can reach. The
-//! answer is `ok` or `error` on its own line, then a message.
+//! answer is `ok` and the new status, or `error` and a message.
 
 use std::env;
 use std::fs;
@@ -13,54 +13,23 @@ use std::thread;
 use std::time::Duration;
 
 use crate::event::Event;
-use crate::gamepad::Mode;
-use crate::settings::Setting;
+use crate::request::Request;
+use crate::status::Status;
 
 const TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_REQUEST: u64 = 64;
-
-/// Player numbers start at 1. Without them, a request applies to everyone.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Request {
-    Join(Option<(usize, usize)>),
-    Split(Option<usize>),
-    Mode(Mode, Option<usize>),
-}
-
-impl Request {
-    pub fn parse(words: &[&str]) -> Option<Self> {
-        match words {
-            ["join"] => Some(Self::Join(None)),
-            ["join", a, b] => Some(Self::Join(Some((a.parse().ok()?, b.parse().ok()?)))),
-            ["split"] => Some(Self::Split(None)),
-            ["split", player] => Some(Self::Split(Some(player.parse().ok()?))),
-            ["mode", mode] => Some(Self::Mode(Mode::parse(mode)?, None)),
-            ["mode", mode, player] => {
-                Some(Self::Mode(Mode::parse(mode)?, Some(player.parse().ok()?)))
-            }
-            _ => None,
-        }
-    }
-
-    fn encode(&self) -> String {
-        match self {
-            Self::Join(None) => "join\n".into(),
-            Self::Join(Some((a, b))) => format!("join {a} {b}\n"),
-            Self::Split(None) => "split\n".into(),
-            Self::Split(Some(player)) => format!("split {player}\n"),
-            Self::Mode(mode, None) => format!("mode {}\n", mode.name()),
-            Self::Mode(mode, Some(player)) => format!("mode {} {player}\n", mode.name()),
-        }
-    }
-}
 
 /// Starts to accept requests. Fails if sw2pad is already running.
 pub fn listen(events: Sender<Event>) -> io::Result<()> {
     listen_at(&path()?, events)
 }
 
-/// Sends a request to the running sw2pad and returns its answer.
-pub fn send(request: &Request) -> io::Result<String> {
+pub fn is_running() -> bool {
+    path().is_ok_and(|p| UnixStream::connect(p).is_ok())
+}
+
+/// Sends a request to the running sw2pad and returns the status after it.
+pub fn send(request: &Request) -> io::Result<Status> {
     send_to(&path()?, request)
 }
 
@@ -106,22 +75,23 @@ fn answer(mut stream: UnixStream, events: &Sender<Event>) -> io::Result<()> {
         None => Err("unknown request".into()),
     };
     match result {
-        Ok(message) => write!(stream, "ok\n{message}"),
+        Ok(status) => write!(stream, "ok\n{}", status.encode()),
         Err(message) => write!(stream, "error\n{message}"),
     }
 }
 
-fn send_to(path: &Path, request: &Request) -> io::Result<String> {
+fn send_to(path: &Path, request: &Request) -> io::Result<Status> {
     let mut stream = UnixStream::connect(path)
-        .map_err(|_| io::Error::other("sw2pad is not running. Start it with `sw2pad run`"))?;
+        .map_err(|_| io::Error::other("sw2pad is not running. Start it with `sw2pad start`"))?;
     stream.set_read_timeout(Some(2 * TIMEOUT))?;
-    stream.write_all(request.encode().as_bytes())?;
+    stream.write_all(format!("{}\n", request.encode()).as_bytes())?;
     let mut answer = String::new();
     stream.read_to_string(&mut answer)?;
+    let strange = || io::Error::other("sw2pad gave an unexpected answer. Is it another version?");
     match answer.split_once('\n') {
-        Some(("ok", message)) => Ok(message.to_string()),
+        Some(("ok", status)) => Status::parse(status).ok_or_else(strange),
         Some(("error", message)) => Err(io::Error::other(message.to_string())),
-        _ => Err(io::Error::other("sw2pad gave an unexpected answer")),
+        _ => Err(strange()),
     }
 }
 

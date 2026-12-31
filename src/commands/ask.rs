@@ -1,7 +1,8 @@
-//! `sw2pad join`, `split` and `mode`: ask the running sw2pad for a change.
+//! `sw2pad status`, `join`, `split` and `mode`: talk to the running sw2pad.
 
 use super::Result;
-use crate::control::{self, Request};
+use crate::control;
+use crate::request::Request;
 
 pub fn run(request: &Request) -> Result<()> {
     println!("{}", control::send(request)?);

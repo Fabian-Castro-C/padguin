@@ -2,10 +2,12 @@
 
 use std::sync::mpsc::Sender;
 
-use crate::control::Request;
 use crate::controller::State;
 use crate::protocol::advertisement::Model;
+use crate::protocol::power::Power;
 use crate::protocol::vibration::Rumble;
+use crate::request::Request;
+use crate::status::Status;
 
 /// Identifies a connection. Never reused, not even by the same controller.
 pub type Id = u32;
@@ -18,11 +20,20 @@ pub enum Event {
     Connected {
         id: Id,
         model: Model,
+        paired: bool,
         orders: Sender<Order>,
     },
     Moved {
         id: Id,
         state: State,
+    },
+    Powered {
+        id: Id,
+        power: Power,
+    },
+    /// From now on, any button connects it.
+    Paired {
+        id: Id,
     },
     Slow {
         id: Id,
@@ -41,11 +52,12 @@ pub enum Event {
         pad: PadId,
         rumble: Rumble,
     },
-    /// The adapter stopped working, so no controller can connect anymore.
+    /// No controller can connect for now.
     RadioFailed(String),
+    RadioRecovered,
     Requested {
         request: Request,
-        reply: Sender<Result<String, String>>,
+        reply: Sender<Result<Status, String>>,
     },
 }
 
@@ -54,4 +66,5 @@ pub enum Event {
 pub enum Order {
     ShowPlayer(usize),
     Rumble(Rumble),
+    Pair,
 }

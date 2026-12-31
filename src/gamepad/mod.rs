@@ -10,6 +10,7 @@ mod xbox;
 use std::io;
 
 use crate::controller::State;
+use crate::named::Named;
 use crate::protocol::vibration::Rumble;
 use crate::settings::Setting;
 
@@ -42,6 +43,13 @@ impl Mode {
         }
     }
 
+    /// The one after this, going around.
+    pub fn next(self) -> Self {
+        let modes = || Self::VALUES.iter().map(|&(mode, _)| mode);
+        let mut after = modes().skip_while(|&mode| mode != self).skip(1);
+        after.next().or_else(|| modes().next()).unwrap_or(self)
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Ps5 => "PS5",
@@ -50,9 +58,12 @@ impl Mode {
     }
 }
 
+impl Named for Mode {
+    const VALUES: &[(Self, &str)] = &[(Self::Ps5, "ps5"), (Self::Xbox, "xbox")];
+}
+
 impl Setting for Mode {
     const KEY: &str = "mode";
-    const VALUES: &[(Self, &str)] = &[(Self::Ps5, "ps5"), (Self::Xbox, "xbox")];
 }
 
 /// Creates a gamepad that calls `on_rumble` when a game changes the vibration.

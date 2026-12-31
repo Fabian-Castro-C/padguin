@@ -1,0 +1,63 @@
+use super::*;
+
+fn controller(model: Model, paired: bool, power: &str) -> Controller {
+    Controller {
+        model,
+        paired,
+        power: Power::decode(power),
+    }
+}
+
+fn sample() -> Status {
+    Status {
+        players: vec![
+            Player {
+                number: 1,
+                mode: Mode::Ps5,
+                joined: true,
+                controllers: vec![
+                    controller(Model::JoyConLeft, true, "9"),
+                    controller(Model::JoyConRight, false, "4+"),
+                ],
+            },
+            Player {
+                number: 3,
+                mode: Mode::Xbox,
+                joined: false,
+                controllers: vec![controller(Model::ProController, true, "unknown")],
+            },
+        ],
+        problem: Some("no powered Bluetooth adapter found".into()),
+    }
+}
+
+#[test]
+fn survives_the_trip() {
+    for status in [sample(), Status::default()] {
+        assert_eq!(Status::parse(&status.encode()), Some(status));
+    }
+    // A problem must not be able to add lines of its own.
+    let tricky = Status {
+        problem: Some("bad\nplayer 1 ps5 single".into()),
+        ..Status::default()
+    };
+    assert_eq!(Status::parse(&tricky.encode()).unwrap().players, []);
+}
+
+#[test]
+fn rejects_nonsense() {
+    for bad in ["hello", "player x ps5 single", "controller pro paired 9"] {
+        assert_eq!(Status::parse(bad), None);
+    }
+}
+
+#[test]
+fn reads_well() {
+    assert_eq!(
+        sample().to_string(),
+        "  Problem: no powered Bluetooth adapter found\n\
+         \x20 Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 44%, charging\n\
+         \x20 Player 3 (Xbox): Pro Controller 2"
+    );
+    assert_eq!(Status::default().to_string(), "  No controllers connected");
+}

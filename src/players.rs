@@ -1,16 +1,21 @@
 //! Decides which controllers make up each virtual gamepad.
 
-use std::fmt;
+mod seat;
+
 use std::io;
-use std::sync::mpsc::Sender;
 
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
-use crate::layout;
+use crate::named::Named;
 use crate::protocol::advertisement::Model;
+use crate::protocol::power::Power;
 use crate::protocol::vibration::Rumble;
 use crate::settings::Setting;
+use crate::status;
+
+pub use seat::Device;
+use seat::Seat;
 
 /// What to do with a left and a right Joy-Con.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -22,71 +27,12 @@ pub enum Grip {
     Separate,
 }
 
-impl Setting for Grip {
-    const KEY: &str = "grip";
+impl Named for Grip {
     const VALUES: &[(Self, &str)] = &[(Self::Joined, "joined"), (Self::Separate, "separate")];
 }
 
-pub struct Device {
-    id: Id,
-    model: Model,
-    state: State,
-    orders: Sender<Order>,
-}
-
-impl Device {
-    pub fn new(id: Id, model: Model, orders: Sender<Order>) -> Self {
-        Self {
-            id,
-            model,
-            state: State::default(),
-            orders,
-        }
-    }
-
-    fn order(&self, order: Order) {
-        // Fails only if it just disconnected, which has its own event.
-        let _ = self.orders.send(order);
-    }
-}
-
-struct Seat<G> {
-    pad: PadId,
-    gamepad: G,
-    mode: Mode,
-    rumble: Rumble,
-    /// Never empty. Has two only if joined, with the left Joy-Con first.
-    devices: Vec<Device>,
-    /// Stays true while one half is missing, so that a short dropout does not
-    /// turn the other half sideways in the middle of a game.
-    joined: bool,
-}
-
-impl<G: Gamepad> Seat<G> {
-    fn update(&mut self) -> io::Result<()> {
-        let state = match &self.devices[..] {
-            [device] if !self.joined => layout::alone(device.model, &device.state),
-            devices => devices
-                .iter()
-                .fold(State::default(), |all, d| layout::together(&all, &d.state)),
-        };
-        self.gamepad.update(&state)
-    }
-
-    fn lone_joycon(&self) -> Option<Model> {
-        let model = self.devices[0].model;
-        (!self.joined && model.is_joycon()).then_some(model)
-    }
-
-    fn add_half(&mut self, device: Device) {
-        self.joined = true;
-        self.devices.push(device);
-        self.devices.sort_by_key(|d| d.model != Model::JoyConLeft);
-    }
-
-    fn lacks_half(&self, model: Model) -> bool {
-        self.joined && model.is_joycon() && self.devices.iter().all(|d| d.model != model)
-    }
+impl Setting for Grip {
+    const KEY: &str = "grip";
 }
 
 /// Everyone who is playing. A player keeps their number until they leave.
@@ -174,6 +120,63 @@ impl<G: Gamepad> Players<G> {
     pub fn model(&self, id: Id) -> Option<Model> {
         let mut devices = self.seats.iter().flatten().flat_map(|s| &s.devices);
         devices.find(|d| d.id == id).map(|d| d.model)
+    }
+
+    pub fn set_power(&mut self, id: Id, power: Power) {
+        if let Some(device) = self.device_mut(id) {
+            device.power = Some(power);
+        }
+    }
+
+    pub fn set_paired(&mut self, id: Id) {
+        if let Some(device) = self.device_mut(id) {
+            device.paired = true;
+        }
+    }
+
+    fn device_mut(&mut self, id: Id) -> Option<&mut Device> {
+        let mut devices = self.seats.iter_mut().flatten().flat_map(|s| &mut s.devices);
+        devices.find(|d| d.id == id)
+    }
+
+    /// Starts to pair the controllers of one player, or of everyone, that are not
+    /// paired yet.
+    pub fn pair(&mut self, player: Option<usize>) -> io::Result<()> {
+        let is_chosen = |number| player.is_none_or(|p| p == number);
+        let seats = (1..).zip(&self.seats).filter(|&(n, _)| is_chosen(n));
+        let mut devices = seats
+            .flat_map(|(_, seat)| seat)
+            .flat_map(|seat| &seat.devices)
+            .filter(|d| !d.paired)
+            .peekable();
+        if devices.peek().is_none() {
+            return Err(refuse("there is no controller left to pair"));
+        }
+        devices.for_each(|d| d.order(Order::Pair));
+        Ok(())
+    }
+
+    pub fn status(&self) -> Vec<status::Player> {
+        let controller = |d: &Device| status::Controller {
+            model: d.model,
+            paired: d.paired,
+            power: d.power,
+        };
+        let player = |(number, seat): (usize, &Option<Seat<G>>)| {
+            let seat = seat.as_ref()?;
+            Some(status::Player {
+                number,
+                mode: seat.mode,
+                joined: seat.joined,
+                controllers: seat.devices.iter().map(controller).collect(),
+            })
+        };
+        (1..).zip(&self.seats).filter_map(player).collect()
+    }
+
+    /// Chooses the gamepad of players who come later.
+    pub fn set_next_mode(&mut self, mode: Mode) {
+        self.mode = mode;
     }
 
     /// Joins or splits every Joy-Con, now and from now on.
@@ -310,22 +313,6 @@ impl<G: Gamepad> Players<G> {
             seat.update()?;
         }
         Ok(())
-    }
-}
-
-impl<G> fmt::Display for Players<G> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut lines = Vec::new();
-        for (i, seat) in self.seats.iter().enumerate() {
-            let Some(seat) = seat else { continue };
-            let names: Vec<&str> = seat.devices.iter().map(|d| d.model.name()).collect();
-            let (number, mode) = (i + 1, seat.mode.label());
-            lines.push(format!("  Player {number} ({mode}): {}", names.join(" + ")));
-        }
-        if lines.is_empty() {
-            lines.push("  No controllers connected".into());
-        }
-        write!(f, "{}", lines.join("\n"))
     }
 }
 

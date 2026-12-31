@@ -4,6 +4,8 @@ pub mod ask;
 pub mod pair;
 pub mod probe;
 pub mod run;
+pub mod screen;
+pub mod service;
 
 use std::error::Error;
 use std::time::Duration;
@@ -18,6 +20,6 @@ const WAIT: Duration = Duration::from_secs(60);
 /// Waits up to a minute for a controller that `accept` likes.
 fn wait_for(accept: impl Fn(&Found) -> bool) -> Result<Found> {
     let found = scan::find(Some(WAIT), accept)?.ok_or("no controller found")?;
-    println!("Found {}. Connecting...", found.advertisement.model.name());
+    println!("Found {}. Connecting...", found.advertisement.model.label());
     Ok(found)
 }

@@ -4,11 +4,15 @@ use std::time::{Duration, Instant};
 
 use super::{Result, wait_for};
 use crate::bluetooth::scan::Found;
+use crate::control;
 use crate::controller::Controller;
 use crate::pace::Pace;
 use crate::protocol::buttons::Buttons;
 
 pub fn run(duration: Duration) -> Result<()> {
+    if control::is_running() {
+        return Err("sw2pad is running and takes every controller. Stop it first".into());
+    }
     println!("Press any button on a paired controller, or hold Sync on another...");
     let found = wait_for(Found::wants_us)?;
     let started = Instant::now();

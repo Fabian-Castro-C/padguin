@@ -1,0 +1,54 @@
+//! What the user can ask of a running sw2pad.
+
+use crate::gamepad::Mode;
+use crate::named::Named;
+
+/// Player numbers start at 1. Without them, a request applies to everyone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Request {
+    /// Changes nothing.
+    Status,
+    Join(Option<(usize, usize)>),
+    Split(Option<usize>),
+    Mode(Mode, Option<usize>),
+    /// Makes controllers call this computer when a button wakes them.
+    Pair(Option<usize>),
+}
+
+impl Request {
+    pub fn parse(words: &[&str]) -> Option<Self> {
+        let number = |word: &str| word.parse().ok();
+        Some(match words {
+            ["status"] => Self::Status,
+            ["join"] => Self::Join(None),
+            ["join", a, b] => Self::Join(Some((number(a)?, number(b)?))),
+            ["split"] => Self::Split(None),
+            ["split", player] => Self::Split(Some(number(player)?)),
+            ["mode", mode] => Self::Mode(Mode::parse(mode)?, None),
+            ["mode", mode, player] => Self::Mode(Mode::parse(mode)?, Some(number(player)?)),
+            ["pair"] => Self::Pair(None),
+            ["pair", player] => Self::Pair(Some(number(player)?)),
+            _ => return None,
+        })
+    }
+
+    /// Undoes [`Request::parse`].
+    pub fn encode(&self) -> String {
+        let with = |words: &str, player: &Option<usize>| match player {
+            Some(player) => format!("{words} {player}"),
+            None => words.to_string(),
+        };
+        match self {
+            Self::Status => "status".into(),
+            Self::Join(None) => "join".into(),
+            Self::Join(Some((a, b))) => format!("join {a} {b}"),
+            Self::Split(player) => with("split", player),
+            Self::Mode(mode, player) => with(&format!("mode {}", mode.name()), player),
+            Self::Pair(player) => with("pair", player),
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "../tests/request.rs"]
+mod tests;

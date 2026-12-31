@@ -1,18 +1,23 @@
 //! Finds controllers, connects them and reads each one in its own thread.
 
-use std::convert::Infallible;
+use std::error::Error;
 use std::io;
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
 
 use crate::bluetooth::l2cap::Address;
-use crate::bluetooth::scan;
+use crate::bluetooth::scan::{self, Found};
 use crate::controller::{Controller, State};
 use crate::event::{Event, Id, Order};
 use crate::pace::Pace;
 
 const MEASURED_REPORTS: usize = 100;
 const SLOW_HZ: f64 = 100.0;
+const POWER_EVERY: Duration = Duration::from_secs(60);
+const RETRY_AFTER: Duration = Duration::from_secs(3);
+/// How long the scan must hold to say that the adapter works again.
+const RECOVERED_AFTER: Duration = Duration::from_secs(1);
 
 struct Reader {
     address: Address,
@@ -27,37 +32,74 @@ impl Reader {
 
 pub fn start(events: Sender<Event>) {
     thread::spawn(move || {
-        let Err(e) = search(&events);
-        let _ = events.send(Event::RadioFailed(e.to_string()));
+        let radio = Radio {
+            events,
+            readers: Vec::new(),
+            last_id: 0,
+        };
+        // Fails only if the program is ending.
+        let _ = radio.run();
     });
 }
 
-fn search(events: &Sender<Event>) -> Result<Infallible, Box<dyn std::error::Error>> {
-    let mut readers: Vec<Reader> = Vec::new();
-    let mut id = 0;
-    loop {
-        let is_new = |address| !readers.iter().any(|r| r.serves(address));
-        let Some(found) = scan::find(None, |f| f.wants_us() && is_new(f.address))? else {
-            continue;
-        };
-        let model = found.advertisement.model;
-        match Controller::connect(&found) {
-            Ok(controller) => {
-                id += 1;
-                let (orders, inbox) = channel();
-                events.send(Event::Connected { id, model, orders })?;
-                let events = events.clone();
-                readers.retain(|r| !r.thread.is_finished());
-                readers.push(Reader {
-                    address: found.address,
-                    thread: thread::spawn(move || serve(id, controller, &inbox, &events)),
-                });
+struct Radio {
+    events: Sender<Event>,
+    readers: Vec<Reader>,
+    last_id: Id,
+}
+
+impl Radio {
+    /// Keeps trying while the adapter is off or missing.
+    fn run(mut self) -> Result<(), Box<dyn Error>> {
+        let mut has_failed = false;
+        loop {
+            let is_new = |address| !self.readers.iter().any(|r| r.serves(address));
+            let timeout = has_failed.then_some(RECOVERED_AFTER);
+            let found = match scan::find(timeout, |f| f.wants_us() && is_new(f.address)) {
+                Ok(found) => found,
+                Err(e) => {
+                    has_failed = true;
+                    self.events.send(Event::RadioFailed(e.to_string()))?;
+                    thread::sleep(RETRY_AFTER);
+                    continue;
+                }
+            };
+            if has_failed {
+                has_failed = false;
+                self.events.send(Event::RadioRecovered)?;
             }
-            Err(e) => {
-                let reason = e.to_string();
-                events.send(Event::CouldNotConnect { model, reason })?;
+            if let Some(found) = found {
+                self.welcome(&found)?;
             }
         }
+    }
+
+    fn welcome(&mut self, found: &Found) -> Result<(), Box<dyn Error>> {
+        let model = found.advertisement.model;
+        let controller = match Controller::connect(found) {
+            Ok(controller) => controller,
+            Err(e) => {
+                let reason = e.to_string();
+                self.events.send(Event::CouldNotConnect { model, reason })?;
+                return Ok(());
+            }
+        };
+        self.last_id += 1;
+        let id = self.last_id;
+        let (orders, inbox) = channel();
+        self.events.send(Event::Connected {
+            id,
+            model,
+            paired: !found.advertisement.is_pairing(),
+            orders,
+        })?;
+        let events = self.events.clone();
+        self.readers.retain(|r| !r.thread.is_finished());
+        self.readers.push(Reader {
+            address: found.address,
+            thread: thread::spawn(move || serve(id, controller, &inbox, &events)),
+        });
+        Ok(())
     }
 }
 
@@ -77,14 +119,21 @@ fn read(
     inbox: &Receiver<Order>,
     events: &Sender<Event>,
 ) -> io::Result<()> {
+    // The main loop outlives this thread, so nobody misses a failed send.
+    let tell = |event| drop(events.send(event));
     let mut state = State::default();
     let mut last = controller.next_sample()?.at;
     let mut gaps = Vec::with_capacity(MEASURED_REPORTS);
+    let mut power_due = Instant::now();
     loop {
         loop {
             match inbox.try_recv() {
                 Ok(Order::ShowPlayer(number)) => controller.show_player(number)?,
                 Ok(Order::Rumble(rumble)) => controller.set_rumble(rumble),
+                Ok(Order::Pair) => {
+                    controller.pair()?;
+                    tell(Event::Paired { id });
+                }
                 Err(TryRecvError::Empty) => break,
                 Err(TryRecvError::Disconnected) => return Ok(()),
             }
@@ -93,9 +142,7 @@ fn read(
         let sample = controller.next_sample()?;
         if sample.state != state {
             state = sample.state;
-            if events.send(Event::Moved { id, state }).is_err() {
-                return Ok(());
-            }
+            tell(Event::Moved { id, state });
         }
         if gaps.len() < MEASURED_REPORTS {
             gaps.push(sample.at - last);
@@ -104,7 +151,13 @@ fn read(
                 && let Some(Pace { hz, .. }) = Pace::of(gaps.clone())
                 && hz < SLOW_HZ
             {
-                let _ = events.send(Event::Slow { id, hz });
+                tell(Event::Slow { id, hz });
+            }
+        }
+        if Instant::now() >= power_due {
+            power_due = Instant::now() + POWER_EVERY;
+            if let Some(power) = controller.power()? {
+                tell(Event::Powered { id, power });
             }
         }
     }

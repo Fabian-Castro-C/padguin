@@ -7,6 +7,7 @@ pub mod buttons;
 pub mod calibration;
 pub mod command;
 pub mod motion;
+pub mod power;
 pub mod report;
 pub mod vibration;
 

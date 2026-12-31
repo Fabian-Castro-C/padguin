@@ -5,20 +5,11 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
-/// A choice between a few named values.
-pub trait Setting: Copy + Default + PartialEq + 'static {
+use crate::named::Named;
+
+/// A choice that sw2pad remembers.
+pub trait Setting: Named + Default {
     const KEY: &str;
-    const VALUES: &[(Self, &str)];
-
-    fn name(self) -> &'static str {
-        let named = Self::VALUES.iter().find(|(value, _)| *value == self);
-        named.map_or("", |(_, name)| name)
-    }
-
-    fn parse(text: &str) -> Option<Self> {
-        let named = Self::VALUES.iter().find(|(_, name)| *name == text.trim());
-        named.map(|(value, _)| *value)
-    }
 }
 
 /// Falls back to the default if there is nothing usable saved.

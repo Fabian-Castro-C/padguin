@@ -12,6 +12,7 @@ use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
 use crate::protocol::command::{Command, FEATURES, VIBRATION_CONNECTED, memory_contents};
 use crate::protocol::motion::{Gyroscope, Motion};
+use crate::protocol::power::{self, Power};
 use crate::protocol::report::InputReport;
 use crate::protocol::vibration::{self, Rumble, Vibrator};
 use crate::protocol::{UUID_COMMAND, UUID_INPUT, UUID_RESPONSE};
@@ -42,6 +43,8 @@ pub struct Controller {
     command: u16,
     response: u16,
     vibration: u16,
+    power: u16,
+    host: [u8; 6],
     vibrator: Vibrator,
     /// `None` for a stick the controller does not have.
     left_stick: Option<StickCalibration>,
@@ -68,6 +71,8 @@ impl Controller {
             command,
             response,
             vibration,
+            power: find(&all, &power::characteristic(model))?,
+            host: found.adapter.address.bytes,
             vibrator: Vibrator::new(model),
             left_stick: None,
             right_stick: None,
@@ -85,9 +90,9 @@ impl Controller {
         Ok(controller)
     }
 
-    /// Makes the controller call `host` from now on when a button wakes it.
-    pub fn pair_with(&mut self, host: [u8; 6]) -> io::Result<()> {
-        for step in Command::pairing(host, random()?, random()?) {
+    /// Makes the controller call this computer from now on when a button wakes it.
+    pub fn pair(&mut self) -> io::Result<()> {
+        for step in Command::pairing(self.host, random()?, random()?) {
             self.execute(&step)?;
         }
         Ok(())
@@ -97,6 +102,11 @@ impl Controller {
     pub fn show_player(&self, number: usize) -> io::Result<()> {
         self.client
             .write_command(self.command, &Command::show_player(number).encode())
+    }
+
+    /// Returns `None` if the controller does not say.
+    pub fn power(&mut self) -> io::Result<Option<Power>> {
+        Ok(Power::parse(&self.client.read(self.power)?))
     }
 
     pub fn set_rumble(&mut self, rumble: Rumble) {

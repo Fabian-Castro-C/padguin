@@ -1,16 +1,18 @@
 //! `sw2pad run`: turn controllers into virtual gamepads until interrupted.
 
 use std::convert::Infallible;
-use std::sync::mpsc::channel;
+use std::io;
+use std::sync::mpsc::{Sender, channel};
 
 use super::{INSTALL, Result};
 use crate::bluetooth::link;
-use crate::control::{self, Request};
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
 use crate::players::{Device, Grip, NewPad, Players};
-use crate::radio;
+use crate::request::Request;
 use crate::settings::{self, Setting};
+use crate::status::Status;
+use crate::{control, radio};
 
 pub fn run() -> Result<Infallible> {
     let (sender, events) = channel();
@@ -19,99 +21,150 @@ pub fn run() -> Result<Infallible> {
         println!("The link helper is missing, so controllers will be slow and may not wake.");
         println!("{INSTALL}\n");
     }
-    let mut mode: Mode = settings::load();
-    if let Err(e) = mode.check() {
-        println!("No {} gamepads: {e}.\n{INSTALL}", mode.label());
-        mode = Mode::Xbox;
-        println!(
-            "Using {} ones meanwhile, without gyroscope.\n",
-            mode.label()
-        );
-    }
-    println!("Press any button on a paired controller, or hold Sync on another.");
-    println!("Press Ctrl+C to quit.\n");
+    println!("Press any button on a paired controller, or hold Sync on another.\n");
 
-    let rumbles = sender.clone();
-    let create = move |NewPad {
-                           id: pad,
-                           player,
-                           mode,
-                       }| {
-        let rumbles = rumbles.clone();
-        gamepad::create(mode, player, move |rumble| {
-            // Fails only if the program is ending.
-            let _ = rumbles.send(Event::Rumbled { pad, rumble });
-        })
+    let mode = settings::load();
+    let mut server = Server {
+        players: Players::new(gamepads(sender.clone()), settings::load(), mode),
+        mode,
+        problem: None,
     };
-    let mut players = Players::new(create, settings::load(), mode);
     radio::start(sender);
     loop {
-        match events.recv()? {
+        server.handle(events.recv()?)?;
+    }
+}
+
+type Pad = Box<dyn Gamepad>;
+
+/// Makes gamepads that report their vibration as events.
+fn gamepads(events: Sender<Event>) -> impl FnMut(NewPad) -> io::Result<Pad> {
+    move |NewPad { id, player, mode }| {
+        let events = events.clone();
+        gamepad::create(mode, player, move |rumble| {
+            // Fails only if the program is ending.
+            let _ = events.send(Event::Rumbled { pad: id, rumble });
+        })
+    }
+}
+
+struct Server {
+    players: Players<Pad>,
+    /// What the user wants for new players.
+    mode: Mode,
+    problem: Option<String>,
+}
+
+impl Server {
+    fn handle(&mut self, event: Event) -> Result<()> {
+        let players = &mut self.players;
+        match event {
             Event::Moved { id, state } => players.moved(id, state)?,
             Event::Rumbled { pad, rumble } => players.rumble(pad, rumble),
-            Event::Connected { id, model, orders } => {
+            Event::Powered { id, power } => players.set_power(id, power),
+            Event::Paired { id } => {
+                players.set_paired(id);
+                println!("{} paired. Any button connects it now.\n", self.name(id));
+            }
+            Event::Connected {
+                id,
+                model,
+                paired,
+                orders,
+            } => {
+                players.set_next_mode(usable(self.mode));
                 players
-                    .connect(Device::new(id, model, orders))
+                    .connect(Device::new(id, model, paired, orders))
                     .map_err(|e| format!("cannot create a virtual gamepad: {e}"))?;
-                println!("{} connected.\n{players}\n", model.name());
+                println!("{} connected.\n{}\n", model.label(), self.status());
             }
             Event::Disconnected { id, reason } => {
                 if let Some(model) = players.disconnect(id)? {
-                    println!("{} disconnected: {reason}\n{players}\n", model.name());
+                    let (name, status) = (model.label(), self.status());
+                    println!("{name} disconnected: {reason}\n{status}\n");
                 }
             }
             Event::CouldNotConnect { model, reason } => {
-                println!("Could not connect to {}: {reason}\n", model.name());
+                println!("Could not connect to {}: {reason}\n", model.label());
             }
             Event::Slow { id, hz } => {
-                let name = players.model(id).map_or("A controller", |m| m.name());
+                let name = self.name(id);
                 println!("{name} has a slow connection: {hz:.0} Hz instead of 133.\n");
             }
-            Event::RadioFailed(reason) => return Err(reason.into()),
+            Event::RadioFailed(reason) => {
+                if self.problem.as_ref() != Some(&reason) {
+                    println!("Bluetooth is not working: {reason}. Trying again...\n");
+                }
+                self.problem = Some(reason);
+            }
+            Event::RadioRecovered => {
+                println!("Bluetooth works again.\n");
+                self.problem = None;
+            }
             Event::Requested { request, reply } => {
-                let result = apply(request, &mut players);
-                if result.is_ok() {
-                    println!("{players}\n");
+                let result = self.apply(request).map_err(|e| e.to_string());
+                if result.is_ok() && request != Request::Status {
+                    println!("{}\n", self.status());
                 }
                 // The client may have given up waiting.
-                let _ = reply.send(result);
+                let _ = reply.send(result.map(|()| self.status()));
             }
         }
+        Ok(())
+    }
+
+    fn apply(&mut self, request: Request) -> io::Result<()> {
+        let players = &mut self.players;
+        match request {
+            Request::Status => Ok(()),
+            Request::Join(Some((a, b))) => players.join(a, b),
+            Request::Join(None) => players.set_grip(Grip::Joined).map(|()| {
+                remember(Grip::Joined);
+            }),
+            Request::Split(Some(player)) => players.split(player),
+            Request::Split(None) => players.set_grip(Grip::Separate).map(|()| {
+                remember(Grip::Separate);
+            }),
+            Request::Mode(mode, player) => {
+                mode.check()?;
+                players.set_mode(mode, player)?;
+                if player.is_none() {
+                    self.mode = mode;
+                    remember(mode);
+                }
+                Ok(())
+            }
+            // Without the helper, a paired controller may ignore this computer and
+            // would no longer wake its console either.
+            Request::Pair(_) if !link::helper_is_installed() => Err(io::Error::other(format!(
+                "pairing needs the link helper. {INSTALL}"
+            ))),
+            Request::Pair(player) => players.pair(player),
+        }
+    }
+
+    fn status(&self) -> Status {
+        Status {
+            players: self.players.status(),
+            problem: self.problem.clone(),
+        }
+    }
+
+    fn name(&self, id: u32) -> &'static str {
+        self.players.model(id).map_or("A controller", |m| m.label())
     }
 }
 
-fn apply<G: Gamepad>(
-    request: Request,
-    players: &mut Players<G>,
-) -> std::result::Result<String, String> {
-    match request {
-        Request::Join(None) => change_grip(players, Grip::Joined),
-        Request::Split(None) => change_grip(players, Grip::Separate),
-        Request::Join(Some((a, b))) => players.join(a, b),
-        Request::Split(Some(player)) => players.split(player),
-        Request::Mode(mode, player) => change_mode(players, mode, player),
+/// Falls back to a gamepad that this user may create. Asked again every time,
+/// because access can arrive a moment after sw2pad starts with the session.
+fn usable(mode: Mode) -> Mode {
+    match mode.check() {
+        Ok(()) => mode,
+        Err(e) => {
+            println!("No {} gamepads: {e}. {INSTALL}\n", mode.label());
+            Mode::Xbox
+        }
     }
-    .map_err(|e| e.to_string())?;
-    Ok(players.to_string())
-}
-
-fn change_grip<G: Gamepad>(players: &mut Players<G>, grip: Grip) -> std::io::Result<()> {
-    players.set_grip(grip)?;
-    remember(grip);
-    Ok(())
-}
-
-fn change_mode<G: Gamepad>(
-    players: &mut Players<G>,
-    mode: Mode,
-    player: Option<usize>,
-) -> std::io::Result<()> {
-    mode.check()?;
-    players.set_mode(mode, player)?;
-    if player.is_none() {
-        remember(mode);
-    }
-    Ok(())
 }
 
 fn remember(setting: impl Setting) {

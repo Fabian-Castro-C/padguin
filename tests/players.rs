@@ -1,6 +1,7 @@
 use std::sync::mpsc::{Receiver, channel};
 
 use super::*;
+use crate::controller::State;
 use crate::protocol::buttons::Buttons;
 
 #[derive(Default)]
@@ -33,7 +34,9 @@ fn with(grip: Grip, models: &[Model]) -> (Players<FakePad>, Vec<Receiver<Order>>
 
 fn connect(players: &mut Players<FakePad>, id: Id, model: Model) -> Receiver<Order> {
     let (orders, inbox) = channel();
-    players.connect(Device::new(id, model, orders)).unwrap();
+    players
+        .connect(Device::new(id, model, false, orders))
+        .unwrap();
     inbox
 }
 
@@ -67,7 +70,7 @@ fn held(players: &Players<FakePad>, player: usize) -> Buttons {
 fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
     let number = |order| match order {
         Order::ShowPlayer(number) => Some(number),
-        Order::Rumble(_) => None,
+        _ => None,
     };
     inbox.try_iter().filter_map(number).last()
 }
@@ -76,7 +79,7 @@ fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
 fn shaking(inbox: &Receiver<Order>) -> Option<Rumble> {
     let rumble = |order| match order {
         Order::Rumble(rumble) => Some(rumble),
-        Order::ShowPlayer(_) => None,
+        _ => None,
     };
     inbox.try_iter().filter_map(rumble).last()
 }
@@ -203,4 +206,31 @@ fn vibration_follows_the_gamepad() {
     players.split(1).unwrap();
     assert_eq!(shaking(&inboxes[0]), Some(rumble));
     assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
+}
+
+#[test]
+fn pairs_only_who_needs_it() {
+    let (mut players, inboxes) = with(Grip::Joined, &[LEFT, RIGHT, PRO]);
+    let asked = |inbox: &Receiver<Order>| inbox.try_iter().any(|o| o == Order::Pair);
+    players.set_paired(1);
+    players.pair(Some(1)).unwrap();
+    assert_eq!([0, 1, 2].map(|i| asked(&inboxes[i])), [false, true, false]);
+    players.set_paired(2);
+    assert!(players.pair(Some(1)).is_err());
+    players.pair(None).unwrap();
+    assert!(asked(&inboxes[2]));
+    players.set_paired(3);
+    assert!(players.pair(None).is_err());
+}
+
+#[test]
+fn tells_who_is_playing() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[PRO, LEFT, RIGHT]);
+    players.set_power(3, Power::decode("5").unwrap());
+    players.disconnect(1).unwrap();
+    let status = players.status();
+    assert_eq!(status.len(), 1);
+    assert_eq!((status[0].number, status[0].joined), (2, true));
+    let power: Vec<_> = status[0].controllers.iter().map(|c| c.power).collect();
+    assert_eq!(power, [None, Power::decode("5")]);
 }

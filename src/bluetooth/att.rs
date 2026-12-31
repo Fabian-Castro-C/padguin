@@ -14,6 +14,8 @@ const FIND_INFO_REQ: u8 = 0x04;
 const FIND_INFO_RSP: u8 = 0x05;
 const READ_BY_TYPE_REQ: u8 = 0x08;
 const READ_BY_TYPE_RSP: u8 = 0x09;
+const READ_REQ: u8 = 0x0A;
+const READ_RSP: u8 = 0x0B;
 const WRITE_REQ: u8 = 0x12;
 const WRITE_RSP: u8 = 0x13;
 const NOTIFICATION: u8 = 0x1B;
@@ -118,6 +120,12 @@ impl Client {
             start = last;
         }
         Ok(None)
+    }
+
+    pub fn read(&mut self, handle: u16) -> io::Result<Vec<u8>> {
+        let [lo, hi] = handle.to_le_bytes();
+        let rsp = self.request(&[READ_REQ, lo, hi], READ_RSP)?;
+        Ok(rsp.map_or(Vec::new(), |r| r[1..].to_vec()))
     }
 
     pub fn write_command(&self, handle: u16, data: &[u8]) -> io::Result<()> {

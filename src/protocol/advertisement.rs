@@ -1,6 +1,7 @@
 //! What a controller broadcasts before anyone connects to it.
 
 use super::u16_at;
+use crate::named::Named;
 
 pub const COMPANY_ID: u16 = 0x0553;
 const VENDOR_ID: u16 = 0x057E;
@@ -26,13 +27,21 @@ impl Model {
         matches!(self, Self::JoyConLeft | Self::JoyConRight)
     }
 
-    pub fn name(self) -> &'static str {
+    pub fn label(self) -> &'static str {
         match self {
             Self::JoyConRight => "Joy-Con 2 (R)",
             Self::JoyConLeft => "Joy-Con 2 (L)",
             Self::ProController => "Pro Controller 2",
         }
     }
+}
+
+impl Named for Model {
+    const VALUES: &[(Self, &str)] = &[
+        (Self::JoyConLeft, "left"),
+        (Self::JoyConRight, "right"),
+        (Self::ProController, "pro"),
+    ];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
