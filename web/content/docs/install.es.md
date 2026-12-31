@@ -53,6 +53,12 @@ Después de actualizar, ejecuta `padguin stop`. La próxima vez que abras Padgui
 
 Si instalaste un paquete descargado, sigue una vez los pasos de arriba y desde ahí también se actualizará.
 
+En **Omarchy**, `omarchy refresh pacman` y cambiar de canal vuelven a escribir `/etc/pacman.conf`, sin Padguin. Para que se siga actualizando, agrega la línea otra vez:
+
+```sh
+echo 'Include = /etc/pacman.d/padguin.conf' | sudo tee -a /etc/pacman.conf
+```
+
 > [!NOTE]
 > La versión 0.1.0 pedía unirse al grupo `padguin` para usar dos mandos. Ya no hace falta, así que puedes salir de él: `sudo gpasswd -d $USER padguin`.
 

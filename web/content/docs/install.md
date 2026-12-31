@@ -53,6 +53,12 @@ After an update, run `padguin stop`. The next time you open Padguin, it is the n
 
 If you installed a package that you had downloaded, follow the steps above once, and from then on it updates too.
 
+On **Omarchy**, `omarchy refresh pacman` and changing channel write `/etc/pacman.conf` again, without Padguin. To keep updating it, add the line back:
+
+```sh
+echo 'Include = /etc/pacman.d/padguin.conf' | sudo tee -a /etc/pacman.conf
+```
+
 > [!NOTE]
 > Version 0.1.0 asked you to join the group `padguin` for two gamepads. It is not necessary anymore, so you can leave it: `sudo gpasswd -d $USER padguin`.
 
