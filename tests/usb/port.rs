@@ -13,3 +13,11 @@ ss  0008 004 000 00000000 000000 0-0
     assert_eq!(free_ports(status), [1, 3]);
     assert_eq!(free_ports(""), []);
 }
+
+#[test]
+fn says_which_group_is_missing() {
+    let denied = io::Error::from(io::ErrorKind::PermissionDenied);
+    assert_eq!(reason(&denied), "your user is not in the group sw2pad");
+    let absent = io::Error::from(io::ErrorKind::NotFound);
+    assert_eq!(reason(&absent), absent.to_string());
+}

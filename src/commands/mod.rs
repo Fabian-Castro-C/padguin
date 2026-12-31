@@ -16,7 +16,7 @@ use crate::bluetooth::scan::{self, Found};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
-const INSTALL: &str = "Run `sudo scripts/install.sh` once to fix it.";
+const INSTALL: &str = "Reinstall sw2pad, or run `sudo scripts/install.sh` if you compiled it.";
 const WAIT: Duration = Duration::from_secs(60);
 
 /// Waits up to a minute for a controller that `accept` likes.

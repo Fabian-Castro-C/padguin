@@ -14,6 +14,7 @@
 
 mod event;
 mod request;
+mod seat;
 mod socket;
 
 use std::io;
@@ -40,7 +41,7 @@ fn main() -> ExitCode {
     let (Ok(index), Some(peer)) = (index.parse(), Peer::parse(address, kind)) else {
         return usage();
     };
-    match open_link(index, &peer) {
+    match seat::check().and_then(|()| open_link(index, &peer)) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{e}");

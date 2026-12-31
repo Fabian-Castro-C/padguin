@@ -15,7 +15,21 @@ const FREE: &str = "004";
 /// Opens the way to plug in devices. Fails if this user may not.
 pub fn open() -> io::Result<File> {
     let file = OpenOptions::new().write(true).open(ATTACH);
-    file.map_err(|e| io::Error::new(e.kind(), format!("cannot use virtual USB ports: {e}")))
+    file.map_err(|e| {
+        io::Error::new(
+            e.kind(),
+            format!("cannot use virtual USB ports: {}", reason(&e)),
+        )
+    })
+}
+
+/// Only members of one group may use them, because a virtual USB device can be
+/// anything, not only a gamepad.
+fn reason(e: &io::Error) -> String {
+    match e.kind() {
+        io::ErrorKind::PermissionDenied => "your user is not in the group sw2pad".into(),
+        _ => e.to_string(),
+    }
 }
 
 /// Plugs in the device at the other end of the socket. Closing that end unplugs it.
