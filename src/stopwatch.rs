@@ -23,5 +23,5 @@ impl Stopwatch {
 }
 
 #[cfg(test)]
-#[path = "../../tests/mouse/stopwatch.rs"]
+#[path = "../tests/stopwatch.rs"]
 mod tests;

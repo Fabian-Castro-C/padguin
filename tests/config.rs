@@ -85,6 +85,7 @@ fn says_where_the_mistake_is() {
             "ps5, ps5haptics, ps4, xbox, xboxone, switch, switch2",
         ),
         ("[games.x]\n\nmood = 'ps5'", 3, "mood"),
+        ("[cemuhook]\nport = 80", 2, "from 1024 to 65535"),
         ("vibration = ", 1, ""),
     ] {
         let error = Config::parse(text).unwrap_err();
@@ -93,4 +94,18 @@ fn says_where_the_mistake_is() {
         assert!(error.contains(clue), "{text:?}: {error}");
         assert!(!error.contains('\n'), "{text:?}: {error}");
     }
+}
+
+#[test]
+fn the_port_for_emulators_is_the_same_in_every_game() {
+    let text = format!(
+        "[cemuhook]\nenabled = false\nport = 26761\n{}",
+        &SAMPLE[SAMPLE.find("[games").unwrap()..]
+    );
+    let config = Config::parse(&text).unwrap();
+    for running in [vec![], vec![steam("Fall Guys")]] {
+        let cemuhook = config.profile(&running).cemuhook;
+        assert_eq!((cemuhook.enabled, cemuhook.port.get()), (false, 26761));
+    }
+    assert!(Config::default().profile(&[]).cemuhook.enabled);
 }

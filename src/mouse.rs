@@ -4,7 +4,6 @@ mod aim;
 mod clicks;
 mod device;
 mod settings;
-mod stopwatch;
 mod table;
 
 use std::io;

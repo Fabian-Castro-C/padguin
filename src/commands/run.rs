@@ -6,6 +6,7 @@ use std::sync::mpsc::{Sender, channel};
 
 use super::{INSTALL, Result};
 use crate::bluetooth::link;
+use crate::cemuhook::{self, Cemuhook};
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
 use crate::mouse::VirtualMouse;
@@ -26,9 +27,13 @@ pub fn run() -> Result<Infallible> {
     println!("Press any button on a paired controller, or hold Sync on another.\n");
 
     let mode = settings::load();
+    let cemuhook = Cemuhook::default();
+    let create = gamepads(sender.clone(), cemuhook.clone());
     let mut server = Server {
-        players: Players::new(gamepads(sender.clone()), mouse, settings::load(), mode),
+        players: Players::new(create, mouse, settings::load(), mode),
         mode,
+        cemuhook,
+        cemuhook_problem: None,
         radio_problem: None,
         config_problem: None,
     };
@@ -41,14 +46,18 @@ pub fn run() -> Result<Infallible> {
 
 type Pad = Box<dyn Gamepad>;
 
-/// Makes gamepads that report their vibration as events.
-fn gamepads(events: Sender<Event>) -> impl FnMut(NewPad) -> io::Result<Pad> {
-    move |NewPad { id, player, mode }| {
+/// Makes gamepads that report their vibration as events, and what they do to emulators.
+fn gamepads(events: Sender<Event>, cemuhook: Cemuhook) -> impl FnMut(NewPad) -> io::Result<Pad> {
+    move |new| {
         let events = events.clone();
-        gamepad::create(mode, player, move |vibration| {
+        let gamepad = gamepad::create(new.mode, new.player, move |vibration| {
             // Fails only if the program is ending.
-            let _ = events.send(Event::Vibrated { pad: id, vibration });
-        })
+            let _ = events.send(Event::Vibrated {
+                pad: new.id,
+                vibration,
+            });
+        })?;
+        Ok(Box::new(cemuhook.share(gamepad, new)))
     }
 }
 
@@ -60,6 +69,8 @@ struct Server {
     players: Players<Pad>,
     /// What the user wants for new players.
     mode: Mode,
+    cemuhook: Cemuhook,
+    cemuhook_problem: Option<String>,
     radio_problem: Option<String>,
     config_problem: Option<String>,
 }
@@ -171,12 +182,28 @@ impl Server {
         }
         self.config_problem = problem;
         profile.mode = profile.mode.map(usable);
+        self.configure_cemuhook(profile.cemuhook);
         let is_new_game = profile.game != self.players.profile().game;
         self.players.set_profile(profile)?;
         if is_new_game {
             println!("{}\n", self.status());
         }
         Ok(())
+    }
+
+    /// Controllers work without it, so a problem is only worth a line.
+    fn configure_cemuhook(&mut self, settings: cemuhook::Settings) {
+        let result = self.cemuhook.configure(settings);
+        let problem = result.err().map(|e| {
+            let port = settings.port.get();
+            format!("Emulators cannot read the motion of controllers: port {port}: {e}\n")
+        });
+        if let Some(problem) = &problem
+            && self.cemuhook_problem.as_ref() != Some(problem)
+        {
+            println!("{problem}");
+        }
+        self.cemuhook_problem = problem;
     }
 
     fn status(&self) -> Status {

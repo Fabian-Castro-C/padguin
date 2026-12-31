@@ -5,6 +5,7 @@
 #![deny(unsafe_code)]
 
 mod bluetooth;
+mod cemuhook;
 pub mod commands;
 pub mod config;
 pub mod control;
@@ -27,5 +28,6 @@ mod screen;
 pub mod service;
 pub mod settings;
 pub mod status;
+mod stopwatch;
 mod usb;
 mod watch;

@@ -2,10 +2,10 @@
 
 use super::Pointing;
 use super::settings::Settings;
-use super::stopwatch::Stopwatch;
 use crate::controller::State;
 use crate::protocol::advertisement::Model;
 use crate::protocol::calibration::Stick;
+use crate::stopwatch::Stopwatch;
 
 /// How much of the gravity goes through the rail when it starts and stops to count
 /// as standing on it. A hand or a grip can cover the sensor too, but then the rail

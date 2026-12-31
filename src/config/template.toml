@@ -28,6 +28,13 @@ gyro_speed = 1.0
 [mouse.buttons]
 # LeftSL = "BackClick"
 
+# Emulators can read the motion, buttons and sticks of the first four players, whatever
+# gamepad games see. They call it Cemuhook, DSU or DualShock UDP, and ask for a server:
+# 127.0.0.1 with this port. Only programs of this computer can reach it.
+[cemuhook]
+enabled = true
+port = 26760
+
 # Changes for one game only. Use the name that sw2pad shows while you play it.
 # Spaces and capital letters do not matter.
 #

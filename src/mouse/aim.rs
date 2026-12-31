@@ -4,9 +4,9 @@
 
 use super::Pointing;
 use super::settings::{Gyro, Settings};
-use super::stopwatch::Stopwatch;
 use crate::controller::State;
 use crate::protocol::motion::Motion;
+use crate::stopwatch::Stopwatch;
 
 /// Steps of a mouse for each degree.
 const STEPS_PER_DEGREE: f32 = 25.0;

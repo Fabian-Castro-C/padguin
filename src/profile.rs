@@ -1,5 +1,6 @@
 //! How controllers behave right now.
 
+use crate::cemuhook;
 use crate::gamepad::Mode;
 use crate::mouse;
 use crate::percent::Percent;
@@ -14,6 +15,8 @@ pub struct Profile {
     pub vibration: Percent,
     pub buttons: Remap,
     pub mouse: mouse::Settings,
+    /// The same for every game.
+    pub cemuhook: cemuhook::Settings,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

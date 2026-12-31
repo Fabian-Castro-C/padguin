@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer};
 
+use crate::cemuhook;
 use crate::gamepad::Mode;
 use crate::games::Program;
 use crate::mouse;
@@ -28,6 +29,7 @@ struct Config {
     vibration: Percent,
     buttons: Remap,
     mouse: mouse::Changes,
+    cemuhook: cemuhook::Settings,
     games: BTreeMap<String, Rules>,
 }
 
@@ -77,6 +79,7 @@ impl Config {
                 vibration: self.vibration,
                 buttons: self.buttons.clone(),
                 mouse,
+                cemuhook: self.cemuhook,
             };
         };
         Profile {
@@ -88,6 +91,7 @@ impl Config {
             vibration: rules.vibration.unwrap_or(self.vibration),
             buttons: self.buttons.with(&rules.buttons),
             mouse: mouse.with(&rules.mouse),
+            cemuhook: self.cemuhook,
         }
     }
 }
