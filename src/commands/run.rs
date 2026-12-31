@@ -1,36 +1,49 @@
-//! `sw2pad run`: turn controllers into Xbox gamepads until interrupted.
+//! `sw2pad run`: turn controllers into virtual gamepads until interrupted.
 
 use std::convert::Infallible;
 use std::sync::mpsc::channel;
 
-use super::{INSTALL_HELPER, Result};
+use super::{INSTALL, Result};
 use crate::bluetooth::link;
 use crate::control::{self, Request};
 use crate::event::Event;
-use crate::gamepad::Gamepad;
-use crate::gamepad::xbox::XboxPad;
-use crate::players::{Device, Grip, Players};
-use crate::{radio, settings};
+use crate::gamepad::{self, Gamepad, Mode};
+use crate::players::{Device, Grip, NewPad, Players};
+use crate::radio;
+use crate::settings::{self, Setting};
 
 pub fn run() -> Result<Infallible> {
     let (sender, events) = channel();
     control::listen(sender.clone())?;
     if !link::helper_is_installed() {
         println!("The link helper is missing, so controllers will be slow and may not wake.");
-        println!("{INSTALL_HELPER}\n");
+        println!("{INSTALL}\n");
+    }
+    let mut mode: Mode = settings::load();
+    if let Err(e) = mode.check() {
+        println!("No {} gamepads: {e}.\n{INSTALL}", mode.label());
+        mode = Mode::Xbox;
+        println!(
+            "Using {} ones meanwhile, without gyroscope.\n",
+            mode.label()
+        );
     }
     println!("Press any button on a paired controller, or hold Sync on another.");
     println!("Press Ctrl+C to quit.\n");
 
     let rumbles = sender.clone();
-    let create = move |pad| {
+    let create = move |NewPad {
+                           id: pad,
+                           player,
+                           mode,
+                       }| {
         let rumbles = rumbles.clone();
-        XboxPad::new(move |rumble| {
+        gamepad::create(mode, player, move |rumble| {
             // Fails only if the program is ending.
             let _ = rumbles.send(Event::Rumbled { pad, rumble });
         })
     };
-    let mut players = Players::new(create, settings::load_grip());
+    let mut players = Players::new(create, settings::load(), mode);
     radio::start(sender);
     loop {
         match events.recv()? {
@@ -76,6 +89,7 @@ fn apply<G: Gamepad>(
         Request::Split(None) => change_grip(players, Grip::Separate),
         Request::Join(Some((a, b))) => players.join(a, b),
         Request::Split(Some(player)) => players.split(player),
+        Request::Mode(mode, player) => change_mode(players, mode, player),
     }
     .map_err(|e| e.to_string())?;
     Ok(players.to_string())
@@ -83,8 +97,25 @@ fn apply<G: Gamepad>(
 
 fn change_grip<G: Gamepad>(players: &mut Players<G>, grip: Grip) -> std::io::Result<()> {
     players.set_grip(grip)?;
-    if let Err(e) = settings::save_grip(grip) {
-        println!("Could not remember this choice: {e}");
+    remember(grip);
+    Ok(())
+}
+
+fn change_mode<G: Gamepad>(
+    players: &mut Players<G>,
+    mode: Mode,
+    player: Option<usize>,
+) -> std::io::Result<()> {
+    mode.check()?;
+    players.set_mode(mode, player)?;
+    if player.is_none() {
+        remember(mode);
     }
     Ok(())
+}
+
+fn remember(setting: impl Setting) {
+    if let Err(e) = settings::save(setting) {
+        println!("Could not remember this choice: {e}");
+    }
 }

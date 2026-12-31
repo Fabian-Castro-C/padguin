@@ -13,6 +13,8 @@ use std::thread;
 use std::time::Duration;
 
 use crate::event::Event;
+use crate::gamepad::Mode;
+use crate::settings::Setting;
 
 const TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_REQUEST: u64 = 64;
@@ -22,6 +24,7 @@ const MAX_REQUEST: u64 = 64;
 pub enum Request {
     Join(Option<(usize, usize)>),
     Split(Option<usize>),
+    Mode(Mode, Option<usize>),
 }
 
 impl Request {
@@ -31,6 +34,10 @@ impl Request {
             ["join", a, b] => Some(Self::Join(Some((a.parse().ok()?, b.parse().ok()?)))),
             ["split"] => Some(Self::Split(None)),
             ["split", player] => Some(Self::Split(Some(player.parse().ok()?))),
+            ["mode", mode] => Some(Self::Mode(Mode::parse(mode)?, None)),
+            ["mode", mode, player] => {
+                Some(Self::Mode(Mode::parse(mode)?, Some(player.parse().ok()?)))
+            }
             _ => None,
         }
     }
@@ -41,6 +48,8 @@ impl Request {
             Self::Join(Some((a, b))) => format!("join {a} {b}\n"),
             Self::Split(None) => "split\n".into(),
             Self::Split(Some(player)) => format!("split {player}\n"),
+            Self::Mode(mode, None) => format!("mode {}\n", mode.name()),
+            Self::Mode(mode, Some(player)) => format!("mode {} {player}\n", mode.name()),
         }
     }
 }
@@ -117,50 +126,5 @@ fn send_to(path: &Path, request: &Request) -> io::Result<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn requests_survive_the_trip() {
-        for request in [
-            Request::Join(None),
-            Request::Join(Some((1, 2))),
-            Request::Split(None),
-            Request::Split(Some(3)),
-        ] {
-            let line = request.encode();
-            let words: Vec<&str> = line.split_whitespace().collect();
-            assert_eq!(Request::parse(&words), Some(request));
-        }
-        for bad in [&["join", "1"][..], &["split", "x"], &["split", "-1"], &[]] {
-            assert_eq!(Request::parse(bad), None);
-        }
-    }
-
-    #[test]
-    fn answers_requests_and_allows_only_one_listener() {
-        let path = env::temp_dir().join(format!("sw2pad-test-{}.sock", std::process::id()));
-        let (sender, events) = channel();
-        // A leftover socket must not get in the way.
-        drop(UnixListener::bind(&path).unwrap());
-        listen_at(&path, sender.clone()).unwrap();
-        assert!(listen_at(&path, sender).is_err());
-
-        thread::spawn(move || {
-            for event in events {
-                let Event::Requested { request, reply } = event else {
-                    continue;
-                };
-                let _ = reply.send(match request {
-                    Request::Split(_) => Ok("Player 1\nPlayer 2".into()),
-                    Request::Join(_) => Err("no such player".into()),
-                });
-            }
-        });
-        let split = send_to(&path, &Request::Split(None)).unwrap();
-        assert_eq!(split, "Player 1\nPlayer 2");
-        let join = send_to(&path, &Request::Join(Some((8, 9)))).unwrap_err();
-        assert_eq!(join.to_string(), "no such player");
-        fs::remove_file(&path).unwrap();
-    }
-}
+#[path = "../tests/control.rs"]
+mod tests;

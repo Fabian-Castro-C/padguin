@@ -10,7 +10,8 @@ use crate::bluetooth::scan::Found;
 use crate::protocol::advertisement::Model;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
-use crate::protocol::command::{Command, FEATURES_BASIC, VIBRATION_CONNECTED, memory_contents};
+use crate::protocol::command::{Command, FEATURES, VIBRATION_CONNECTED, memory_contents};
+use crate::protocol::motion::{GyroBias, Motion};
 use crate::protocol::report::InputReport;
 use crate::protocol::vibration::{self, Rumble, Vibrator};
 use crate::protocol::{UUID_COMMAND, UUID_INPUT, UUID_RESPONSE};
@@ -26,6 +27,7 @@ pub struct State {
     pub buttons: Buttons,
     pub left_stick: Stick,
     pub right_stick: Stick,
+    pub motion: Motion,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -44,6 +46,7 @@ pub struct Controller {
     /// `None` for a stick the controller does not have.
     left_stick: Option<StickCalibration>,
     right_stick: Option<StickCalibration>,
+    gyro_bias: GyroBias,
 }
 
 impl Controller {
@@ -68,12 +71,15 @@ impl Controller {
             vibrator: Vibrator::new(model),
             left_stick: None,
             right_stick: None,
+            gyro_bias: GyroBias::default(),
         };
         let (left, right) = sticks(model);
         controller.left_stick = left.map(|m| controller.read_calibration(m)).transpose()?;
         controller.right_stick = right.map(|m| controller.read_calibration(m)).transpose()?;
-        controller.execute(&Command::init_features(FEATURES_BASIC))?;
-        controller.execute(&Command::enable_features(FEATURES_BASIC))?;
+        let bias = controller.read_memory(GyroBias::ADDRESS, GyroBias::SIZE)?;
+        controller.gyro_bias = GyroBias::parse(&bias).unwrap_or_default();
+        controller.execute(&Command::init_features(FEATURES))?;
+        controller.execute(&Command::enable_features(FEATURES))?;
         controller.execute(&Command::play_vibration(VIBRATION_CONNECTED))?;
         controller.client.subscribe(&all, input)?;
         Ok(controller)
@@ -120,6 +126,7 @@ impl Controller {
                 buttons: report.buttons,
                 left_stick: position(self.left_stick, report.left_stick),
                 right_stick: position(self.right_stick, report.right_stick),
+                motion: report.motion.calibrated(self.gyro_bias, report.clock),
             };
             return Ok(Sample {
                 at: packet.at,
@@ -130,14 +137,19 @@ impl Controller {
 
     fn read_calibration(&mut self, memory: StickMemory) -> io::Result<StickCalibration> {
         for address in [memory.user, memory.factory] {
-            let response = self.execute(&Command::read_memory(address, StickCalibration::SIZE))?;
-            let contents = memory_contents(&response, address, StickCalibration::SIZE)
-                .ok_or_else(|| invalid("unexpected answer to a memory read"))?;
-            if let Some(calibration) = StickCalibration::parse(contents) {
+            let contents = self.read_memory(address, StickCalibration::SIZE)?;
+            if let Some(calibration) = StickCalibration::parse(&contents) {
                 return Ok(calibration);
             }
         }
         Ok(StickCalibration::default())
+    }
+
+    fn read_memory(&mut self, address: u32, size: u8) -> io::Result<Vec<u8>> {
+        let response = self.execute(&Command::read_memory(address, size))?;
+        memory_contents(&response, address, size)
+            .map(<[u8]>::to_vec)
+            .ok_or_else(|| invalid("unexpected answer to a memory read"))
     }
 
     fn execute(&mut self, command: &Command) -> io::Result<Vec<u8>> {

@@ -6,10 +6,11 @@ use std::sync::mpsc::Sender;
 
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
-use crate::gamepad::Gamepad;
+use crate::gamepad::{Gamepad, Mode};
 use crate::layout;
 use crate::protocol::advertisement::Model;
 use crate::protocol::vibration::Rumble;
+use crate::settings::Setting;
 
 /// What to do with a left and a right Joy-Con.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -19,6 +20,11 @@ pub enum Grip {
     Joined,
     /// Use each one sideways, as its own controller.
     Separate,
+}
+
+impl Setting for Grip {
+    const KEY: &str = "grip";
+    const VALUES: &[(Self, &str)] = &[(Self::Joined, "joined"), (Self::Separate, "separate")];
 }
 
 pub struct Device {
@@ -47,6 +53,7 @@ impl Device {
 struct Seat<G> {
     pad: PadId,
     gamepad: G,
+    mode: Mode,
     rumble: Rumble,
     /// Never empty. Has two only if joined, with the left Joy-Con first.
     devices: Vec<Device>,
@@ -86,18 +93,33 @@ impl<G: Gamepad> Seat<G> {
 pub struct Players<G> {
     seats: Vec<Option<Seat<G>>>,
     grip: Grip,
+    /// For new players.
+    mode: Mode,
     create: Create<G>,
     last_pad: PadId,
 }
 
-type Create<G> = Box<dyn FnMut(PadId) -> io::Result<G>>;
+/// A virtual gamepad about to be created.
+#[derive(Debug, Clone, Copy)]
+pub struct NewPad {
+    pub id: PadId,
+    pub player: usize,
+    pub mode: Mode,
+}
+
+type Create<G> = Box<dyn FnMut(NewPad) -> io::Result<G>>;
 
 impl<G: Gamepad> Players<G> {
-    /// `create` makes a virtual gamepad with the given ID.
-    pub fn new(create: impl FnMut(PadId) -> io::Result<G> + 'static, grip: Grip) -> Self {
+    /// `create` makes the virtual gamepads.
+    pub fn new(
+        create: impl FnMut(NewPad) -> io::Result<G> + 'static,
+        grip: Grip,
+        mode: Mode,
+    ) -> Self {
         Self {
             seats: Vec::new(),
             grip,
+            mode,
             create: Box::new(create),
             last_pad: 0,
         }
@@ -176,6 +198,30 @@ impl<G: Gamepad> Players<G> {
         Ok(())
     }
 
+    /// Changes the gamepad that games see for one player, or for everyone, now and
+    /// from now on.
+    pub fn set_mode(&mut self, mode: Mode, player: Option<usize>) -> io::Result<()> {
+        let players = match player {
+            Some(player) if self.seat(player).is_some() => player..=player,
+            Some(_) => return Err(refuse("there is no such player")),
+            None => {
+                self.mode = mode;
+                1..=self.seats.len()
+            }
+        };
+        for player in players {
+            if self.seat(player).is_none_or(|s| s.mode == mode) {
+                continue;
+            }
+            let (pad, gamepad) = self.new_pad(player, mode)?;
+            if let Some(seat) = &mut self.seats[player - 1] {
+                (seat.pad, seat.gamepad, seat.mode) = (pad, gamepad, mode);
+                seat.rumble = Rumble::default();
+            }
+        }
+        self.refresh()
+    }
+
     /// Joins two players, who keep the lower number.
     pub fn join(&mut self, a: usize, b: usize) -> io::Result<()> {
         let lone = |player| self.seat(player).and_then(|s| s.lone_joycon());
@@ -230,19 +276,27 @@ impl<G: Gamepad> Players<G> {
 
     /// Gives a device its own gamepad, in the first free place.
     fn sit(&mut self, device: Device) -> io::Result<()> {
-        self.last_pad += 1;
-        let seat = Some(Seat {
-            pad: self.last_pad,
-            gamepad: (self.create)(self.last_pad)?,
+        let free = self.seats.iter().position(Option::is_none);
+        let index = free.unwrap_or(self.seats.len());
+        let (pad, gamepad) = self.new_pad(index + 1, self.mode)?;
+        if free.is_none() {
+            self.seats.push(None);
+        }
+        self.seats[index] = Some(Seat {
+            pad,
+            gamepad,
+            mode: self.mode,
             rumble: Rumble::default(),
             devices: vec![device],
             joined: false,
         });
-        match self.seats.iter_mut().find(|s| s.is_none()) {
-            Some(free) => *free = seat,
-            None => self.seats.push(seat),
-        }
         Ok(())
+    }
+
+    fn new_pad(&mut self, player: usize, mode: Mode) -> io::Result<(PadId, G)> {
+        self.last_pad += 1;
+        let id = self.last_pad;
+        Ok((id, (self.create)(NewPad { id, player, mode })?))
     }
 
     /// Brings gamepads, lights and vibration up to date after a change of seats.
@@ -265,7 +319,8 @@ impl<G> fmt::Display for Players<G> {
         for (i, seat) in self.seats.iter().enumerate() {
             let Some(seat) = seat else { continue };
             let names: Vec<&str> = seat.devices.iter().map(|d| d.model.name()).collect();
-            lines.push(format!("  Player {}: {}", i + 1, names.join(" + ")));
+            let (number, mode) = (i + 1, seat.mode.label());
+            lines.push(format!("  Player {number} ({mode}): {}", names.join(" + ")));
         }
         if lines.is_empty() {
             lines.push("  No controllers connected".into());
@@ -279,4 +334,5 @@ fn refuse(message: &str) -> io::Error {
 }
 
 #[cfg(test)]
+#[path = "../tests/players.rs"]
 mod tests;

@@ -3,6 +3,8 @@ name = "sw2pad-link"
 version = "0.1.0"
 edition = "2024"
 description = "Privileged helper that opens the Bluetooth link to one controller"
+# Each file in `tests` belongs to the module with the same name in `src`.
+autotests = false
 
 [dependencies]
 libc = "0.2.192"

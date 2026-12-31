@@ -1,0 +1,95 @@
+use std::sync::mpsc::channel;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
+use evdev::{AbsoluteAxisCode, Device, FFEffectData, FFEffectKind, FFReplay, FFTrigger, KeyCode};
+
+use super::*;
+use crate::protocol::buttons::Buttons;
+use crate::protocol::motion::Motion;
+
+/// Nobody has this many controllers, so it cannot be mistaken for a real one.
+const PLAYER: usize = 0xFE;
+const ADDRESS: &str = "02:53:57:32:00:fe";
+
+/// The driver creates several devices. Waits until `wanted` accepts one of ours.
+fn open(wanted: impl Fn(&Device) -> bool) -> Option<Device> {
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < deadline {
+        let mut ours = evdev::enumerate().map(|(_, d)| d);
+        if let Some(device) = ours.find(|d| d.unique_name() == Some(ADDRESS) && wanted(d)) {
+            return Some(device);
+        }
+        sleep(Duration::from_millis(50));
+    }
+    None
+}
+
+fn axis(device: &Device, axis: AbsoluteAxisCode) -> i32 {
+    device.get_abs_state().unwrap()[usize::from(axis.0)].value
+}
+
+#[test]
+#[ignore = "needs access to /dev/uhid"]
+fn the_kernel_driver_accepts_it() {
+    let (sender, rumbles) = channel();
+    let on_rumble = move |rumble| sender.send(rumble).unwrap_or_default();
+    let mut pad = DualSense::new(PLAYER, on_rumble).unwrap();
+    let is_gamepad = |d: &Device| {
+        d.supported_keys()
+            .is_some_and(|keys| keys.contains(KeyCode::BTN_SOUTH))
+    };
+    let mut game = open(is_gamepad).expect("the driver did not create a gamepad");
+
+    pad.update(&State {
+        buttons: Buttons::B | Buttons::ZR,
+        motion: Motion {
+            gyro: [90.0, 0.0, -45.0],
+            accel: [0.0, 1.0, 0.0],
+            clock: 5,
+        },
+        ..State::default()
+    })
+    .unwrap();
+    sleep(Duration::from_millis(50));
+    let keys = game.get_key_state().unwrap();
+    assert!(keys.contains(KeyCode::BTN_SOUTH) && !keys.contains(KeyCode::BTN_EAST));
+    assert_eq!(axis(&game, AbsoluteAxisCode::ABS_RZ), 255);
+
+    // Desktops may keep the sensors to themselves, so this part is optional.
+    let is_sensor = |d: &Device| d.name().is_some_and(|n| n.ends_with("Motion Sensors"));
+    match open(is_sensor) {
+        Some(sensors) => {
+            // The driver uses 1024 units per degree per second and 8192 per g.
+            let pitch = axis(&sensors, AbsoluteAxisCode::ABS_RX);
+            let roll = axis(&sensors, AbsoluteAxisCode::ABS_RZ);
+            assert!((pitch - 90 * 1024).abs() < 100, "pitch {pitch}");
+            assert!((roll + 45 * 1024).abs() < 100, "roll {roll}");
+            assert_eq!(axis(&sensors, AbsoluteAxisCode::ABS_Y), 8192);
+        }
+        None => eprintln!("no access to the motion sensors, not checked"),
+    }
+
+    let mut effect = game
+        .upload_ff_effect(FFEffectData {
+            direction: 0,
+            trigger: FFTrigger::default(),
+            replay: FFReplay {
+                length: 200,
+                delay: 0,
+            },
+            kind: FFEffectKind::Rumble {
+                strong_magnitude: 0xFFFF,
+                weak_magnitude: 0x8000,
+            },
+        })
+        .unwrap();
+    effect.play(1).unwrap();
+    let next = || rumbles.recv_timeout(Duration::from_secs(1)).unwrap();
+    let expected = Rumble {
+        strong: 0xFFFF,
+        weak: 0x8080,
+    };
+    assert_eq!(next(), expected);
+    assert_eq!(next(), Rumble::default());
+}

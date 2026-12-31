@@ -21,13 +21,14 @@ use control::Request;
 const USAGE: &str = "\
 Usage: sw2pad <COMMAND>
 
-  run                   Use controllers as Xbox 360 gamepads
+  run                   Use controllers as virtual gamepads
   pair                  Pair a controller, so any button connects it
   split [PLAYER]        Use the Joy-Con of a pair as two gamepads
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
+  mode MODE [PLAYER]    Choose what games see: ps5 (has gyroscope) or xbox
   probe [SECONDS]       Show what a controller sends and measure its pace
 
-Without players, split and join apply to every Joy-Con from now on.";
+Without players, split, join and mode apply to everyone from now on.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,8 +41,8 @@ fn main() -> ExitCode {
             Ok(seconds @ 1..=3600) => commands::probe::run(Duration::from_secs(seconds)),
             _ => return usage(),
         },
-        ["join" | "split", ..] => match Request::parse(&args) {
-            Some(request) => commands::grip::run(&request),
+        ["join" | "split" | "mode", ..] => match Request::parse(&args) {
+            Some(request) => commands::ask::run(&request),
             None => return usage(),
         },
         _ => return usage(),

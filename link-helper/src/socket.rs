@@ -114,12 +114,5 @@ fn check(result: libc::c_int) -> io::Result<libc::c_int> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn matches_the_kernel_struct_sizes() {
-        assert_eq!(size_of::<SockaddrHci>(), 6);
-        assert_eq!(size_of::<Filter>(), 16);
-    }
-}
+#[path = "../tests/socket.rs"]
+mod tests;

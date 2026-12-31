@@ -36,6 +36,9 @@ pub fn run(duration: Duration) -> Result<()> {
         "\nSticks: L({:.2}, {:.2}) R({:.2}, {:.2})",
         left.x, left.y, right.x, right.y
     );
+    let motion = last.state.motion;
+    println!("Gyroscope (degrees/s): {:.1?}", motion.gyro);
+    println!("Accelerometer (g): {:.2?}", motion.accel);
     if let Some(pace) = Pace::of(gaps) {
         println!("{pace}");
     }

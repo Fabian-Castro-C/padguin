@@ -136,4 +136,5 @@ fn stick(value: f32) -> i32 {
 }
 
 #[cfg(test)]
+#[path = "../../tests/gamepad/xbox.rs"]
 mod tests;

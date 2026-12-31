@@ -5,6 +5,8 @@ members = ["link-helper"]
 name = "sw2pad"
 version = "0.1.0"
 edition = "2024"
+# Each file in `tests` belongs to the module with the same name in `src`.
+autotests = false
 
 [dependencies]
 evdev = "0.13.2"

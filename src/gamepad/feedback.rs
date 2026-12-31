@@ -4,17 +4,16 @@
 //! its own thread.
 
 use std::io;
-use std::os::fd::{AsFd, OwnedFd};
-use std::os::unix::net::UnixStream;
+use std::os::fd::AsFd;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use evdev::uinput::VirtualDevice;
 use evdev::{EventSummary, FFEffectCode, InputEvent, UInputCode};
-use nix::poll::{PollFd, PollFlags, PollTimeout, poll};
 
 use super::effects::Effects;
+use super::watch::{Owner, Wake, Watch};
 use crate::protocol::vibration::Rumble;
 
 /// A virtual device whose force feedback is taken care of.
@@ -22,8 +21,7 @@ use crate::protocol::vibration::Rumble;
 /// Dropping it ends the thread and removes the device.
 pub struct Feedback {
     device: Arc<Mutex<VirtualDevice>>,
-    /// The thread notices when this end closes.
-    _alive: UnixStream,
+    _owner: Owner,
 }
 
 impl Feedback {
@@ -32,13 +30,12 @@ impl Feedback {
         device: VirtualDevice,
         on_rumble: impl Fn(Rumble) + Send + 'static,
     ) -> io::Result<Self> {
-        let requests = device.as_fd().try_clone_to_owned()?;
+        // Waits on a duplicate, so that nobody holds the lock meanwhile.
+        let (owner, watch) = Watch::new(device.as_fd().try_clone_to_owned()?)?;
         let device = Arc::new(Mutex::new(device));
-        let (alive, owner) = UnixStream::pair()?;
         let server = Server {
             device: device.clone(),
-            requests,
-            owner,
+            watch,
         };
         thread::spawn(move || {
             // Fails only if the device breaks, which sending input reports too.
@@ -46,7 +43,7 @@ impl Feedback {
         });
         Ok(Self {
             device,
-            _alive: alive,
+            _owner: owner,
         })
     }
 
@@ -55,17 +52,9 @@ impl Feedback {
     }
 }
 
-enum Wake {
-    Request,
-    Deadline,
-    OwnerGone,
-}
-
 struct Server {
     device: Arc<Mutex<VirtualDevice>>,
-    /// The same device, to wait for requests without locking it.
-    requests: OwnedFd,
-    owner: UnixStream,
+    watch: Watch,
 }
 
 impl Server {
@@ -73,8 +62,8 @@ impl Server {
         let mut effects = Effects::new();
         let mut last = Rumble::default();
         loop {
-            match self.wait(effects.next_change(Instant::now()))? {
-                Wake::Request => self.answer(&mut effects)?,
+            match self.watch.wait(effects.next_change(Instant::now()))? {
+                Wake::Ready => self.answer(&mut effects)?,
                 Wake::Deadline => {}
                 Wake::OwnerGone => return Ok(()),
             }
@@ -84,26 +73,6 @@ impl Server {
                 last = rumble;
             }
         }
-    }
-
-    fn wait(&self, deadline: Option<Instant>) -> io::Result<Wake> {
-        let timeout = deadline.map_or(PollTimeout::NONE, |at| {
-            let left = at.saturating_duration_since(Instant::now());
-            // Rounds up, so that the deadline has passed when this returns.
-            let left = left + Duration::from_millis(1);
-            PollTimeout::try_from(left).unwrap_or(PollTimeout::MAX)
-        });
-        let mut fds = [
-            PollFd::new(self.requests.as_fd(), PollFlags::POLLIN),
-            PollFd::new(self.owner.as_fd(), PollFlags::POLLIN),
-        ];
-        poll(&mut fds, timeout)?;
-        let [request, owner] = fds.map(|fd| fd.any().unwrap_or(true));
-        Ok(match (owner, request) {
-            (true, _) => Wake::OwnerGone,
-            (_, true) => Wake::Request,
-            _ => Wake::Deadline,
-        })
     }
 
     fn answer(&self, effects: &mut Effects) -> io::Result<()> {

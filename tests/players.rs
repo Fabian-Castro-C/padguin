@@ -18,7 +18,7 @@ const RIGHT: Model = Model::JoyConRight;
 const PRO: Model = Model::ProController;
 
 fn players(grip: Grip) -> Players<FakePad> {
-    Players::new(|_| Ok(FakePad::default()), grip)
+    Players::new(|_| Ok(FakePad::default()), grip, Mode::Ps5)
 }
 
 /// Connects controllers with IDs 1, 2, 3...
@@ -166,6 +166,29 @@ fn players_keep_their_number_until_they_leave() {
     let inbox = connect(&mut players, 3, LEFT);
     assert_eq!(seating(&players), [[LEFT], [PRO]]);
     assert_eq!(player_shown(&inbox), Some(1));
+}
+
+#[test]
+fn each_player_can_have_another_gamepad() {
+    let (mut players, inboxes) = with(Grip::Joined, &[PRO, PRO]);
+    let pads = |players: &Players<FakePad>| [1, 2].map(|p| players.seat(p).unwrap().pad);
+    let before = pads(&players);
+    press(&mut players, 2, Buttons::A);
+    players.rumble(before[1], Rumble { strong: 9, weak: 1 });
+    players.set_mode(Mode::Xbox, Some(2)).unwrap();
+    let after = pads(&players);
+    assert_eq!(after[0], before[0]);
+    assert_ne!(after[1], before[1]);
+    // The new gamepad knows what is held, and nobody makes it vibrate yet.
+    assert_eq!(held(&players, 2), Buttons::A);
+    assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
+    assert!(players.set_mode(Mode::Xbox, Some(3)).is_err());
+
+    // For everyone, including those who come later.
+    players.set_mode(Mode::Xbox, None).unwrap();
+    assert_eq!(pads(&players)[1], after[1]);
+    let _inbox = connect(&mut players, 3, PRO);
+    assert!(players.seats.iter().flatten().all(|s| s.mode == Mode::Xbox));
 }
 
 #[test]

@@ -1,6 +1,6 @@
 //! One module per `sw2pad` subcommand.
 
-pub mod grip;
+pub mod ask;
 pub mod pair;
 pub mod probe;
 pub mod run;
@@ -12,7 +12,7 @@ use crate::bluetooth::scan::{self, Found};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
-const INSTALL_HELPER: &str = "Install it with `sudo scripts/install-helper.sh`.";
+const INSTALL: &str = "Run `sudo scripts/install.sh` once to fix it.";
 const WAIT: Duration = Duration::from_secs(60);
 
 /// Waits up to a minute for a controller that `accept` likes.
