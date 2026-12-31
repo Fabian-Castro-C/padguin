@@ -17,7 +17,7 @@ const KEYS: [(&str, &str); 10] = [
     ("j", "join"),
     ("s", "split"),
     ("p", "pair"),
-    ("+-", "vibration"),
+    ("←→", "vibration"),
     ("a", "autostart"),
     ("x", "stop"),
     ("q", "close"),

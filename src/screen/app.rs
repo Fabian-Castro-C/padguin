@@ -79,8 +79,9 @@ impl App {
             KeyCode::Char('q') => return Some(Action::Quit),
             KeyCode::Char('a') => return Some(Action::SetAutostart(!self.autostart)),
             KeyCode::Char('x') => self.message = Some(Message::Question(STOP, Action::Stop)),
-            KeyCode::Char(sign @ ('+' | '=' | '-')) => {
-                let level = self.status.vibration.step(sign != '-', VIBRATION_STEP);
+            KeyCode::Left | KeyCode::Right => {
+                let up = key == KeyCode::Right;
+                let level = self.status.vibration.step(up, VIBRATION_STEP);
                 return Some(Action::Ask(Request::Vibration(level)));
             }
             KeyCode::Up => self.step(-1),

@@ -124,20 +124,19 @@ fn says_why_there_is_no_status() {
 }
 
 #[test]
-fn plus_and_minus_change_the_vibration() {
+fn sideways_arrows_change_the_vibration() {
     let percent = |n| Percent::new(n).unwrap();
     let mut app = app(&[]);
     // Works with nobody connected, and never goes past the ends.
-    for (now, sign, next) in [
-        (100, '-', 90),
-        (85, '-', 80),
-        (85, '+', 90),
-        (85, '=', 90),
-        (0, '-', 0),
-        (100, '+', 100),
+    for (now, arrow, next) in [
+        (100, KeyCode::Left, 90),
+        (85, KeyCode::Left, 80),
+        (85, KeyCode::Right, 90),
+        (0, KeyCode::Left, 0),
+        (100, KeyCode::Right, 100),
     ] {
         app.status.vibration = percent(now);
         let expected = ask(Request::Vibration(percent(next)));
-        assert_eq!(key(&mut app, sign), expected);
+        assert_eq!(app.press(arrow), expected);
     }
 }
