@@ -33,7 +33,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
 
     let autostart = if app.autostart { "on" } else { "off" };
     let block = Block::bordered()
-        .border_style(Style::new().dark_gray())
+        .border_style(Style::new().dim())
         .title(" sw2pad ".bold())
         .title_bottom(Line::from(format!(" autostart {autostart} ")).right_aligned())
         .padding(Padding::uniform(1));
@@ -65,7 +65,7 @@ fn entry<'a>(app: &App, player: &Player) -> Vec<Line<'a>> {
     let mut title = vec![
         Span::from(marker).cyan(),
         Span::from(format!("Player {}", player.number)).bold(),
-        Span::from(format!("  {} gamepad", player.mode.label())).dark_gray(),
+        Span::from(format!("  {} gamepad", player.mode.label())).dim(),
     ];
     if app.joining == Some(player.number) {
         title.push("  joining...".yellow());
@@ -97,7 +97,7 @@ fn battery<'a>(power: Power) -> [Span<'a>; 3] {
     };
     [
         Span::styled(bar(power.level), color),
-        bar(FULL - power.level).dark_gray(),
+        bar(FULL - power.level).dim(),
         Span::from(format!(" {power}")),
     ]
 }
@@ -119,7 +119,7 @@ fn draw_keys(frame: &mut Frame, area: Rect) {
     // No-break spaces keep each key next to what it does.
     let keys = KEYS.iter().flat_map(|&(key, does)| {
         let does = format!("\u{a0}{}", does.replace(' ', "\u{a0}"));
-        [key.cyan(), does.dark_gray(), "   ".into()]
+        [key.cyan(), does.dim(), "   ".into()]
     });
     let line: Line = keys.collect();
     frame.render_widget(Paragraph::new(line).wrap(Wrap { trim: true }), area);

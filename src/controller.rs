@@ -106,7 +106,8 @@ impl Controller {
 
     /// Returns `None` if the controller does not say.
     pub fn power(&mut self) -> io::Result<Option<Power>> {
-        Ok(Power::parse(&self.client.read(self.power)?))
+        let report = self.client.read(self.power)?;
+        Ok(report.and_then(|r| Power::parse(&r)))
     }
 
     pub fn set_rumble(&mut self, rumble: Rumble) {

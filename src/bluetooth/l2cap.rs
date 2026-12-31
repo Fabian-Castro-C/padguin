@@ -61,6 +61,14 @@ struct SockaddrL2 {
 
 pub struct Socket(OwnedFd);
 
+/// Lets tests play the controller.
+#[cfg(test)]
+impl From<OwnedFd> for Socket {
+    fn from(fd: OwnedFd) -> Self {
+        Self(fd)
+    }
+}
+
 impl Socket {
     pub fn connect(local: Address, remote: Address, timeout: Duration) -> io::Result<Self> {
         let kind = libc::SOCK_SEQPACKET | libc::SOCK_CLOEXEC | libc::SOCK_NONBLOCK;

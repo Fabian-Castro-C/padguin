@@ -26,6 +26,7 @@ const COMMAND_FLAG: u8 = 0x40;
 
 const CHARACTERISTIC: u16 = 0x2803;
 const CCCD: u16 = 0x2902;
+const READ_NOT_PERMITTED: u8 = 0x02;
 const ATTRIBUTE_NOT_FOUND: u8 = 0x0A;
 const REQUEST_NOT_SUPPORTED: u8 = 0x06;
 
@@ -122,10 +123,11 @@ impl Client {
         Ok(None)
     }
 
-    pub fn read(&mut self, handle: u16) -> io::Result<Vec<u8>> {
+    /// Returns `None` if the peer refuses. An error means the link is gone.
+    pub fn read(&mut self, handle: u16) -> io::Result<Option<Vec<u8>>> {
         let [lo, hi] = handle.to_le_bytes();
         let rsp = self.request(&[READ_REQ, lo, hi], READ_RSP)?;
-        Ok(rsp.map_or(Vec::new(), |r| r[1..].to_vec()))
+        Ok(rsp.map(|r| r[1..].to_vec()))
     }
 
     pub fn write_command(&self, handle: u16, data: &[u8]) -> io::Result<()> {
@@ -144,7 +146,8 @@ impl Client {
         }
     }
 
-    /// Sends a request. Returns `None` if the peer says "attribute not found".
+    /// Sends a request. Returns `None` if there is no such attribute, or if the
+    /// peer does not let us read it.
     fn request(&mut self, pdu: &[u8], expected: u8) -> io::Result<Option<Vec<u8>>> {
         self.socket.send(pdu)?;
         let deadline = Instant::now() + REQUEST_TIMEOUT;
@@ -157,7 +160,7 @@ impl Client {
             }
             if rsp[0] == ERROR_RSP && rsp.get(1) == Some(&pdu[0]) {
                 return match rsp.get(4) {
-                    Some(&ATTRIBUTE_NOT_FOUND) => Ok(None),
+                    Some(&(ATTRIBUTE_NOT_FOUND | READ_NOT_PERMITTED)) => Ok(None),
                     code => Err(invalid(&format!(
                         "ATT request {:#04x} failed: {code:?}",
                         pdu[0]
