@@ -3,6 +3,7 @@ import { State, Do, Player } from "../data.slint";
 import { Names, Target } from "../names.slint";
 import { Controller } from "../controller/controller.slint";
 import { Button } from "../parts/button.slint";
+import { SharedNote } from "../parts/note.slint";
 import { Room } from "../room.slint";
 
 component Cell inherits Rectangle {
@@ -134,6 +135,7 @@ component Heading inherits VerticalLayout {
         font-size: 14px;
         overflow: elide;
     }
+    SharedNote { }
 }
 
 component TallInspector inherits Panel {

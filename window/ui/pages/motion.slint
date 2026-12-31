@@ -1,5 +1,6 @@
 import { Kind } from "../data.slint";
 import { Room } from "../room.slint";
+import { SharedNote } from "../parts/note.slint";
 import { TableCard } from "motion/table.slint";
 import { AimCard } from "motion/aim.slint";
 
@@ -14,7 +15,9 @@ export component MotionPage inherits VerticalLayout {
     private property <length> scene: root.beside ? root.room.width / 2 - 9px : root.room.width;
     private property <length> unit: Math.clamp(Math.min(root.scene / 450, root.room.height * 0.44 / 250), 0.6px, 1.7px);
     alignment: start;
+    spacing: 12px;
 
+    SharedNote { }
     if root.beside: HorizontalLayout {
         spacing: 18px;
         if root.slides: VerticalLayout {

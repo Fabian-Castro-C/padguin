@@ -7,6 +7,7 @@ import { Choice } from "../parts/choice.slint";
 import { Slider } from "../parts/slider.slint";
 import { Switch } from "../parts/switch.slint";
 import { Room } from "../room.slint";
+import { SharedNote } from "../parts/note.slint";
 
 component Family inherits Rectangle {
     in property <string> name;
@@ -123,25 +124,29 @@ export component GamepadPage inherits VerticalLayout {
         border-width: 1px;
         border-color: Theme.line;
         background: Theme.panel;
-        HorizontalLayout {
+        VerticalLayout {
             padding: root.small ? 14px : 18px;
-            spacing: root.small ? 14px : 22px;
-            VerticalLayout {
-                spacing: 3px;
-                width: root.small ? 74px : 170px;
-                alignment: center;
-                Text { text: "Vibration"; color: Theme.ink; font-size: 16px; font-weight: 600; }
-                Text { text: strength.shown == 0 ? "Off" : strength.shown + "%"; color: Theme.dim; font-size: 14px; }
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: root.small ? 14px : 22px;
+                VerticalLayout {
+                    spacing: 3px;
+                    width: root.small ? 74px : 170px;
+                    alignment: center;
+                    Text { text: "Vibration"; color: Theme.ink; font-size: 16px; font-weight: 600; }
+                    Text { text: strength.shown == 0 ? "Off" : strength.shown + "%"; color: Theme.dim; font-size: 14px; }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    horizontal-stretch: 1;
+                    strength := Slider { name: "Vibration"; value: State.vibration; changed(value) => { Do.set-vibration(value); } }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Button { text: root.room.width < 400px ? "" : self.name; name: "Try it"; icon: @image-url("../icons/find.svg"); clicked => { Do.find(State.players[State.chosen].number, State.vibration); } }
+                }
             }
-            VerticalLayout {
-                alignment: center;
-                horizontal-stretch: 1;
-                strength := Slider { name: "Vibration"; value: State.vibration; changed(value) => { Do.set-vibration(value); } }
-            }
-            VerticalLayout {
-                alignment: center;
-                Button { text: root.room.width < 400px ? "" : self.name; name: "Try it"; icon: @image-url("../icons/find.svg"); clicked => { Do.find(State.players[State.chosen].number, State.vibration); } }
-            }
+            SharedNote { }
         }
     }
 }

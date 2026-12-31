@@ -1,0 +1,9 @@
+import { Theme } from "../theme.slint";
+
+/// The chosen controller could suggest that settings are only for that one.
+export component SharedNote inherits Text {
+    text: "The same for all your controllers.";
+    color: Theme.dim;
+    font-size: 13px;
+    wrap: word-wrap;
+}
