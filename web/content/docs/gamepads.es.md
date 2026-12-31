@@ -24,16 +24,15 @@ Con los mandos de PlayStation, muchos juegos muestran los símbolos de PlayStati
 
 ## Cámbialo
 
-Elígelo en la página **Gamepad** de la ventana, aprieta `m` en la terminal, o escribe su modo:
+| Para | En la ventana | En la terminal | Con un comando |
+|---|---|---|---|
+| Todos | **Settings**, **Every player** | `M`, o `c` y **Gamepad for everyone** | `padguin mode xbox` |
+| Un jugador | La página **Gamepad** | `m` | `padguin mode xbox 2` |
+| Un juego | La misma página, con el juego en **Settings for** | `c`, y después el juego en **Settings for** | `padguin set --game "Fall Guys" mode xbox` |
 
-```sh
-padguin mode xbox      # Todos, también de ahora en adelante
-padguin mode xbox 2    # Solo el jugador 2
-```
-
-Lo que eliges para todos se recuerda. Lo que eliges para un solo jugador dura hasta que se desconecta: es lo que hace `m`, y también la ventana si hay varios jugadores. Para cambiarlos a todos desde la terminal, aprieta `M`.
-
-Un juego también puede tener [su propio mando](@/docs/buttons.es.md#solo-para-un-juego).
+- **Para todos**, vale también para los controles que conectes después, y Padguin lo recuerda. Si hay un solo jugador, la página **Gamepad** también hace esto.
+- **Para un jugador**, dura hasta que se desconecta.
+- **Para un juego**, todos los jugadores usan ese mando mientras lo juegas. [Cómo se escribe su nombre](@/docs/buttons.es.md#solo-para-un-juego).
 
 ## A dónde va cada botón
 
@@ -62,7 +61,7 @@ Mueve la barra de la página **Gamepad**, usa `←` y `→` en la terminal, o es
 padguin vibration 60
 ```
 
-Al máximo vibra tan fuerte como permite Padguin, que es un límite seguro para el control. Si el juego que tienes abierto tiene [su propia vibración](@/docs/buttons.es.md#solo-para-un-juego), la terminal y el comando cambian esa.
+Al máximo vibra tan fuerte como permite Padguin, que es un límite seguro para el control. Si el juego que tienes abierto tiene [su propia vibración](@/docs/buttons.es.md#solo-para-un-juego), esas teclas y ese comando cambian esa.
 
 ## Ten en cuenta
 

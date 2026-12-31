@@ -20,15 +20,15 @@ Buttons go by their place, as on a PlayStation gamepad, and with [your changes](
 
 ## Turn it off or change the port
 
-It is on from the start. You can turn it off at the end of the **Motion and mouse** page of the window, with `e` in the terminal, or with:
+It is on from the start, and its port is 26760. Both settings are for every game:
 
-```sh
-padguin cemuhook off
-```
+| | Turn it on or off | Change the port |
+|---|---|---|
+| In the window | **Settings**, **Motion for emulators** | In the same place |
+| In the terminal | `e` | `c`, and **Port for emulators** |
+| With a command | `padguin cemuhook off` | `padguin set cemuhook.port 26761` |
 
-To use another port, write it in the same page of the window, or in the [configuration file](@/docs/config.md). Both settings are for every game.
-
-If Padguin says that the port is in use, another program has it, such as another Cemuhook server. Close it and tell Padguin to try again with `padguin cemuhook on`, or write another port in Padguin and in the emulator.
+If Padguin says that the port is in use, another program has it, such as another Cemuhook server. Close it, and Padguin takes the port in a few seconds. Or choose another port in Padguin and in the emulator.
 
 ## Good to know
 

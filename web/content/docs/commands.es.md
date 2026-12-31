@@ -25,9 +25,11 @@ group = "reference"
 | `padguin disconnect JUGADOR` | Apaga sus controles |
 | `padguin vibration PORCENTAJE` | Elige cuánto vibran los controles |
 | `padguin cemuhook on` u `off` | Elige si los [emuladores](@/docs/emulators.es.md) pueden leerlos |
+| `padguin set [--game JUEGO] [NOMBRE [VALOR]]` | [Muestra o cambia cualquier ajuste](#cambiar-cualquier-ajuste) |
 | `padguin config` | Abre el [archivo de configuración](@/docs/config.es.md) |
 | `padguin run` | Como `start`, pero en esta terminal |
 | `padguin probe [SEGUNDOS]` | Muestra lo que envía un control y mide su ritmo |
+| `padguin version` | Muestra qué versión es |
 | `padguin help` | Muestra esta lista, en inglés |
 
 - **En mayúsculas**, lo que tienes que completar. `JUGADOR` es un número que muestra `padguin status`, y también las luces del control.
@@ -35,7 +37,9 @@ group = "reference"
 
 Sin jugadores, `split`, `join` y `mode` se aplican a todos, también de ahora en adelante.
 
-Los comandos que cambian algo responden con quién está jugando después del cambio, igual que `status`.
+Sin un valor, `mode`, `vibration`, `cemuhook` y `autostart` solo dicen cuál está en uso. En `mode`, es el de todos.
+
+Los comandos que cambian algo en un Padguin que está funcionando responden con quién está jugando después del cambio, igual que `status`.
 
 ## Iniciar y detener
 
@@ -65,17 +69,18 @@ padguin status
 ```
 
 ```text
-  Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 66%
-  Player 2 (Xbox 360): Pro Controller 2 55%
+  Player 1 (PS5): Joy-Con 2 (L) 100%, 133 Hz + Joy-Con 2 (R) 66%, 132 Hz
+  Player 2 (Xbox 360): Pro Controller 2 55%, 133 Hz
 ```
 
-Cada línea tiene el jugador, el mando que ven los juegos, y sus controles con su batería. Arriba puede haber otras líneas, solo cuando hay algo que decir:
+Cada línea tiene el jugador, el mando que ven los juegos y sus controles. Cada control tiene su batería y cuántas lecturas por segundo llegan de él: [lo correcto es cerca de 133](@/docs/troubleshooting.es.md#la-conexion-es-lenta-slow-connection). Arriba puede haber otras líneas, solo cuando hay algo que decir:
 
 | Línea | Qué significa |
 |---|---|
 | `Problem: …` | Algo no funciona, como el Bluetooth o un error en el archivo de configuración |
 | `Playing Fall Guys` | El juego que está abierto. Agrega `with its own settings` si el archivo tiene ajustes para él |
 | `Vibration at 60%` | No está al máximo |
+| `Joy-Con stay separate` | No se unen al conectarse, por `padguin split` |
 | `Emulators cannot read motion` | Lo apagaste, u otro programa está usando su puerto |
 
 ## Emparejar un control
@@ -106,9 +111,9 @@ Te avisa que el control dejará de despertar a tu consola, y te pide mantener Sy
 
 ```text
 $ padguin split 1
-  Player 1 (PS5): Joy-Con 2 (L) 100%
-  Player 2 (PS5): Pro Controller 2 55%
-  Player 3 (PS5): Joy-Con 2 (R) 66%
+  Player 1 (PS5): Joy-Con 2 (L) 100%, 133 Hz
+  Player 2 (PS5): Pro Controller 2 55%, 133 Hz
+  Player 3 (PS5): Joy-Con 2 (R) 66%, 132 Hz
 ```
 
 - **Al separar**, el izquierdo se queda con el número y el derecho toma el primero libre.
@@ -126,6 +131,7 @@ Los modos son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2
 
 - **Para todos**, vale también para los controles que conectes después, y Padguin lo recuerda para la próxima vez.
 - **Para un jugador**, dura hasta que sus controles se desconecten.
+- **Para un juego**, usa [`set`](#cambiar-cualquier-ajuste).
 
 Los juegos ven que el mando anterior se desenchufa y que llega uno nuevo, así que es mejor cambiarlo antes de abrirlos.
 
@@ -155,7 +161,51 @@ Va de `0`, que la apaga, a `100`. Padguin lo escribe en el [archivo de configura
 padguin cemuhook off
 ```
 
-Lo enciende (`on`) o lo apaga (`off`) para todos los juegos, y lo escribe en el archivo de configuración. El puerto solo se cambia [en el archivo](@/docs/config.es.md) o en la ventana. [Cómo configurar un emulador](@/docs/emulators.es.md).
+Lo enciende (`on`) o lo apaga (`off`) para todos los juegos, y lo escribe en el archivo de configuración. Para usar otro puerto, escribe `padguin set cemuhook.port 26761`. [Cómo configurar un emulador](@/docs/emulators.es.md).
+
+## Cambiar cualquier ajuste
+
+`set` muestra y cambia lo que dice el [archivo de configuración](@/docs/config.es.md), sin abrirlo:
+
+| Ejemplo | Qué hace |
+|---|---|
+| `padguin set` | Muestra todos los ajustes |
+| `padguin set mouse.gyro` | Muestra solo ese |
+| `padguin set mouse.gyro ZL` | Lo cambia |
+| `padguin set mouse.gyro default` | Vuelve a lo normal |
+| `padguin set buttons default` | Hace que todos los botones vuelvan a hacer lo suyo |
+| `padguin set --game "Fall Guys" vibration 50` | Lo cambia solo para ese juego |
+| `padguin set --game "Fall Guys"` | Muestra los ajustes en ese juego |
+| `padguin set --game "Fall Guys" default` | Olvida todos los ajustes propios del juego |
+
+```text
+$ padguin set
+vibration             80
+mouse.table           on
+mouse.table_speed     1
+mouse.gyro            off
+mouse.gyro_speed      1
+cemuhook.enabled      on
+cemuhook.port         26760
+buttons.GL            LStick
+mouse.buttons.R       LeftClick
+mouse.buttons.ZR      RightClick
+mouse.buttons.RStick  MiddleClick
+mouse.buttons.LStick  MiddleClick
+mouse.buttons.L       LeftClick
+mouse.buttons.ZL      RightClick
+
+Games with their own settings: Fall Guys
+```
+
+- **Los nombres y los valores** son [los del archivo](@/docs/config.es.md#ajustes), sin comillas. En vez de `true` y `false` también puedes escribir `on` y `off`.
+- **Los botones** aparecen solo si hacen otra cosa, pero puedes cambiar [cualquiera](@/docs/buttons.es.md#en-el-archivo). `mouse.buttons` son los de un Joy-Con [en la mesa](@/docs/mouse.es.md#cambia-sus-botones).
+- **En un juego**, `as always` está al lado de lo que es igual que en los demás. [Cómo se escribe su nombre](@/docs/buttons.es.md#solo-para-un-juego).
+- **También funciona con Padguin detenido.** Si está funcionando, toma el cambio en más o menos un segundo.
+
+`set vibration` siempre cambia la de todos los juegos. `vibration`, sin `set`, cambia la del juego que está abierto si tiene una propia.
+
+Lo que no está en el archivo tiene su propio comando: `mode` para el mando de todos, `join` y `split`, y `autostart`.
 
 ## Abrir los ajustes
 
@@ -199,7 +249,7 @@ Escribe qué pasó después de `Error:`. Estos son los más comunes:
 | `padguin is not running` | Inícialo con `padguin start`. Lo necesitan `status`, `split`, `join`, `move`, `mode`, `find`, `disconnect`, `vibration` y `cemuhook` |
 | `padguin is running and takes every controller` | Detenlo antes de usar `probe`, con `padguin stop` |
 | `padguin is already running` | No necesitas `run`: ya está en segundo plano |
-| `it is running in a terminal` | Alguien usó `padguin run`. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> ahí |
+| `padguin is running in a terminal` | Alguien usó `padguin run`. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> ahí |
 | `it did not start` | Mira por qué con `journalctl --user -u padguin` |
 | `there is no such player` | Mira los números con `padguin status` |
 | `can only join a left and a right Joy-Con` | Elige uno izquierdo y uno derecho, los dos separados |
@@ -207,7 +257,10 @@ Escribe qué pasó después de `Error:`. Estos son los más comunes:
 | `no controller found` | Mantén Sync hasta que las luces se muevan, y prueba de nuevo |
 | `pairing needs the link helper` | [Dale a Padguin sus permisos](@/docs/troubleshooting.es.md#dice-que-falta-el-ayudante-link-helper-is-missing) |
 | `cannot use /dev/uhid`, o `virtual USB ports` | Lo mismo: ese mando los necesita |
-| `config.toml has a mistake` | `padguin status` dice en qué línea. Corrígelo con `padguin config` |
+| `config.toml, line 5`, o `config.toml has a mistake` | [Corrígelo](@/docs/config.es.md#si-hay-un-error) con `padguin config` |
+| `there is no setting called` | Mira los nombres con `padguin set` |
+| `a gamepad in the settings is only for one game` | Agrega `--game`, o usa `padguin mode` para todos |
+| `is the same for every game` | Quita `--game`: los emuladores tienen un solo ajuste para todos |
 
 Si escribes un comando que no existe, o un número que no corresponde, aparece la lista de comandos.
 
@@ -217,16 +270,29 @@ Para scripts, Padguin termina con `0` si salió bien, `1` si no pudo hacerlo y `
 
 Lo que hace cada una, paso a paso, está en [la pantalla de la terminal](@/docs/terminal.es.md).
 
-| Tecla | Qué hace |
+| Tecla | Con los jugadores |
 |---|---|
 | <kbd>↑</kbd> <kbd>↓</kbd> | Elegir un jugador |
 | <kbd>&lt;</kbd> <kbd>&gt;</kbd> | Cambiar su número |
-| <kbd>m</kbd> | El siguiente mando para este jugador |
-| <kbd>M</kbd> | El siguiente mando para todos |
-| <kbd>j</kbd> <kbd>s</kbd> | Unir o separar Joy-Con |
+| <kbd>m</kbd> <kbd>M</kbd> | El siguiente mando para este jugador, o para todos |
+| <kbd>j</kbd> <kbd>J</kbd> | Unir dos Joy-Con, o todos |
+| <kbd>s</kbd> <kbd>S</kbd> | Separar este par de Joy-Con, o todos |
 | <kbd>p</kbd> | Emparejar |
+| <kbd>f</kbd> | Hacer vibrar sus controles |
+| <kbd>d</kbd> | Apagar sus controles |
 | <kbd>←</kbd> <kbd>→</kbd> | Vibrar menos o más |
 | <kbd>e</kbd> | Encender o apagar el movimiento para emuladores |
 | <kbd>a</kbd> | Iniciar con tu sesión, o no |
+| <kbd>c</kbd> | Abrir [todos los ajustes](@/docs/terminal.es.md#todos-los-ajustes) |
 | <kbd>x</kbd> | Detener Padguin |
-| <kbd>q</kbd> | Cerrar la pantalla. Los controles siguen funcionando |
+| <kbd>q</kbd> <kbd>Esc</kbd> | Cerrar la pantalla. Los controles siguen funcionando |
+
+| Tecla | Con los ajustes |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Elegir un ajuste |
+| <kbd>PgUp</kbd> <kbd>PgDn</kbd> | Lo mismo, de diez en diez |
+| <kbd>←</kbd> <kbd>→</kbd> | El valor anterior, o el siguiente |
+| <kbd>Enter</kbd> | Escribir el valor |
+| <kbd>Backspace</kbd> | Volver a lo normal |
+| <kbd>Esc</kbd> | Volver a los jugadores |
+| <kbd>q</kbd> | Cerrar la pantalla |

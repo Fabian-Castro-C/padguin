@@ -14,10 +14,10 @@ Conecta uno izquierdo y uno derecho, y se convierten en un solo mando. Vibran lo
 
 {{ <drawing name="sideways-right" alt="Un Joy-Con 2 derecho sujeto de lado, con el riel hacia arriba" /> }}
 
-Aprieta **Split** en la ventana, `s` en la terminal, o escribe:
+Aprieta **Split** en la ventana, `s` en la terminal, o escribe el número del jugador:
 
 ```sh
-padguin split
+padguin split 1
 ```
 
 El izquierdo conserva el número del jugador, y el derecho recibe el primer número libre.
@@ -36,16 +36,25 @@ Sujeta cada uno de lado, **con el riel hacia arriba**. La palanca y el movimient
 
 ## Únelos de nuevo
 
-Aprieta **Join** en la ventana, o escribe:
+Aprieta **Join** en la ventana, o escribe los números de los jugadores:
 
 ```sh
-padguin join        # Todos, de a pares
-padguin join 2 3    # Los jugadores 2 y 3
+padguin join 2 3
 ```
 
 En la terminal, elige uno y aprieta `j`. Si se puede unir con varios, elige el otro y aprieta `j` de nuevo.
 
-Sin números, los comandos también valen para los Joy-Con que conectes después, y Padguin lo recuerda. La ventana y la terminal solo cambian los que eliges.
+## Todos, también de ahora en adelante
+
+Los Joy-Con se unen solos cuando los conectas. Para que queden separados, no tienes que separarlos cada vez:
+
+| | Dejarlos separados | Unirlos |
+|---|---|---|
+| En la ventana | Apaga **Join Joy-Con on their own** en **Settings** | Enciéndelo |
+| En la terminal | `S` | `J` |
+| Con un comando | `padguin split` | `padguin join` |
+
+Cambia los que están conectados y los que conectes después, y Padguin lo recuerda.
 
 ## Si uno se desconecta
 

@@ -36,7 +36,7 @@ If that fails, check that the service of the system is running with `systemctl s
 
 ## The connection is slow
 
-Padguin measures each controller when it connects. If it sends less than 100 readings per second instead of its usual 133, [the log](#see-what-is-going-on) says that it has a slow connection. Come closer to the computer, and turn off Bluetooth headphones or other devices to see if they are the cause. If the link helper is missing, it is always slow.
+Padguin shows how many readings per second arrive from each controller, in the window, in the terminal and with `padguin status`. About 133 is right, and less than 100 is slow. Come closer to the computer, and turn off Bluetooth headphones or other devices to see if they are the cause. If the link helper is missing, it is always slow.
 
 To measure it, stop Padguin and hold Sync on the controller:
 
@@ -76,12 +76,12 @@ It happens with *PS5 with haptics* if you did not log out after installing Padgu
 |---|---|
 | *Padguin is not running* | Start it with `padguin start` |
 | *Padguin is already running* | There is nothing to do. To use `padguin run`, stop it first |
-| *it is running in a terminal* | Someone started it with `padguin run`. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> there |
+| *Padguin is running in a terminal* | Someone started it with `padguin run`. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> there |
 | *it did not start* | Look at [the log](#see-what-is-going-on) |
 | *unexpected answer. Is it another version?* | You updated Padguin and the old one is still running. Stop it and start it again |
 | *cannot open padguin-window* | Install Padguin again, or compile all of it: `cargo build --release --workspace` |
 | *config.toml, line 5* | There is [a mistake in that line](@/docs/config.md#if-there-is-a-mistake) of the file |
-| *config.toml has a mistake. Fix it first* | The window cannot change the file until you fix it |
+| *config.toml has a mistake. Fix it first* | Only your editor can change the file until you fix it |
 | *port 26760 in use* | [Another program has it](@/docs/emulators.md#turn-it-off-or-change-the-port) |
 | *Could not connect to* a controller | Press the button again, closer to the computer |
 | *only whoever is using this computer can connect controllers* | You are in a remote session, or `/dev/uhid` is missing. Restart the computer |

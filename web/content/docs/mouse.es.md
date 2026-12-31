@@ -8,7 +8,7 @@ group = "use"
 
 {{ <window page="motion" alt="La página Motion and mouse de la ventana, con el Joy-Con como mouse y el giroscopio como mouse" /> }}
 
-Las dos formas están en la página **Motion and mouse** de [la ventana](@/docs/window.es.md).
+Las dos formas están en la página **Motion and mouse** de [la ventana](@/docs/window.es.md). En [la terminal](@/docs/terminal.es.md#todos-los-ajustes), aprieta `c` y busca **Mouse**.
 
 ## Desliza un Joy-Con
 
@@ -29,12 +29,33 @@ Si el puntero salta o no se mueve, prueba en otra superficie. A los sensores com
 
 El Pro Controller 2 no tiene este sensor.
 
+### Cambia sus botones
+
+{{ <window page="table" alt="La página Buttons de la ventana en On a table, con SL del Joy-Con izquierdo como el botón de atrás del mouse" /> }}
+
+En la página **Buttons** de la ventana, elige **On a table** y haz clic en un botón del dibujo. Lo que eliges ahí solo cuenta mientras su Joy-Con está en la mesa.
+
+En la terminal están al final de los ajustes, en **Buttons of a Joy-Con on a table**. Con un comando:
+
+```sh
+padguin set mouse.buttons.LeftSL BackClick
+```
+
+Los nombres son los que tiene el Joy-Con, aunque el resto del tiempo lo sujetes de lado.
+
 ## Gira un control
 
 Con el giroscopio, el puntero sigue hacia donde apuntas. Sirve en juegos que solo entienden el mouse. Está apagado hasta que eliges cuándo usarlo:
 
 - **Mientras mantienes un botón**, para mover el control libremente el resto del tiempo.
 - **Siempre**.
+
+El botón es `ZL` hasta que elijas otro, con **Hold another button** en la ventana o con un comando:
+
+```sh
+padguin set mouse.gyro ZR          # Mientras mantienes ZR
+padguin set mouse.gyro always      # Siempre
+```
 
 Funciona con todos los controles. En un par de Joy-Con, el que apunta es el derecho.
 
@@ -55,9 +76,8 @@ gyro_speed = 1.0
 LeftSL = "BackClick"
 ```
 
-En `[mouse.buttons]` se escriben los nombres que tiene el Joy-Con, aunque el resto del tiempo lo sujetes de lado.
 
-Las velocidades van de 0.1 a 10, y 2 es el doble de rápido que lo normal. Para usarlo en un solo juego, ponlo en ese juego:
+Las velocidades van de 0.1 a 10, y 2 es el doble de rápido que lo normal. Para usarlo en un solo juego, ponlo [en ese juego](@/docs/buttons.es.md#solo-para-un-juego):
 
 ```toml
 [games."Un juego"]

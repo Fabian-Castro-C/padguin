@@ -44,16 +44,16 @@ Los Joy-Con se emparejan uno por uno, como cualquier otro control. Cuando los do
 ## Saber cuál es cuál
 
 - **Las luces** del control muestran el número de su jugador.
-- **Find** lo hace vibrar. En la terminal es `padguin find 1`.
+- **Find** lo hace vibrar. En la terminal, aprieta `f` o escribe `padguin find 1`.
 - **Para cambiar el orden**, arrastra los jugadores en la ventana, aprieta `<` y `>` en la terminal, o escribe `padguin move 2 1`. Si un control se desconecta, vuelve en el primer lugar libre.
 
 La ventana y la terminal también muestran la batería. Padguin la lee cuando el control se conecta y después cada cinco minutos, mientras no lo estés tocando.
 
 ## Desconectar
 
-**Disconnect** apaga un control, igual que `padguin disconnect 1`. Después Padguin lo ignora por unos segundos, así que espera unos diez antes de apretar un botón para que vuelva.
+**Disconnect** apaga un control, igual que `d` en la terminal y que `padguin disconnect 1`. Después Padguin lo ignora por unos segundos, así que espera unos diez antes de apretar un botón para que vuelva.
 
-Para apagarlos todos y detener Padguin, aprieta `x` en la terminal o escribe:
+Para apagarlos todos y detener Padguin, aprieta **Stop Padguin** en los [ajustes de la ventana](@/docs/window.es.md#settings-los-ajustes), `x` en la terminal, o escribe:
 
 ```sh
 padguin stop
@@ -61,7 +61,7 @@ padguin stop
 
 ## Iniciar con tu sesión
 
-Activa **Start with my session** en la ventana, aprieta `a` en la terminal, o escribe:
+Activa **Start when you log in** en los [ajustes de la ventana](@/docs/window.es.md#settings-los-ajustes), aprieta `a` en la terminal, o escribe:
 
 ```sh
 padguin autostart on

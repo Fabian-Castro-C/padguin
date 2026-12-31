@@ -36,7 +36,7 @@ Si eso falla, revisa que el servicio del sistema esté corriendo con `systemctl 
 
 ## La conexión es lenta (*slow connection*)
 
-Padguin mide cada control cuando se conecta. Si envía menos de 100 lecturas por segundo en vez de sus 133 de siempre, [el registro](#ver-que-esta-pasando) dice *slow connection*. Acércate al computador, y apaga audífonos Bluetooth u otros dispositivos para ver si son la causa. Si falta el ayudante, siempre es lenta.
+Padguin muestra cuántas lecturas por segundo llegan de cada control, en la ventana, en la terminal y con `padguin status`. Lo correcto es cerca de 133, y menos de 100 es lento. Acércate al computador, y apaga audífonos Bluetooth u otros dispositivos para ver si son la causa. Si falta el ayudante, siempre es lenta.
 
 Para medirla, detén Padguin y mantén Sync en el control:
 
@@ -76,12 +76,12 @@ Pasa con *PS5 with haptics* si no cerraste tu sesión después de instalar Padgu
 |---|---|
 | *Padguin is not running* | No está corriendo. Inícialo con `padguin start` |
 | *Padguin is already running* | Ya está corriendo, no hay nada que hacer. Para usar `padguin run`, detenlo primero |
-| *it is running in a terminal* | Alguien lo inició con `padguin run`. Aprieta <kbd>Ctrl</kbd>+<kbd>C</kbd> ahí |
+| *Padguin is running in a terminal* | Alguien lo inició con `padguin run`. Aprieta <kbd>Ctrl</kbd>+<kbd>C</kbd> ahí |
 | *it did not start* | No partió. Mira [el registro](#ver-que-esta-pasando) |
 | *unexpected answer. Is it another version?* | Actualizaste Padguin y todavía corre el anterior. Detenlo e inícialo de nuevo |
 | *cannot open padguin-window* | Falta la ventana. Instala Padguin otra vez, o compílalo entero: `cargo build --release --workspace` |
 | *config.toml, line 5* | Hay [un error en esa línea](@/docs/config.es.md#si-hay-un-error) del archivo |
-| *config.toml has a mistake. Fix it first* | La ventana no puede cambiar el archivo hasta que corrijas el error |
+| *config.toml has a mistake. Fix it first* | Solo tu editor puede cambiar el archivo hasta que corrijas el error |
 | *port 26760 in use* | [Otro programa usa ese puerto](@/docs/emulators.es.md#apagalo-o-cambia-el-puerto) |
 | *Could not connect to* un control | Aprieta el botón otra vez, más cerca del computador |
 | *only whoever is using this computer can connect controllers* | Estás en una sesión remota, o falta `/dev/uhid`. Reinicia el computador |

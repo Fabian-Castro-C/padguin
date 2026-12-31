@@ -24,16 +24,15 @@ With the PlayStation gamepads, many games show the symbols of PlayStation on the
 
 ## Change it
 
-Choose it in the **Gamepad** page of the window, press `m` in the terminal, or write its mode:
+| For | In the window | In the terminal | With a command |
+|---|---|---|---|
+| Everyone | **Settings**, **Every player** | `M`, or `c` and **Gamepad for everyone** | `padguin mode xbox` |
+| One player | The **Gamepad** page | `m` | `padguin mode xbox 2` |
+| One game | The same page, with the game in **Settings for** | `c`, and then the game in **Settings for** | `padguin set --game "Fall Guys" mode xbox` |
 
-```sh
-padguin mode xbox      # Everyone, also from now on
-padguin mode xbox 2    # Only player 2
-```
-
-A choice for everyone is remembered. One for a single player lasts until they disconnect: that is what `m` does, and the window too if there are several players. To change everyone from the terminal, press `M`.
-
-A game can have [its own gamepad](@/docs/buttons.md#only-for-one-game) too.
+- **For everyone**, it is also for the controllers that you connect later, and Padguin remembers it. If there is only one player, the **Gamepad** page does this too.
+- **For one player**, it lasts until they disconnect.
+- **For one game**, every player gets that gamepad while you play it. [How to call a game](@/docs/buttons.md#only-for-one-game).
 
 ## Where each button goes
 
@@ -62,7 +61,7 @@ Move the slider of the **Gamepad** page, use `←` and `→` in the terminal, or
 padguin vibration 60
 ```
 
-All the way up is as strong as Padguin allows, which is a safe limit for the controller. If the game that you are playing has [a vibration of its own](@/docs/buttons.md#only-for-one-game), the terminal and the command change that one.
+All the way up is as strong as Padguin allows, which is a safe limit for the controller. If the game that you are playing has [a vibration of its own](@/docs/buttons.md#only-for-one-game), those keys and that command change that one.
 
 ## Good to know
 

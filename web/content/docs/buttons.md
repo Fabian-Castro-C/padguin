@@ -15,6 +15,21 @@ group = "use"
 
 Your changes are listed under the drawing. Press the ✕ of one to undo it, or **Undo all**. They apply right away, and to all of your controllers.
 
+## In the terminal
+
+In [the screen](@/docs/terminal.md#every-setting), press `c` and go down to **Buttons**. On a button, press <kbd>Enter</kbd> and write what it does. <kbd>Backspace</kbd> gives it its own job back.
+
+With commands:
+
+```sh
+padguin set buttons.GL L3          # GL presses the left stick
+padguin set buttons.GR ZL+R        # Several at once
+padguin set buttons.C none         # Nothing
+padguin set buttons.GL default     # Its own job again
+```
+
+The names are the same as [in the file](#in-the-file).
+
 ## In the file
 
 ```sh
@@ -49,7 +64,13 @@ A Joy-Con held sideways uses the names of [what its buttons work as](@/docs/joy-
 
 ## Only for one game
 
-In the window, start the game and choose it in **Settings for**, or write its name there. In the file:
+In the window, start the game and choose it in **Settings for**, or write its name there. In the terminal, press `c` and do the same in **Settings for**. With a command, add the name of the game:
+
+```sh
+padguin set --game "Fall Guys" buttons.GL A
+```
+
+In the file:
 
 ```toml
 [games."Fall Guys"]
@@ -58,7 +79,9 @@ vibration = 50
 buttons.GL = "A"
 ```
 
-What you do not write stays as it is for the other games. To give a button its own job back in this game only, write its own name: `buttons.GL = "GL"`. When you close the game, everything goes back to normal.
+What you do not write stays as it is for the other games. To give a button its own job back in this game only, make it act as itself: `buttons.GL = "GL"`. When you close the game, everything goes back to normal.
+
+To forget all the settings of a game, use the list of **Settings for** in [the window](@/docs/window.md#for-every-game-or-for-one), or write `padguin set --game "Fall Guys" default`.
 
 While you play a game of Steam, Padguin shows its name, which is that of its folder. Its number in Steam works too. For the rest, use the name of the program, without `.exe`: Padguin only recognizes them once they have settings. It can be any program, not only a game.
 

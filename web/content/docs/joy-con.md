@@ -14,10 +14,10 @@ Connect a left one and a right one, and they become a single gamepad. Both vibra
 
 {{ <drawing name="sideways-right" alt="A right Joy-Con 2 held sideways, with its rail up" /> }}
 
-Press **Split** in the window, `s` in the terminal, or write:
+Press **Split** in the window, `s` in the terminal, or write the number of the player:
 
 ```sh
-padguin split
+padguin split 1
 ```
 
 The left one keeps the number of the player, and the right one gets the first free number.
@@ -36,16 +36,25 @@ Hold each one sideways, **with its rail up**. The stick and motion turn with it,
 
 ## Join them again
 
-Press **Join** in the window, or write:
+Press **Join** in the window, or write the numbers of the players:
 
 ```sh
-padguin join        # All of them, by pairs
-padguin join 2 3    # Players 2 and 3
+padguin join 2 3
 ```
 
 In the terminal, choose one and press `j`. If there are several that it could join, choose the other one and press `j` again.
 
-Without numbers, the commands are also for the Joy-Con that you connect later, and Padguin remembers it. The window and the terminal only change the ones that you choose.
+## All of them, also from now on
+
+Joy-Con join on their own when you connect them. To keep them separate, you do not have to split them each time:
+
+| | Keep them separate | Join them |
+|---|---|---|
+| In the window | Turn off **Join Joy-Con on their own** in the **Settings** | Turn it on |
+| In the terminal | `S` | `J` |
+| With a command | `padguin split` | `padguin join` |
+
+It changes the ones that are connected and those that you connect later, and Padguin remembers it.
 
 ## If one of them disconnects
 

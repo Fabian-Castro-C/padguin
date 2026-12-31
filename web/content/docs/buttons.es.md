@@ -15,6 +15,21 @@ group = "use"
 
 Tus cambios aparecen debajo del dibujo. Aprieta la ✕ de uno para deshacerlo, o **Undo all** para deshacerlos todos. Se aplican de inmediato, y a todos tus controles.
 
+## En la terminal
+
+En [la pantalla](@/docs/terminal.es.md#todos-los-ajustes), aprieta `c` y baja hasta **Buttons**. En un botón, aprieta <kbd>Enter</kbd> y escribe qué hace. Con <kbd>Backspace</kbd> vuelve a hacer lo suyo.
+
+Con comandos:
+
+```sh
+padguin set buttons.GL L3          # GL aprieta la palanca izquierda
+padguin set buttons.GR ZL+R        # Varios a la vez
+padguin set buttons.C none         # Nada
+padguin set buttons.GL default     # Vuelve a hacer lo suyo
+```
+
+Los nombres son los mismos que [en el archivo](#en-el-archivo).
+
 ## En el archivo
 
 ```sh
@@ -49,7 +64,13 @@ Un Joy-Con sujeto de lado usa los nombres de [lo que hacen sus botones](@/docs/j
 
 ## Solo para un juego
 
-En la ventana, abre el juego y elígelo en **Settings for**, o escribe su nombre ahí. En el archivo:
+En la ventana, abre el juego y elígelo en **Settings for**, o escribe su nombre ahí. En la terminal, aprieta `c` y haz lo mismo en **Settings for**. Con un comando, agrega el nombre del juego:
+
+```sh
+padguin set --game "Fall Guys" buttons.GL A
+```
+
+En el archivo:
 
 ```toml
 [games."Fall Guys"]
@@ -58,7 +79,9 @@ vibration = 50
 buttons.GL = "A"
 ```
 
-Lo que no escribes queda igual que en los demás juegos. Para que un botón vuelva a hacer lo suyo solo en este juego, escribe su propio nombre: `buttons.GL = "GL"`. Al cerrar el juego, todo vuelve a lo normal.
+Lo que no escribes queda igual que en los demás juegos. Para que un botón vuelva a hacer lo suyo solo en este juego, haz que actúe como él mismo: `buttons.GL = "GL"`. Al cerrar el juego, todo vuelve a lo normal.
+
+Para olvidar todos los ajustes de un juego, usa la lista de **Settings for** en [la ventana](@/docs/window.es.md#para-todos-los-juegos-o-para-uno), o escribe `padguin set --game "Fall Guys" default`.
 
 Mientras juegas un juego de Steam, Padguin muestra su nombre, que es el de su carpeta. También sirve su número en Steam. En los demás, usa el nombre del programa, sin `.exe`: Padguin solo los reconoce cuando ya tienen ajustes. Puede ser cualquier programa, no solo un juego.
 

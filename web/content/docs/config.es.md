@@ -14,11 +14,13 @@ padguin config
 
 El editor es el de tu variable `$VISUAL` o `$EDITOR`. Si no tienes ninguna, el comando solo dice dónde está el archivo, y puedes abrirlo con cualquier editor de texto.
 
-Los cambios se aplican más o menos un segundo después de guardarlo. Lo que cambias en la ventana o en la terminal, como la vibración, también se escribe aquí, y tus comentarios se conservan.
+Los cambios se aplican más o menos un segundo después de guardarlo.
+
+Todo lo de aquí se puede cambiar también desde la [ventana](@/docs/window.es.md), desde [la pantalla de la terminal](@/docs/terminal.es.md#todos-los-ajustes) o con [`padguin set`](@/docs/commands.es.md#cambiar-cualquier-ajuste), que usa los mismos nombres. Escriben en este archivo y conservan tus comentarios, pero al deshacer un ajuste borran su línea y el comentario que tiene justo arriba.
 
 ## Si hay un error
 
-Padguin dice en qué línea está, en la ventana, en la terminal y con `padguin status`. Mientras tanto mantiene los últimos ajustes buenos, o los normales si recién se inició, y la ventana no puede guardar cambios. Un ajuste que no existe también cuenta como error, así que revisa cómo lo escribiste.
+Padguin dice en qué línea está, en la ventana, en la terminal y con `padguin status`. Mientras tanto mantiene los últimos ajustes buenos, o los normales si recién se inició, y solo tu editor puede cambiar el archivo. Un ajuste que no existe también cuenta como error, así que revisa cómo lo escribiste.
 
 ## Un ejemplo completo
 
@@ -74,4 +76,4 @@ mouse.gyro = "ZL"
 
 El [nombre del juego](@/docs/buttons.es.md#solo-para-un-juego) va entre comillas. Un juego acepta `mode`, `vibration`, `buttons` y `mouse`. Lo que escribes en él se suma a los ajustes para todos los juegos, y les gana. Los [modos](@/docs/gamepads.es.md) son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`.
 
-`mode` solo existe dentro de un juego. Para los demás, [elígelo](@/docs/gamepads.es.md#cambialo) en la ventana o con un comando.
+`mode` solo existe dentro de un juego. El mando de cada jugador y el de todos no están en este archivo: [elígelos](@/docs/gamepads.es.md#cambialo) en la ventana, en la terminal o con un comando.

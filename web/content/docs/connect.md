@@ -42,16 +42,16 @@ Joy-Con are paired one by one, like any other controller. When both are connecte
 ## Know who is who
 
 - **The lights** of the controller show the number of its player.
-- **Find** makes it vibrate. In the terminal, that is `padguin find 1`.
+- **Find** makes it vibrate. In the terminal, press `f` or write `padguin find 1`.
 - **To change the order**, drag the players in the window, press `<` and `>` in the terminal, or write `padguin move 2 1`. If a controller disconnects, it comes back in the first free place.
 
 The window and the terminal show the battery too. Padguin reads it when the controller connects and then every five minutes, while you are not touching it.
 
 ## Disconnect
 
-**Disconnect** turns a controller off, and so does `padguin disconnect 1`. Padguin then ignores it for a few seconds, so wait about ten before you press a button to bring it back.
+**Disconnect** turns a controller off, and so do `d` in the terminal and `padguin disconnect 1`. Padguin then ignores it for a few seconds, so wait about ten before you press a button to bring it back.
 
-To turn all of them off and stop Padguin, press `x` in the terminal or write:
+To turn all of them off and stop Padguin, press **Stop Padguin** in the [settings of the window](@/docs/window.md#settings), `x` in the terminal, or write:
 
 ```sh
 padguin stop
@@ -59,7 +59,7 @@ padguin stop
 
 ## Start with your session
 
-Turn on **Start with my session** in the window, press `a` in the terminal, or write:
+Turn on **Start when you log in** in the [settings of the window](@/docs/window.md#settings), press `a` in the terminal, or write:
 
 ```sh
 padguin autostart on

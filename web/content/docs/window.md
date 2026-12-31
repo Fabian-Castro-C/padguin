@@ -18,7 +18,7 @@ If it says that Padguin is stopped, press **Start**. Then [connect a controller]
 
 {{ <window page="buttons" alt="The window, with the players on the left and the Buttons page of a Pro Controller 2" /> }}
 
-You can close the window whenever you want, and your controllers keep working. To stop Padguin, use `padguin stop` or [the screen in the terminal](@/docs/terminal.md).
+You can close the window whenever you want, and your controllers keep working. To stop Padguin, open its [settings](#settings).
 
 ## Your players
 
@@ -28,7 +28,7 @@ The list on the left has a card for each player, with a drawing of the controlle
 - **Drag a card** to another place to change the number of the player.
 - **The battery** is green while it charges and red when it is almost empty. If it is not there, Padguin has not been able to read it yet.
 
-{{ <window page="header" alt="The top of the window for a Joy-Con 2 on its own, with Pair, Find, Join and Disconnect" height={222} /> }}
+{{ <window page="header" alt="The top of the window for a Joy-Con 2 on its own, with its 133 Hz, Pair, Find, Join and Disconnect" height={222} /> }}
 
 These buttons are for the chosen player:
 
@@ -39,6 +39,8 @@ These buttons are for the chosen player:
 | **Split** | Turns a pair of Joy-Con into two players |
 | **Join** | Turns two Joy-Con into one player. It appears if both are on their own, one for each hand |
 | **Disconnect** | Turns the controller off |
+
+Next to them, **133 Hz** is how many readings per second arrive, one number per controller. About 133 is right. With less than 100, [the connection is slow](@/docs/troubleshooting.md#the-connection-is-slow).
 
 > [!WARNING]
 > **Pair** does not ask you to confirm. The controller stops waking your Switch 2 up until you [pair it there again](@/docs/connect.md#the-first-time).
@@ -51,7 +53,10 @@ These buttons are for the chosen player:
 - **A game** changes only that one. The list has the games with their own settings, and the one that you are playing, marked as **Playing**.
 - **Another game** is for one that is not in the list. Write [its name](@/docs/buttons.md#only-for-one-game) and press **Add**. It stays in the list once you change something for it.
 
-What you do not change for a game stays the same as in the others. To forget the settings of a game, delete its part of the [configuration file](@/docs/config.md).
+What you do not change for a game stays the same as in the others. To undo what you changed for it:
+
+- **One thing:** click **Only for this game. Use the usual one**, below the setting. For a button, choose **As usual**.
+- **Everything:** open the list again and click **Forget the settings of this game** twice.
 
 Changes are saved and applied right away. Except for the gamepad, they are the same for all of your controllers.
 
@@ -63,7 +68,7 @@ Changes are saved and applied right away. Except for the gamepad, they are the s
 | Choice | What the button does |
 |---|---|
 | **Another button** | The same as that button |
-| **As usual** | Its own job again |
+| **As usual** | Its own job again. In a game, the same as in the others |
 | **Nothing** | Nothing |
 | **The mouse** | A left, right or middle click, or the back and forward buttons |
 
@@ -71,20 +76,22 @@ The drawing follows your controller: buttons light up and sticks move. You can u
 
 Your changes are listed below the drawing. Click one to go to its button, or its **✕** to undo it. With two or more there is also **Undo all**, which includes the buttons that only your other controllers have.
 
-To make a button act as several at once, use [the configuration file](@/docs/buttons.md#in-the-file).
+To make a button act as several at once, use [the terminal or a command](@/docs/buttons.md#in-the-terminal).
+
+If the player has a Joy-Con, there are two sets of jobs. **In your hands** is the usual one, and **On a table** is for [when you slide it as a mouse](@/docs/mouse.md#change-its-buttons).
 
 > [!NOTE]
 > A Joy-Con on its own is held sideways, and [its buttons count as others](@/docs/joy-con.md#one-for-each-player). SL counts as L, for example, so if you change it, L changes on your other controllers too.
 
 > [!NOTE]
-> While you use a Joy-Con as a mouse in this page, clicking with it also chooses its own L or R button. To avoid it, choose buttons with your usual mouse.
+> While you use a Joy-Con as a mouse in this page, clicking with it also chooses its own L or R button. To avoid it, choose buttons with your usual mouse. It does not happen in **On a table**.
 
 ## Gamepad
 
 Choose a drawing for the family, and then the version below it. [See which one to choose](@/docs/gamepads.md).
 
 - **With one controller connected**, Padguin also remembers it for those that you connect later.
-- **With several**, it is only for the chosen player, until they disconnect.
+- **With several**, it is only for the chosen player, until they disconnect. To change everyone, use the [settings](#settings).
 
 {{ <window page="game" alt="The Gamepad page with the settings of Fall Guys, which has its own gamepad" height={1222} /> }}
 
@@ -100,31 +107,40 @@ If a game is chosen in **Settings for**, there is a switch called **Its own game
 |---|---|
 | **Joy-Con as a mouse** | [Sliding a Joy-Con](@/docs/mouse.md#slide-a-joy-con) on a table. It only appears if the chosen player has one |
 | **Gyroscope as a mouse** | [Turning a controller](@/docs/mouse.md#turn-a-controller) to move the pointer |
-| **Motion for emulators** | Letting [emulators](@/docs/emulators.md) read how your controllers move |
 
-- **The gyroscope** can be **Off**, work **While holding** a button, or **Always**. The button is ZL, or the one that does its job on the chosen controller. To use another one, write it in [the configuration file](@/docs/mouse.md#in-the-file).
+- **Change its buttons** goes to the **Buttons** page, to choose what they do on a table.
+- **The gyroscope** can be **Off**, work **While holding** a button, or **Always**. The button is ZL, or the one that does its job on the chosen controller. To use another one, click **Hold another button**.
 - **Speed** goes from 0.2× to 4×.
-- **The port** for emulators can be from 1024 to 65535. Write it and press <kbd>Enter</kbd>, or click somewhere else. If it is not valid, the previous one comes back. This card is always for every game.
 
-If another program is using the port, the card says so.
+## Settings
 
-## The rest
+The gear below the players opens what belongs to Padguin, and not to a player nor to a game. Close it with **✕**, or by choosing a player.
 
-Below the players there are two switches:
+{{ <window page="settings" alt="The settings of Padguin: the gamepad for every player, motion for emulators, the theme, the configuration file and the button to stop it" /> }}
 
-- **Start with my session** starts Padguin when you log in, but does not open the window.
-- **Dark theme** changes the window. Until you use it, the window looks like the rest of your desktop.
+| Setting | What it does |
+|---|---|
+| **Every player** | Chooses [what games see](@/docs/gamepads.md) from everyone, now and from now on |
+| **Join Joy-Con on their own** | Makes [one gamepad](@/docs/joy-con.md) out of a left and a right one. If it is off, each one is a player |
+| **Motion for emulators** | Lets [emulators](@/docs/emulators.md) read how your controllers move, and chooses the port. If another program has it, the card says so |
+| **Start when you log in** | Starts Padguin with your session, without opening the window |
+| **Theme** | **Automatic** looks like the rest of your desktop |
+| **Configuration file** | **Open it** opens [the file](@/docs/config.md) in the text editor of your desktop |
+| **Stop Padguin** | Turns every controller off and stops. It asks before |
+
+- **The port** can be from 1024 to 65535. Write it and press <kbd>Enter</kbd>, or click somewhere else. If it is not valid, the previous one comes back.
+- **Every player** and **Join Joy-Con on their own** need Padguin to be running. You can change the rest while it is stopped too.
 
 ## In a small window
 
-{{ <window page="narrow" alt="Two narrow windows, one of them with the menu of the button with three dots open" /> }}
+{{ <window page="narrow" alt="Two narrow windows, one of them with the settings open" /> }}
 
 The window adapts to any size. When it is narrow:
 
 - The players go on top, and you drag them sideways.
 - **Find**, **Split**, **Join** and **Disconnect** only show their icon, in the same order.
-- The battery of the chosen player is below its name.
-- **⋯** has the two switches.
+- The battery and the readings per second of the chosen player are below its name.
+- The gear of the settings is at the top right.
 
 If something does not fit, use the wheel of the mouse.
 

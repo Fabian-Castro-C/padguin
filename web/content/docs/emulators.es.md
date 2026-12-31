@@ -20,15 +20,15 @@ Los botones van por su lugar, como en un mando de PlayStation, y con [tus cambio
 
 ## Apágalo o cambia el puerto
 
-Viene encendido. Puedes apagarlo al final de la página **Motion and mouse** de la ventana, con `e` en la terminal, o con:
+Viene encendido, y su puerto es 26760. Los dos ajustes valen para todos los juegos:
 
-```sh
-padguin cemuhook off
-```
+| | Encenderlo o apagarlo | Cambiar el puerto |
+|---|---|---|
+| En la ventana | **Settings**, **Motion for emulators** | En el mismo lugar |
+| En la terminal | `e` | `c`, y **Port for emulators** |
+| Con un comando | `padguin cemuhook off` | `padguin set cemuhook.port 26761` |
 
-Para usar otro puerto, escríbelo en esa misma página de la ventana, o en el [archivo de configuración](@/docs/config.es.md). Los dos ajustes valen para todos los juegos.
-
-Si Padguin dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo y dile a Padguin que lo intente de nuevo con `padguin cemuhook on`, o escribe otro puerto en Padguin y en el emulador.
+Si Padguin dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo, y Padguin toma el puerto en unos segundos. O elige otro puerto en Padguin y en el emulador.
 
 ## Ten en cuenta
 

@@ -14,11 +14,13 @@ padguin config
 
 The editor is the one in your `$VISUAL` or `$EDITOR` variable. If you have neither, the command only says where the file is, and you can open it with any text editor.
 
-Changes apply about a second after you save it. What you change in the window or the terminal, such as vibration, is written here too, and your comments stay.
+Changes apply about a second after you save it.
+
+You can also change everything here from the [window](@/docs/window.md), from [the screen in the terminal](@/docs/terminal.md#every-setting) or with [`padguin set`](@/docs/commands.md#change-any-setting), which uses the same names. They write in this file and keep your comments, but when you undo a setting they remove its line and the comment right above it.
 
 ## If there is a mistake
 
-Padguin says in which line it is, in the window, in the terminal and with `padguin status`. Meanwhile it keeps the last good settings, or the usual ones if it has just started, and the window cannot save changes. A setting that does not exist counts as a mistake too, so check how you wrote it.
+Padguin says in which line it is, in the window, in the terminal and with `padguin status`. Meanwhile it keeps the last good settings, or the usual ones if it has just started, and only your editor can change the file. A setting that does not exist counts as a mistake too, so check how you wrote it.
 
 ## A complete example
 
@@ -74,4 +76,4 @@ mouse.gyro = "ZL"
 
 The [name of the game](@/docs/buttons.md#only-for-one-game) goes between quotes. A game accepts `mode`, `vibration`, `buttons` and `mouse`. What you write in it is added to the settings for every game, and wins over them. The [modes](@/docs/gamepads.md) are `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` and `switch2`.
 
-`mode` only exists inside a game. For the rest, [choose it](@/docs/gamepads.md#change-it) in the window or with a command.
+`mode` only exists inside a game. The gamepad of each player and that of everyone are not in this file: [choose them](@/docs/gamepads.md#change-it) in the window, in the terminal or with a command.
