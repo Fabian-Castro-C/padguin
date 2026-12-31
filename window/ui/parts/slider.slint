@@ -1,0 +1,79 @@
+import { Theme } from "../theme.slint";
+
+/// Reports the value once the user lets go, so that nothing is saved on the way.
+export component Slider inherits Rectangle {
+    in property <float> value;
+    in property <float> low: 0;
+    in property <float> high: 100;
+    in property <float> step: 5;
+    in property <string> name;
+    /// Follows the finger.
+    out property <float> shown: touch.pressed ? root.dragged : root.value;
+    private property <float> dragged;
+    callback changed(float);
+    private property <length> knob: 20px;
+
+    height: 28px;
+    min-width: 120px;
+    pure function pick(at: length) -> float {
+        return root.fit(root.low + (at - root.knob / 2) / (root.width - root.knob) * (root.high - root.low));
+    }
+    pure function fit(value: float) -> float {
+        return Math.clamp(Math.round(value / root.step) * root.step, root.low, root.high);
+    }
+    private property <length> at: (root.shown - root.low) / (root.high - root.low) * (root.width - root.knob);
+
+    Rectangle {
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.hover;
+        Rectangle {
+            x: 0;
+            width: root.at + root.knob / 2;
+            border-radius: 2px;
+            background: Theme.blue;
+        }
+    }
+    Rectangle {
+        x: root.at;
+        width: root.knob;
+        height: root.knob;
+        border-radius: root.knob / 2;
+        background: #ffffff;
+        border-width: focus.has-focus ? 3px : 0;
+        border-color: Theme.blue;
+        drop-shadow-blur: 6px;
+        drop-shadow-offset-y: 1px;
+        drop-shadow-color: #00000080;
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.RightArrow || event.text == Key.UpArrow) {
+                root.changed(root.fit(root.value + root.step));
+                return accept;
+            }
+            if (event.text == Key.LeftArrow || event.text == Key.DownArrow) {
+                root.changed(root.fit(root.value - root.step));
+                return accept;
+            }
+            return reject;
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        moved => { root.dragged = root.pick(self.mouse-x); }
+        pointer-event(event) => {
+            root.dragged = root.pick(self.mouse-x);
+            if (event.kind == PointerEventKind.up) {
+                root.changed(root.pick(self.mouse-x));
+            }
+        }
+    }
+    accessible-role: slider;
+    accessible-label: root.name;
+    accessible-value: root.shown;
+    accessible-value-minimum: root.low;
+    accessible-value-maximum: root.high;
+    accessible-value-step: root.step;
+    accessible-action-set-value(text) => { root.changed(root.fit(text.to-float())); }
+}

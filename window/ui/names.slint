@@ -1,0 +1,49 @@
+/// What to call each button, and what it can become.
+export struct Target {
+    /// As the configuration calls it.
+    id: string,
+    name: string,
+    label: string,
+    icon: image,
+    round: bool,
+}
+
+export global Names {
+    /// By the number of each button.
+    out property <[string]> buttons: [
+        "Y", "X", "B", "A", "SR of the right Joy-Con", "SL of the right Joy-Con", "R", "ZR",
+        "Minus", "Plus", "Right stick press", "Left stick press", "Home", "Capture", "C", "",
+        "Down", "Up", "Right", "Left", "SR of the left Joy-Con", "SL of the left Joy-Con", "L", "ZL",
+        "GR, on the back", "GL, on the back",
+    ];
+    out property <[Target]> targets: [
+        { id: "A", name: "A", label: "A", round: true },
+        { id: "B", name: "B", label: "B", round: true },
+        { id: "X", name: "X", label: "X", round: true },
+        { id: "Y", name: "Y", label: "Y", round: true },
+        { id: "L", name: "L", label: "L" },
+        { id: "R", name: "R", label: "R" },
+        { id: "Home", name: "Home", icon: @image-url("icons/home.svg"), round: true },
+        { id: "ZL", name: "ZL", label: "ZL" },
+        { id: "ZR", name: "ZR", label: "ZR" },
+        { id: "LStick", name: "Left stick press", label: "L3", round: true },
+        { id: "RStick", name: "Right stick press", label: "R3", round: true },
+        { id: "GL", name: "GL, on the back", label: "GL" },
+        { id: "GR", name: "GR, on the back", label: "GR" },
+        { id: "Capture", name: "Capture", icon: @image-url("icons/capture.svg") },
+        { id: "Up", name: "Up", icon: @image-url("icons/up.svg") },
+        { id: "Down", name: "Down", icon: @image-url("icons/down.svg") },
+        { id: "Left", name: "Left", icon: @image-url("icons/left.svg") },
+        { id: "Right", name: "Right", icon: @image-url("icons/right.svg") },
+        { id: "Minus", name: "Minus", icon: @image-url("icons/minus.svg"), round: true },
+        { id: "Plus", name: "Plus", icon: @image-url("icons/plus.svg"), round: true },
+        { id: "C", name: "C", label: "C" },
+    ];
+    out property <[Target]> clicks: [
+        { id: "LeftClick", name: "Left click", icon: @image-url("icons/click-left.svg") },
+        { id: "RightClick", name: "Right click", icon: @image-url("icons/click-right.svg") },
+        { id: "MiddleClick", name: "Middle click", icon: @image-url("icons/click-middle.svg") },
+        { id: "BackClick", name: "Mouse back", icon: @image-url("icons/click-back.svg") },
+        { id: "ForwardClick", name: "Mouse forward", icon: @image-url("icons/click-forward.svg") },
+    ];
+}

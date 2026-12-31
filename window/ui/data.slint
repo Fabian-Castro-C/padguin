@@ -1,0 +1,127 @@
+/// Which controller, or pair of them, a player uses.
+export enum Kind { pro, pair, left, right }
+
+export struct Battery {
+    /// Below zero while it is unknown.
+    percent: int,
+    charging: bool,
+    low: bool,
+}
+
+export struct Player {
+    number: int,
+    kind: Kind,
+    name: string,
+    gamepad: string,
+    batteries: [Battery],
+    /// Whether any button connects it.
+    paired: bool,
+    /// Whether there is another Joy-Con that it can join.
+    can-join: bool,
+    left-x: float,
+    left-y: float,
+    right-x: float,
+    right-y: float,
+}
+
+/// What a button does instead of its own job.
+export struct Change {
+    bit: int,
+    from: string,
+    to: string,
+}
+
+export struct Version {
+    id: string,
+    name: string,
+    help: string,
+}
+
+/// The number of each button in the reports of the controllers.
+export global Bit {
+    out property <int> y: 0;
+    out property <int> x: 1;
+    out property <int> b: 2;
+    out property <int> a: 3;
+    out property <int> right-sr: 4;
+    out property <int> right-sl: 5;
+    out property <int> r: 6;
+    out property <int> zr: 7;
+    out property <int> minus: 8;
+    out property <int> plus: 9;
+    out property <int> right-stick: 10;
+    out property <int> left-stick: 11;
+    out property <int> home: 12;
+    out property <int> capture: 13;
+    out property <int> c: 14;
+    out property <int> down: 16;
+    out property <int> up: 17;
+    out property <int> right: 18;
+    out property <int> left: 19;
+    out property <int> left-sr: 20;
+    out property <int> left-sl: 21;
+    out property <int> l: 22;
+    out property <int> zl: 23;
+    out property <int> gr: 24;
+    out property <int> gl: 25;
+}
+
+/// What the program knows. The window only reads it, except for its own choices.
+export global State {
+    in property <bool> running: true;
+    in property <bool> autostart;
+    in property <string> problem;
+    in property <[Player]> players;
+    /// The buttons that the chosen player holds, by their number.
+    in property <[bool]> held;
+
+    /// The place of the chosen player in the list.
+    in-out property <int> chosen;
+    in-out property <int> page;
+    in-out property <int> button: 25;
+
+    /// Every game first, and then one per game with its own settings.
+    in property <[string]> scopes: ["Every game"];
+    in property <int> scope;
+    /// The game that is running, if any.
+    in property <string> playing;
+
+    in property <[Change]> changes;
+    /// What each button does, by its number. Empty if it does its own job.
+    in property <[string]> tags;
+    in property <string> gamepad: "ps5";
+    in property <bool> own-gamepad: true;
+    in property <int> vibration: 100;
+    in property <bool> table: true;
+    in property <float> table-speed: 1;
+    /// Never, while a button is held, or always.
+    in property <int> gyro;
+    in property <string> gyro-button: "ZL";
+    in property <float> gyro-speed: 1;
+}
+
+/// What the user asks for.
+export global Do {
+    callback start();
+    callback set-autostart(bool);
+    /// Vibrates a player this hard, in percent.
+    callback find(int, int);
+    callback split(int);
+    callback join(int);
+    callback pair(int);
+    callback disconnect(int);
+    callback choose-player(int);
+    callback choose-scope(int);
+    callback add-game(string);
+    callback assign(int, string);
+    callback reset(int);
+    callback reset-all();
+    callback set-gamepad(string);
+    callback set-vibration(int);
+    callback set-table(bool);
+    callback set-table-speed(float);
+    callback set-gyro(int);
+    callback set-gyro-speed(float);
+    callback set-dark(bool);
+    callback forget-problem();
+}

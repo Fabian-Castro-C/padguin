@@ -1,0 +1,50 @@
+import { Theme } from "../theme.slint";
+import { State, Bit } from "../data.slint";
+
+component Arm inherits Rectangle {
+    in property <int> bit;
+    in property <bool> live;
+    in property <length> unit;
+    in property <string> name;
+    private property <bool> held: root.live && State.held[root.bit];
+    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
+    border-radius: 6 * root.unit;
+    border-width: root.chosen ? 3.5 * root.unit : 2.5 * root.unit;
+    border-color: root.chosen ? #4cc3ee : root.live && State.tags[root.bit] != "" ? #ff8a72 : touch.has-hover ? #ffffff66 : transparent;
+    background: root.held ? #4cc3eec0 : transparent;
+    animate border-color { duration: Theme.quick; }
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: pointer;
+        clicked => { State.button = root.bit; }
+    }
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { touch.clicked(); }
+}
+
+/// The cross of a Pro Controller.
+export component Dpad inherits Rectangle {
+    in property <length> unit;
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> size: 142;
+    in property <bool> live;
+    private property <length> arm: self.width * 0.325;
+    private property <length> middle: (self.width - self.arm) / 2;
+    x: (root.cx - root.size / 2) * root.unit;
+    y: (root.cy - root.size / 2) * root.unit;
+    width: root.size * root.unit;
+    height: root.size * root.unit;
+    Image {
+        x: 0;
+        y: 0;
+        width: 100%;
+        height: self.width * 166 / 160;
+        source: @image-url("../art/dpad.svg");
+    }
+    Arm { bit: Bit.up; name: "Up"; live: root.live; unit: root.unit; x: root.middle; y: 0; width: root.arm; height: root.middle; }
+    Arm { bit: Bit.down; name: "Down"; live: root.live; unit: root.unit; x: root.middle; y: root.middle + root.arm; width: root.arm; height: root.middle; }
+    Arm { bit: Bit.left; name: "Left"; live: root.live; unit: root.unit; x: 0; y: root.middle; width: root.middle; height: root.arm; }
+    Arm { bit: Bit.right; name: "Right"; live: root.live; unit: root.unit; x: root.middle + root.arm; y: root.middle; width: root.middle; height: root.arm; }
+}

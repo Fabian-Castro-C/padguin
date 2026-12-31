@@ -1,0 +1,139 @@
+import { Theme } from "../theme.slint";
+import { State, Do, Player, Kind, Version } from "../data.slint";
+import { Controller } from "../controller/controller.slint";
+import { Button } from "../parts/button.slint";
+import { Choice } from "../parts/choice.slint";
+import { Slider } from "../parts/slider.slint";
+import { Switch } from "../parts/switch.slint";
+
+component Family inherits Rectangle {
+    in property <string> name;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    horizontal-stretch: 1;
+    min-width: 160px;
+    preferred-width: 100px;
+    max-width: 1000px;
+    border-radius: 16px;
+    border-width: root.on ? 2px : 1px;
+    border-color: root.on ? Theme.blue : Theme.line;
+    background: root.on ? @radial-gradient(circle, Theme.blue.with-alpha(0.22) 0%, Theme.panel 75%)
+        : touch.has-hover ? Theme.raised : Theme.panel;
+    animate border-color { duration: Theme.quick; }
+    VerticalLayout {
+        padding: 18px;
+        padding-bottom: 14px;
+        spacing: 10px;
+        Rectangle { vertical-stretch: 1; @children }
+        Text { text: root.name; color: Theme.ink; font-size: 16px; font-weight: 600; horizontal-alignment: center; }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: radio-button;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-label: root.name;
+    accessible-action-default => { touch.clicked(); }
+}
+
+component Art inherits Image {
+    width: 100%;
+    height: 100%;
+    image-fit: contain;
+}
+
+export component GamepadPage inherits VerticalLayout {
+    private property <[Version]> playstation: [
+        { id: "ps5", name: "PS5", help: "Has a gyroscope. The best choice for most games." },
+        { id: "ps5haptics", name: "PS5 with haptics", help: "Adds the detailed vibration of some PS5 games." },
+        { id: "ps4", name: "PS4", help: "For games that do not know the PS5 one." },
+    ];
+    private property <[Version]> xbox: [
+        { id: "xbox", name: "Xbox 360", help: "Works almost everywhere, but has no gyroscope." },
+        { id: "xboxone", name: "Xbox One", help: "For games that prefer a newer one. It has no gyroscope." },
+    ];
+    private property <[Version]> nintendo: [
+        { id: "switch", name: "Switch", help: "A, B, X and Y keep the letters of your controller." },
+        { id: "switch2", name: "Switch 2", help: "Adds GL, GR and C. Few games know it yet." },
+    ];
+    in property <length> room-x;
+    in property <length> room-y;
+    private property <string> id: State.gamepad;
+    private property <int> family: root.id == "xbox" || root.id == "xboxone" ? 1 : root.id == "switch" || root.id == "switch2" ? 2 : 0;
+    private property <[Version]> versions: root.family == 1 ? root.xbox : root.family == 2 ? root.nintendo : root.playstation;
+    private property <int> version: root.id == root.versions[1].id ? 1 : root.family == 0 && root.id == "ps4" ? 2 : 0;
+    spacing: 18px;
+    alignment: start;
+
+    HorizontalLayout {
+        spacing: 16px;
+        VerticalLayout {
+            spacing: 3px;
+            horizontal-stretch: 1;
+            Text { text: "What games see"; color: Theme.ink; font-size: 18px; font-weight: 600; }
+            Text {
+                text: State.scope == 0 ? (State.players.length > 1 ? "This player looks like one of these to every game." : "Your controller looks like one of these to every game.")
+                    : State.own-gamepad ? "This game gets its own, whatever you use in the rest."
+                    : "This game gets the same one as the rest.";
+                color: Theme.dim;
+                font-size: 14px;
+                overflow: elide;
+            }
+        }
+        if State.scope > 0: HorizontalLayout {
+            horizontal-stretch: 0;
+            spacing: 10px;
+            Text { text: "Its own gamepad"; color: Theme.ink; font-size: 14px; vertical-alignment: center; }
+            VerticalLayout {
+                alignment: center;
+                Switch { on: State.own-gamepad; name: "Its own gamepad"; toggled(on) => { Do.set-gamepad(on ? State.gamepad : ""); } }
+            }
+        }
+    }
+    VerticalLayout {
+        spacing: 18px;
+        HorizontalLayout {
+            spacing: 14px;
+            height: Math.clamp(root.room-y * 0.4, 200px, Math.min(420px, root.room-x * 0.36));
+            opacity: State.own-gamepad ? 1 : 0.45;
+            Family { name: "PlayStation"; on: root.family == 0; clicked => { Do.set-gamepad("ps5"); } Art { source: root.id == "ps4" ? @image-url("../art/ps4.svg") : @image-url("../art/ps5.svg"); } }
+            Family { name: "Xbox"; on: root.family == 1; clicked => { Do.set-gamepad("xbox"); } Art { source: root.id == "xboxone" ? @image-url("../art/xboxone.svg") : @image-url("../art/xbox.svg"); } }
+            Family { name: "Switch"; on: root.family == 2; clicked => { Do.set-gamepad("switch"); } Controller { player: { kind: Kind.pro }; } }
+        }
+        HorizontalLayout {
+            spacing: 16px;
+            opacity: State.own-gamepad ? 1 : 0.45;
+            Choice {
+                options: root.family == 0 ? ["PS5", "PS5 with haptics", "PS4"] : root.family == 1 ? ["Xbox 360", "Xbox One"] : ["Switch", "Switch 2"];
+                chosen: root.version;
+                pick(i) => { Do.set-gamepad(root.versions[i].id); }
+            }
+            Text { text: root.versions[root.version].help; color: Theme.dim; font-size: 14px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        }
+    }
+    Rectangle {
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: Theme.panel;
+        HorizontalLayout {
+            padding: 18px;
+            spacing: 22px;
+            VerticalLayout {
+                spacing: 3px;
+                width: 170px;
+                alignment: center;
+                Text { text: "Vibration"; color: Theme.ink; font-size: 16px; font-weight: 600; }
+                Text { text: strength.shown == 0 ? "Off" : strength.shown + "%"; color: Theme.dim; font-size: 14px; }
+            }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                strength := Slider { name: "Vibration"; value: State.vibration; changed(value) => { Do.set-vibration(value); } }
+            }
+            VerticalLayout {
+                alignment: center;
+                Button { text: "Try it"; icon: @image-url("../icons/find.svg"); clicked => { Do.find(State.players[State.chosen].number, State.vibration); } }
+            }
+        }
+    }
+}

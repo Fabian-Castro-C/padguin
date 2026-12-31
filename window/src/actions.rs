@@ -1,0 +1,125 @@
+//! Turns what the user does in the window into tasks.
+
+use std::rc::Rc;
+use std::sync::mpsc::Sender;
+
+use slint::{ComponentHandle, Model};
+use sw2pad::config::Change;
+use sw2pad::gamepad::Mode;
+use sw2pad::named::Named;
+use sw2pad::percent::Percent;
+use sw2pad::request::Request;
+
+use crate::ui::{App, Do, State};
+use crate::worker::Task;
+use crate::{buttons, look, show};
+
+pub fn connect(app: &App, tasks: &Sender<Task>) {
+    let does = app.global::<Do>();
+    let tasks = tasks.clone();
+    // Fails only if the program is ending.
+    let send = Rc::new(move |task: Task| drop(tasks.send(task)));
+
+    macro_rules! on {
+        ($register:ident, |$app:ident $(, $argument:ident)*| $task:expr) => {{
+            let (weak, send) = (app.as_weak(), send.clone());
+            does.$register(move |$($argument),*| {
+                let $app = weak.unwrap();
+                let task: Option<Task> = $task;
+                if let Some(task) = task {
+                    send(task);
+                }
+            });
+        }};
+    }
+
+    on!(on_start, |_app| Some(Task::Start));
+    on!(on_set_autostart, |_app, on| Some(Task::Autostart(on)));
+    on!(on_forget_problem, |_app| Some(Task::ForgetProblem));
+    on!(on_set_dark, |app, dark| {
+        let result = look::set_dark(&app, dark);
+        result.err().map(|e| Task::Complain(e.to_string()))
+    });
+
+    on!(on_choose_player, |app, place| {
+        show::choose_player(&app, place);
+        None
+    });
+    on!(on_find, |_app, player, level| {
+        Some(Task::Ask(Request::Find(player as usize, percent(level))))
+    });
+    on!(on_split, |_app, player| {
+        Some(Task::Ask(Request::Split(Some(player as usize))))
+    });
+    on!(on_join, |_app, player| Some(Task::Join(player as usize)));
+    on!(on_pair, |_app, player| {
+        Some(Task::Ask(Request::Pair(Some(player as usize))))
+    });
+    on!(on_disconnect, |_app, player| {
+        Some(Task::Ask(Request::Disconnect(player as usize)))
+    });
+
+    on!(on_choose_scope, |app, place| {
+        let game = app.global::<State>().get_scopes().row_data(place as usize);
+        Some(Task::Open(
+            game.filter(|_| place > 0).map(|g| g.to_string()),
+        ))
+    });
+    on!(on_add_game, |_app, name| {
+        let name = name.trim();
+        (!name.is_empty()).then(|| Task::Open(Some(name.to_string())))
+    });
+
+    on!(on_assign, |app, button, target| {
+        assign(&app, button, Some(target.to_string()))
+    });
+    on!(on_reset, |app, button| assign(&app, button, None));
+    on!(on_reset_all, |_app| Some(Task::Change(
+        Change::ForgetButtons
+    )));
+    on!(on_set_gamepad, |app, name| set_gamepad(&app, &name));
+    on!(on_set_vibration, |_app, level| {
+        Some(Task::Change(Change::Vibration(percent(level))))
+    });
+    on!(on_set_table, |_app, on| Some(Task::Change(Change::Table(
+        on
+    ))));
+    on!(on_set_table_speed, |_app, speed| {
+        Some(Task::Change(Change::TableSpeed(speed)))
+    });
+    on!(on_set_gyro, |app, when| {
+        let when = match when {
+            0 => "off".to_string(),
+            1 => app.global::<State>().get_gyro_button().to_string(),
+            _ => "always".to_string(),
+        };
+        Some(Task::Change(Change::Gyro(when)))
+    });
+    on!(on_set_gyro_speed, |_app, speed| {
+        Some(Task::Change(Change::GyroSpeed(speed)))
+    });
+}
+
+fn assign(app: &App, button: i32, target: Option<String>) -> Option<Task> {
+    let button = show::configured(app, buttons::from_number(button)?);
+    Some(Task::Change(Change::Button(button, target)))
+}
+
+/// A game remembers its gamepad in its settings, and a player theirs until they leave.
+/// If there is only one player, it is also for those who come later.
+fn set_gamepad(app: &App, name: &str) -> Option<Task> {
+    let state = app.global::<State>();
+    let mode = Mode::parse(name);
+    if state.get_scope() > 0 {
+        return Some(Task::Change(Change::Mode(mode)));
+    }
+    let players = state.get_players();
+    let chosen = players.row_data(state.get_chosen() as usize)?;
+    let player = (players.row_count() > 1).then_some(chosen.number as usize);
+    Some(Task::Ask(Request::Mode(mode?, player)))
+}
+
+fn percent(level: i32) -> Percent {
+    let level = level.clamp(0, 100) as u8;
+    Percent::new(level).unwrap_or_default()
+}

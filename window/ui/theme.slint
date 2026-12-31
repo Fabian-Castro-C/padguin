@@ -1,0 +1,29 @@
+import { Palette } from "std-widgets.slint";
+import "./fonts/Geist.ttf";
+
+export enum Scheme { system, dark, light }
+
+/// Every color and size of the window.
+export global Theme {
+    in-out property <Scheme> scheme: system;
+    out property <bool> dark: scheme == Scheme.dark || (scheme == Scheme.system && Palette.color-scheme != ColorScheme.light);
+    out property <string> font: "Geist";
+
+    // Taken from the rails of the Joy-Con 2.
+    out property <color> blue: dark ? #4cc3ee : #0a7fa8;
+    out property <color> coral: dark ? #ff8a72 : #c8432c;
+    out property <color> on-blue: dark ? #04222d : #ffffff;
+    out property <color> green: dark ? #7fd99a : #1f8a4c;
+
+    out property <color> back: dark ? #17181b : #f3f4f6;
+    out property <color> side: dark ? #111214 : #e9ebee;
+    out property <color> glow: dark ? #3b4049 : #ffffff;
+    out property <color> panel: dark ? #1f2125 : #ffffff;
+    out property <color> raised: dark ? #2a2d32 : #eceef1;
+    out property <color> hover: dark ? #33373d : #e0e3e8;
+    out property <color> line: dark ? #ffffff14 : #0000001a;
+    out property <color> ink: dark ? #f2f3f5 : #17181b;
+    out property <color> dim: dark ? #a3a9b3 : #5a606b;
+
+    out property <duration> quick: 120ms;
+}

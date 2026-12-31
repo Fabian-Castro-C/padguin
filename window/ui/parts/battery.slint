@@ -1,0 +1,37 @@
+import { Theme } from "../theme.slint";
+import { Battery } from "../data.slint";
+
+export component Gauge inherits HorizontalLayout {
+    in property <Battery> battery;
+    spacing: 6px;
+    horizontal-stretch: 0;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 25px;
+            height: 12px;
+            Rectangle {
+                x: 0;
+                width: 22px;
+                height: 12px;
+                border-radius: 3.5px;
+                border-width: 1.2px;
+                border-color: Theme.dim;
+                Rectangle {
+                    x: 2.4px;
+                    width: Math.max(1.5, root.battery.percent * 0.172) * 1px;
+                    height: 7.2px;
+                    border-radius: 1.6px;
+                    background: root.battery.low ? Theme.coral : root.battery.charging ? Theme.green : Theme.ink;
+                }
+            }
+            Rectangle { x: 23px; width: 2px; height: 5px; border-radius: 1px; background: Theme.dim; }
+        }
+    }
+    Text {
+        text: root.battery.percent + "%";
+        color: root.battery.low ? Theme.coral : Theme.dim;
+        font-size: 12.5px;
+        vertical-alignment: center;
+    }
+}

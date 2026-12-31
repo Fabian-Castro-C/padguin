@@ -1,5 +1,5 @@
 [workspace]
-members = ["link-helper"]
+members = ["link-helper", "window"]
 
 [package]
 name = "sw2pad"

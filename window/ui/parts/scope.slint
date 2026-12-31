@@ -1,0 +1,129 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Button } from "button.slint";
+
+component Entry inherits Rectangle {
+    in property <string> text;
+    in property <string> note;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    height: 36px;
+    border-radius: 7px;
+    background: touch.has-hover ? Theme.hover : transparent;
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: @image-url("../icons/check.svg");
+                width: 15px;
+                height: 15px;
+                colorize: root.on ? Theme.blue : transparent;
+            }
+        }
+        Text { text: root.text; color: Theme.ink; font-size: 14px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        if root.note != "": Text { text: root.note; color: Theme.dim; font-size: 12.5px; vertical-alignment: center; }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: list-item;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+}
+
+/// Chooses whether changes are for every game or for one.
+export component Scope inherits Rectangle {
+    height: 36px;
+    width: 218px;
+    border-radius: 9px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: touch.has-hover ? Theme.hover : Theme.raised;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 8px;
+        spacing: 6px;
+        Text {
+            text: State.scopes[State.scope];
+            color: Theme.ink;
+            font-size: 14px;
+            font-weight: 500;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("../icons/chevron.svg"); width: 18px; height: 18px; colorize: Theme.dim; }
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { menu.show(); }
+    }
+    accessible-role: combobox;
+    accessible-label: "Settings for";
+    accessible-value: State.scopes[State.scope];
+    accessible-action-default => { touch.clicked(); }
+
+    menu := PopupWindow {
+        x: root.width - self.width;
+        y: root.height + 6px;
+        width: 280px;
+        height: list.preferred-height;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.line;
+            background: Theme.panel;
+            list := VerticalLayout {
+                padding: 6px;
+                spacing: 1px;
+                for name[i] in State.scopes: Entry {
+                    text: name;
+                    note: i > 0 && name == State.playing ? "Playing" : "";
+                    on: i == State.scope;
+                    clicked => { Do.choose-scope(i); menu.close(); }
+                }
+                Rectangle { height: 9px; Rectangle { height: 1px; background: Theme.line; } }
+                HorizontalLayout {
+                    padding: 4px;
+                    spacing: 6px;
+                    Rectangle {
+                        height: 34px;
+                        border-radius: 8px;
+                        border-width: game.has-focus ? 1.5px : 1px;
+                        border-color: game.has-focus ? Theme.blue : Theme.line;
+                        background: Theme.back;
+                        game := TextInput {
+                            x: 10px;
+                            width: parent.width - 20px;
+                            height: parent.height;
+                            color: Theme.ink;
+                            font-size: 14px;
+                            vertical-alignment: center;
+                            single-line: true;
+                            accessible-label: "Name of the game";
+                            accepted => { add.clicked(); }
+                        }
+                        if game.text == "": Text { x: 10px; text: "Another game"; color: Theme.dim; font-size: 14px; }
+                    }
+                    add := Button {
+                        text: "Add";
+                        height: 34px;
+                        enabled: game.text != "";
+                        clicked => {
+                            if (game.text != "") {
+                                Do.add-game(game.text);
+                                game.text = "";
+                                menu.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

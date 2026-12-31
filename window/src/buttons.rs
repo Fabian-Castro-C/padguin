@@ -1,0 +1,73 @@
+//! Which buttons each controller has, and what to call what they do.
+
+use sw2pad::layout;
+use sw2pad::protocol::advertisement::Model;
+use sw2pad::protocol::buttons::Buttons;
+use sw2pad::status::Player;
+
+/// How many numbers buttons use.
+pub const COUNT: usize = 26;
+
+const SIDES: [(Model, Buttons); 2] = [
+    (Model::JoyConLeft, Buttons(0x00FF_2900)),
+    (Model::JoyConRight, Buttons(0x0000_56FF)),
+];
+const RAILS: Buttons = Buttons(1 << 4 | 1 << 5 | 1 << 20 | 1 << 21);
+
+pub fn from_number(number: i32) -> Option<Buttons> {
+    let number = u32::try_from(number).ok()?;
+    ((number as usize) < COUNT).then(|| Buttons(1 << number))
+}
+
+/// Those that the controllers of a player have.
+pub fn of(player: &Player) -> Buttons {
+    let models = player.controllers.iter().map(|c| c.model);
+    let all = models.map(|model| {
+        let side = SIDES.iter().find(|(m, _)| *m == model);
+        side.map_or(everything().without(RAILS), |&(_, buttons)| buttons)
+    });
+    all.fold(Buttons::default(), |all, buttons| all | buttons)
+}
+
+/// The one to start with: those on the back have no job in most games.
+pub fn first(player: &Player) -> i32 {
+    let own = of(player);
+    let best = [Buttons(1 << 25), Buttons::A, Buttons::UP];
+    let best = best.into_iter().find(|b| own.contains(*b));
+    best.map_or(0, |b| b.0.trailing_zeros() as i32)
+}
+
+/// What the configuration calls a button of this player. A Joy-Con on its own is held
+/// sideways, and then its buttons count as others.
+pub fn configured(player: &Player, button: Buttons) -> Buttons {
+    match player.controllers[..] {
+        [only] if !player.joined => layout::name_alone(only.model, button),
+        _ => button,
+    }
+}
+
+/// Short names for people.
+pub fn label(name: &str) -> String {
+    let one = |name: &str| match name {
+        "LStick" => "L3".to_string(),
+        "RStick" => "R3".to_string(),
+        "LeftSL" | "RightSL" => "SL".to_string(),
+        "LeftSR" | "RightSR" => "SR".to_string(),
+        "none" => "Nothing".to_string(),
+        "BackClick" => "Mouse back".to_string(),
+        "ForwardClick" => "Mouse forward".to_string(),
+        _ => name.replace("Click", " click"),
+    };
+    let names: Vec<_> = name.split('+').map(one).collect();
+    names.join(" + ")
+}
+
+fn everything() -> Buttons {
+    Buttons::ALL
+        .iter()
+        .fold(Buttons::default(), |all, (b, _)| all | *b)
+}
+
+#[cfg(test)]
+#[path = "../tests/buttons.rs"]
+mod tests;

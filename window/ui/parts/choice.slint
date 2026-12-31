@@ -1,0 +1,49 @@
+import { Theme } from "../theme.slint";
+
+component Option inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    border-radius: 7px;
+    background: root.on ? Theme.panel : touch.has-hover ? Theme.line : transparent;
+    drop-shadow-blur: root.on ? 5px : 0;
+    drop-shadow-offset-y: root.on ? 1px : 0;
+    drop-shadow-color: root.on ? #00000040 : transparent;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        Text {
+            text: root.text;
+            color: root.on ? Theme.ink : Theme.dim;
+            font-size: 14px;
+            font-weight: 500;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: radio-button;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+}
+
+/// A few options side by side, one of them chosen.
+export component Choice inherits Rectangle {
+    in property <[string]> options;
+    in property <int> chosen;
+    callback pick(int);
+    height: 38px;
+    horizontal-stretch: 0;
+    border-radius: 10px;
+    background: Theme.raised;
+    HorizontalLayout {
+        padding: 3px;
+        for option[i] in root.options: Option {
+            text: option;
+            on: i == root.chosen;
+            clicked => { root.pick(i); }
+        }
+    }
+}

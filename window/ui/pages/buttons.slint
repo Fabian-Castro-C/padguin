@@ -1,0 +1,262 @@
+import { Theme } from "../theme.slint";
+import { State, Do, Player } from "../data.slint";
+import { Names, Target } from "../names.slint";
+import { Controller } from "../controller/controller.slint";
+import { Button } from "../parts/button.slint";
+
+component Cell inherits Rectangle {
+    in property <Target> target;
+    in property <bool> on;
+    out property <bool> hovered: touch.has-hover;
+    callback clicked <=> touch.clicked;
+    height: self.width;
+    border-radius: root.target.round ? self.width / 2 : 9px;
+    background: root.on ? Theme.blue : touch.has-hover ? Theme.hover : Theme.raised;
+    border-width: 1px;
+    border-color: root.on ? transparent : Theme.line;
+    animate background { duration: Theme.quick; }
+    if root.target.label != "": Text {
+        text: root.target.label;
+        color: root.on ? Theme.on-blue : Theme.ink;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    if root.target.label == "": Image {
+        source: root.target.icon;
+        width: 20px;
+        height: 20px;
+        colorize: root.on ? Theme.on-blue : Theme.ink;
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: button;
+    accessible-label: root.target.name;
+    accessible-action-default => { touch.clicked(); }
+}
+
+component Grid inherits Rectangle {
+    in property <[Target]> targets;
+    in property <string> current;
+    out property <string> pointed;
+    callback pick(string);
+    private property <length> gap: 6px;
+    private property <length> cell: (self.width - 6 * self.gap) / 7;
+    height: Math.ceil(root.targets.length / 7) * (root.cell + root.gap) - root.gap;
+    for target[i] in root.targets: Cell {
+        x: Math.mod(i, 7) * (root.cell + root.gap);
+        y: Math.floor(i / 7) * (root.cell + root.gap);
+        width: root.cell;
+        target: target;
+        on: target.id == root.current;
+        clicked => { root.pick(target.id); }
+        changed hovered => {
+            if (self.hovered) {
+                root.pointed = target.name;
+            } else if (root.pointed == target.name) {
+                root.pointed = "";
+            }
+        }
+    }
+}
+
+component Wide inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    height: 40px;
+    horizontal-stretch: 1;
+    border-radius: 9px;
+    background: root.on ? Theme.blue : touch.has-hover ? Theme.hover : Theme.raised;
+    border-width: 1px;
+    border-color: root.on ? transparent : Theme.line;
+    animate background { duration: Theme.quick; }
+    HorizontalLayout {
+        alignment: center;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Image { source: root.icon; width: 17px; height: 17px; colorize: root.on ? Theme.on-blue : Theme.ink; }
+        }
+        Text { text: root.text; color: root.on ? Theme.on-blue : Theme.ink; font-size: 14px; font-weight: 500; vertical-alignment: center; }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { touch.clicked(); }
+}
+
+component Title inherits Text {
+    color: Theme.dim;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+component Jobs inherits VerticalLayout {
+    in property <string> current;
+    out property <string> pointed: clicks.pointed;
+    spacing: 10px;
+    alignment: start;
+    HorizontalLayout {
+        spacing: 6px;
+        Wide { text: "As usual"; icon: @image-url("../icons/undo.svg"); on: root.current == ""; clicked => { Do.reset(State.button); } }
+        Wide { text: "Nothing"; icon: @image-url("../icons/none.svg"); on: root.current == "none"; clicked => { Do.assign(State.button, "none"); } }
+    }
+    Rectangle { height: 2px; }
+    Title { text: "The mouse"; }
+    clicks := Grid { targets: Names.clicks; current: root.current; pick(id) => { Do.assign(State.button, id); } }
+}
+
+component Others inherits VerticalLayout {
+    in property <string> current;
+    out property <string> pointed: buttons.pointed;
+    spacing: 10px;
+    alignment: start;
+    Title { text: "Another button"; }
+    buttons := Grid { targets: Names.targets; current: root.current; pick(id) => { Do.assign(State.button, id); } }
+}
+
+component Panel inherits Rectangle {
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.panel;
+}
+
+component Heading inherits VerticalLayout {
+    in property <string> pointed;
+    spacing: 10px;
+    Text { text: Names.buttons[State.button]; color: Theme.ink; font-size: 20px; font-weight: 600; }
+    Text {
+        text: root.pointed != "" ? "Make it act as " + root.pointed : "Choose what it does";
+        color: Theme.dim;
+        font-size: 14px;
+        overflow: elide;
+    }
+}
+
+component TallInspector inherits Panel {
+    /// As the configuration calls it, or empty.
+    private property <string> current: State.tags[State.button];
+    width: 344px;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 16px;
+        alignment: start;
+        Heading { pointed: others.pointed != "" ? others.pointed : jobs.pointed; }
+        others := Others { current: root.current; }
+        jobs := Jobs { current: root.current; }
+    }
+}
+
+component WideInspector inherits Panel {
+    private property <string> current: State.tags[State.button];
+    HorizontalLayout {
+        padding: 20px;
+        spacing: 24px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            preferred-width: 100px;
+            spacing: 16px;
+            alignment: start;
+            Heading { pointed: others.pointed != "" ? others.pointed : jobs.pointed; }
+            jobs := Jobs { current: root.current; }
+        }
+        others := Others { width: 290px; current: root.current; }
+    }
+}
+
+component Chip inherits Rectangle {
+    in property <string> from;
+    in property <string> to;
+    in property <bool> on;
+    callback pick <=> touch.clicked;
+    callback undo <=> cross.clicked;
+    height: 34px;
+    border-radius: 17px;
+    background: touch.has-hover || root.on ? Theme.hover : Theme.raised;
+    border-width: 1px;
+    border-color: root.on ? Theme.blue : Theme.line;
+    touch := TouchArea { mouse-cursor: pointer; }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 5px;
+        spacing: 7px;
+        Text { text: root.from; color: Theme.coral; font-size: 13.5px; font-weight: 600; vertical-alignment: center; }
+        Text { text: root.to; color: Theme.ink; font-size: 13.5px; vertical-alignment: center; }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 24px;
+                border-radius: 12px;
+                background: cross.has-hover ? Theme.line : transparent;
+                Image { source: @image-url("../icons/close.svg"); width: 14px; height: 14px; colorize: Theme.dim; }
+                cross := TouchArea { mouse-cursor: pointer; }
+                accessible-role: button;
+                accessible-label: "Undo " + root.from;
+                accessible-action-default => { cross.clicked(); }
+            }
+        }
+    }
+}
+
+component Stage inherits VerticalLayout {
+    in property <Player> player;
+    spacing: 12px;
+    Rectangle {
+        vertical-stretch: 1;
+        min-height: 260px;
+        Rectangle {
+            width: Math.min(parent.width, parent.height * 1.5);
+            height: self.width;
+            background: @radial-gradient(circle, Theme.glow 0%, Theme.glow.with-alpha(0.55) 30%, Theme.glow.with-alpha(0) 70%);
+            opacity: 0.75;
+        }
+        Controller {
+            width: Math.min(parent.width - 24px, 900px);
+            height: Math.min(parent.height - 12px, 680px);
+            player: root.player;
+            live: true;
+        }
+    }
+    if State.changes.length == 0: Text {
+        height: 34px;
+        text: "Click a button, or press it on your controller, to change what it does.";
+        color: Theme.dim;
+        font-size: 14px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    if State.changes.length > 0: FlexboxLayout {
+        alignment: center;
+        spacing: 8px;
+        for change in State.changes: Chip {
+            from: change.from;
+            to: change.to;
+            on: change.bit == State.button;
+            pick => { State.button = change.bit; }
+            undo => { Do.reset(change.bit); }
+        }
+        if State.changes.length > 1: Button { text: "Undo all"; height: 34px; clicked => { Do.reset-all(); } }
+    }
+}
+
+export component ButtonsPage inherits VerticalLayout {
+    in property <Player> player;
+    /// Too narrow for the choices to be next to the controller.
+    in property <bool> narrow;
+    if !root.narrow: HorizontalLayout {
+        spacing: 20px;
+        Stage { horizontal-stretch: 1; player: root.player; }
+        VerticalLayout {
+            alignment: start;
+            TallInspector { }
+        }
+    }
+    if root.narrow: VerticalLayout {
+        spacing: 16px;
+        Stage { vertical-stretch: 1; player: root.player; }
+        WideInspector { vertical-stretch: 0; }
+    }
+}

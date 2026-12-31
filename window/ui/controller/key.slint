@@ -1,0 +1,149 @@
+import { Theme } from "../theme.slint";
+import { State } from "../data.slint";
+
+/// The light around a button: the one being changed, or one that does something else.
+export component Halo inherits Rectangle {
+    in property <bool> chosen;
+    in property <bool> changed;
+    in property <bool> hovered;
+    in property <length> radius;
+    in property <length> unit;
+    private property <length> gap: root.chosen ? 7 * root.unit : 4 * root.unit;
+    Rectangle {
+        x: -root.gap;
+        y: -root.gap;
+        width: root.width + 2 * root.gap;
+        height: root.height + 2 * root.gap;
+        border-radius: root.radius + root.gap;
+        border-width: root.chosen ? 3.5 * root.unit : 2.5 * root.unit;
+        border-color: root.chosen ? #4cc3ee : root.changed ? #ff8a72 : root.hovered ? #ffffff66 : transparent;
+        animate border-color { duration: Theme.quick; easing: ease-out; }
+    }
+}
+
+/// A button of a controller.
+export component Key inherits Rectangle {
+    in property <int> bit;
+    in property <string> label;
+    in property <image> icon;
+    in property <length> unit;
+    /// The center, in units of the drawing.
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> w: 54;
+    in property <float> h: w;
+    in property <float> round: w / 2;
+    in property <float> text-size: 24;
+    in property <bool> live;
+    /// Seen through the controller, because it is on the back.
+    in property <bool> behind;
+    in property <bool> held: root.live && State.held[root.bit];
+    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
+    private property <bool> changed: root.live && State.tags[root.bit] != "";
+
+    x: (root.cx - root.w / 2) * root.unit;
+    y: (root.cy - root.h / 2) * root.unit;
+    width: root.w * root.unit;
+    height: root.h * root.unit;
+
+    if root.live: Halo {
+        chosen: root.chosen;
+        changed: root.changed;
+        hovered: touch.has-hover;
+        radius: root.round * root.unit;
+        unit: root.unit;
+    }
+    if !root.behind: Rectangle {
+        y: 5 * root.unit;
+        border-radius: root.round * root.unit;
+        background: #00000070;
+        drop-shadow-blur: 8 * root.unit;
+        drop-shadow-color: #000000a0;
+    }
+    Rectangle {
+        y: root.held ? 2 * root.unit : 0;
+        border-radius: root.round * root.unit;
+        border-width: root.behind ? 2 * root.unit : 1.6 * root.unit;
+        border-color: root.held ? #a9e6fb : root.behind ? #ffffff40 : #ffffff30;
+        background: root.held ? @linear-gradient(180deg, #7bd8f8 0%, #2fa9d6 100%)
+            : root.behind ? @linear-gradient(180deg, #0000004d 0%, #00000026 100%)
+            : @linear-gradient(180deg, #484c54 0%, #2a2c31 45%, #17181b 100%);
+        if root.label != "": Text {
+            text: root.label;
+            color: root.held ? #04222d : #dfe2e7;
+            font-family: Theme.font;
+            font-size: root.text-size * root.unit;
+            font-weight: 600;
+        }
+        if root.label == "" && root.icon.width > 0: Image {
+            source: root.icon;
+            width: Math.min(root.w, root.h) * 0.66 * root.unit;
+            height: self.width;
+            colorize: root.held ? #04222d : #dfe2e7;
+        }
+    }
+    touch := TouchArea {
+        enabled: root.live;
+        mouse-cursor: pointer;
+        clicked => { State.button = root.bit; }
+    }
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { touch.clicked(); }
+}
+
+/// A button on the top edge, with the outline of the case.
+export component Shoulder inherits Rectangle {
+    in property <int> bit;
+    in property <string> label;
+    in property <string> outline;
+    in property <float> view-width: 1000;
+    in property <float> view-height: 740;
+    in property <length> unit;
+    in property <float> label-x;
+    in property <float> label-y;
+    /// The part that can be seen, in units of the drawing.
+    in property <float> touch-x;
+    in property <float> touch-y;
+    in property <float> touch-w;
+    in property <float> touch-h;
+    in property <bool> live;
+    private property <bool> held: root.live && State.held[root.bit];
+    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
+    private property <bool> changed: root.live && State.tags[root.bit] != "";
+
+    x: 0;
+    y: 0;
+    width: root.view-width * root.unit;
+    height: root.view-height * root.unit;
+    Path {
+        viewbox-width: root.view-width;
+        viewbox-height: root.view-height;
+        commands: root.outline;
+        fill: root.held ? @linear-gradient(180deg, #7bd8f8 0%, #2fa9d6 40%) : @linear-gradient(180deg, #565a63 0%, #1b1c20 32%);
+        stroke: root.chosen ? #4cc3ee : root.changed ? #ff8a72 : touch.has-hover ? #ffffff90 : #ffffff38;
+        stroke-width: (root.chosen ? 5 : root.changed ? 3.5 : 1.8) * root.unit;
+        animate stroke { duration: Theme.quick; }
+    }
+    Text {
+        x: root.label-x * root.unit - self.width / 2;
+        y: root.label-y * root.unit - self.height / 2;
+        text: root.label;
+        color: root.held ? #04222d : #dfe2e7;
+        font-family: Theme.font;
+        font-size: 21 * root.unit;
+        font-weight: 600;
+    }
+    touch := TouchArea {
+        enabled: root.live;
+        x: root.touch-x * root.unit;
+        y: root.touch-y * root.unit;
+        width: root.touch-w * root.unit;
+        height: root.touch-h * root.unit;
+        mouse-cursor: pointer;
+        clicked => { State.button = root.bit; }
+    }
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { touch.clicked(); }
+}

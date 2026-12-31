@@ -1,0 +1,71 @@
+import { Theme } from "../theme.slint";
+
+/// A button with an icon, a text or both.
+export component Button inherits Rectangle {
+    in property <string> text;
+    in property <image> icon;
+    in property <string> name: root.text;
+    in property <bool> filled;
+    in property <bool> enabled: true;
+    callback clicked <=> touch.clicked;
+
+    height: 36px;
+    horizontal-stretch: 0;
+    vertical-stretch: 0;
+    border-radius: 9px;
+    background: root.filled ? (touch.has-hover ? Theme.blue.brighter(12%) : Theme.blue)
+        : touch.pressed ? Theme.raised : touch.has-hover ? Theme.hover : transparent;
+    border-width: root.filled ? 0 : 1px;
+    border-color: Theme.line;
+    opacity: root.enabled ? 1 : 0.4;
+    animate background { duration: Theme.quick; }
+    forward-focus: focus;
+
+    HorizontalLayout {
+        padding-left: root.text == "" ? 9px : 12px;
+        padding-right: root.text == "" ? 9px : 14px;
+        spacing: 8px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: 18px;
+                height: 18px;
+                colorize: root.filled ? Theme.on-blue : Theme.ink;
+            }
+        }
+        if root.text != "": Text {
+            text: root.text;
+            color: root.filled ? Theme.on-blue : Theme.ink;
+            font-size: 14px;
+            font-weight: 500;
+            vertical-alignment: center;
+        }
+    }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                touch.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+    if focus.has-focus: Rectangle {
+        x: -3px;
+        y: -3px;
+        width: parent.width + 6px;
+        height: parent.height + 6px;
+        border-radius: 12px;
+        border-width: 2px;
+        border-color: Theme.blue;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+    }
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { touch.clicked(); }
+}
