@@ -18,28 +18,21 @@ Descarga el de tu distribución desde [la última versión](https://github.com/F
 | Debian 12, Ubuntu 24.04 o más nuevas | `sudo apt install ./padguin_*_amd64.deb` |
 | Fedora | `sudo dnf install ./padguin-*.x86_64.rpm` |
 
-Después abre **Padguin** desde tu menú de aplicaciones, o escribe `padguin` en una terminal, y [conecta un control](@/docs/connect.es.md).
+Después abre **Padguin** desde tu menú de aplicaciones, o escribe `padguin` en una terminal, y [conecta un control](@/docs/connect.es.md). No hay que configurar nada más, ni reiniciar.
 
 > [!NOTE]
 > Padguin solo se ha usado con controles reales en Arch Linux. En las demás, lo que se ha revisado es que el paquete se instale y los programas partan. Si algo falla, [cuéntanos](https://github.com/Fabian-Castro-C/padguin/issues).
 
 Padguin nunca corre como root. [Mira qué permisos da el paquete, y a quién](@/docs/how-it-works.es.md#permisos).
 
-## Dos mandos necesitan un paso más
-
-*PS5 with haptics* y *Switch 2* conectan un dispositivo USB virtual completo. Como un dispositivo así podría ser cualquier cosa, solo pueden hacerlo los usuarios que tú elijas:
-
-```sh
-sudo usermod -aG padguin $USER
-```
-
-Reinicia el computador antes de usarlos. Los demás mandos no lo necesitan.
-
 ## Actualízalo
 
 Instala el paquete nuevo de la misma forma y ejecuta `padguin stop`. La próxima vez que abras Padguin, será la versión nueva. [Qué cambia en cada una](https://github.com/Fabian-Castro-C/padguin/blob/main/CHANGELOG.md), en inglés.
 
 Los paquetes descargados así no se actualizan solos.
+
+> [!NOTE]
+> La versión 0.1.0 pedía unirse al grupo `padguin` para usar dos mandos. Ya no hace falta, así que puedes salir de él: `sudo gpasswd -d $USER padguin`.
 
 ## Quítalo
 

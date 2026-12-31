@@ -8,14 +8,6 @@ use super::*;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::Stick;
 
-#[test]
-fn descriptors_add_up() {
-    let Descriptors { configuration, .. } = descriptors();
-    let total = u16::from_le_bytes([configuration[2], configuration[3]]);
-    assert_eq!(usize::from(total), configuration.len());
-    assert_eq!(report::DESCRIPTOR.len(), 97);
-}
-
 /// Finds what the kernel's driver made for our gamepad.
 fn find() -> Option<Device> {
     let ours =

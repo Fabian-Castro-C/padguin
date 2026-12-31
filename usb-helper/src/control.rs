@@ -108,5 +108,5 @@ pub fn configuration(interfaces: u8, rest: &[&[u8]]) -> Vec<u8> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/control.rs"]
+#[path = "../tests/control.rs"]
 mod tests;

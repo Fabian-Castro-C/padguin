@@ -1,9 +1,9 @@
 [workspace]
-members = ["link-helper", "window"]
+members = ["link-helper", "usb-helper", "window"]
 
 [package]
 name = "padguin"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "GPL-3.0-or-later"
 # Each file in `tests` belongs to the module with the same name in `src`.
@@ -13,6 +13,7 @@ autotests = false
 evdev = "0.13.2"
 libc = "0.2.192"
 nix = { version = "0.29", features = ["poll"] }
+padguin-usb = { path = "usb-helper" }
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
 serde = { version = "1.0.230", features = ["derive"] }
 toml_edit = { version = "0.25", features = ["serde"] }

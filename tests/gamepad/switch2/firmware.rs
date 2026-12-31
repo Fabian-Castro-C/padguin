@@ -9,7 +9,7 @@ use crate::protocol::vibration::{Rumble, Vibrator};
 fn firmware() -> (Firmware<impl Fn(Vibration)>, Receiver<Vibration>) {
     let (sender, vibrations) = channel();
     let tell = move |vibration| sender.send(vibration).unwrap_or_default();
-    let selected = Arc::new(AtomicU8::new(report::COMMON));
+    let selected = Arc::new(AtomicU8::new(COMMON));
     (
         Firmware::new([1, 2, 3, 4, 5, 6], selected, tell),
         vibrations,

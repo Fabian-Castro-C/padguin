@@ -18,28 +18,21 @@ Download the one for your distribution from [the latest version](https://github.
 | Debian 12, Ubuntu 24.04 or newer | `sudo apt install ./padguin_*_amd64.deb` |
 | Fedora | `sudo dnf install ./padguin-*.x86_64.rpm` |
 
-Then open **Padguin** from your menu of applications, or write `padguin` in a terminal, and [connect a controller](@/docs/connect.md).
+Then open **Padguin** from your menu of applications, or write `padguin` in a terminal, and [connect a controller](@/docs/connect.md). There is nothing else to set up, and no need to restart.
 
 > [!NOTE]
 > Padguin has been used with real controllers only on Arch Linux. On the others, what has been checked is that the package installs and the programs start. If something fails, [tell us](https://github.com/Fabian-Castro-C/padguin/issues).
 
 Padguin never runs as root. [See what permissions the package gives, and to whom](@/docs/how-it-works.md#permissions).
 
-## Two gamepads need one more step
-
-*PS5 with haptics* and *Switch 2* plug in a whole virtual USB device. As such a device could be anything, only the users that you choose may do it:
-
-```sh
-sudo usermod -aG padguin $USER
-```
-
-Restart the computer before you use them. The other gamepads do not need it.
-
 ## Update it
 
 Install the new package in the same way, and run `padguin stop`. The next time you open Padguin, it is the new version. [What changes in each one](https://github.com/Fabian-Castro-C/padguin/blob/main/CHANGELOG.md).
 
 Packages downloaded like this do not update on their own.
+
+> [!NOTE]
+> Version 0.1.0 asked you to join the group `padguin` for two gamepads. It is not necessary anymore, so you can leave it: `sudo gpasswd -d $USER padguin`.
 
 ## Remove it
 

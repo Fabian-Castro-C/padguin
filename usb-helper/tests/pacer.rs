@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use super::*;
-use crate::usb::wire::{self, Message};
+use crate::wire::{self, Message};
 
 /// A stream that lasts `ms` milliseconds.
 fn stream(id: u8, ms: usize) -> Transfer {

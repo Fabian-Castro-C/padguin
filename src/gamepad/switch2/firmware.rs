@@ -4,16 +4,12 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use super::{flash, report};
+use super::flash;
 use crate::protocol::vibration::{self, Vibration};
 use crate::usb::Function;
-use crate::usb::control::Setup;
-use crate::usb::hid::{SET_IDLE, TO_DEVICE};
-
-pub const REPORTS_IN: u8 = 0x81;
-pub const REPORTS_OUT: u8 = 0x01;
-pub const COMMANDS_IN: u8 = 0x82;
-pub const COMMANDS_OUT: u8 = 0x02;
+use padguin_usb::control::Setup;
+use padguin_usb::hid::{SET_IDLE, TO_DEVICE};
+use padguin_usb::model::switch2::{COMMANDS_IN, COMMANDS_OUT, COMMON, PRO, REPORTS_OUT};
 
 const REQUEST: u8 = 0x91;
 const RESPONSE: u8 = 0x01;
@@ -78,7 +74,7 @@ impl<F: Fn(Vibration)> Firmware<F> {
             (FLASH, READ, &[size, _, _, _, a, b, c, d, ..]) => {
                 self.read([a, b, c, d], size.min(LONGEST_READ))
             }
-            (SETUP, SELECT_REPORT, &[id @ (report::COMMON | report::PRO), ..]) => {
+            (SETUP, SELECT_REPORT, &[id @ (COMMON | PRO), ..]) => {
                 self.selected.store(id, Ordering::Relaxed);
                 Vec::new()
             }

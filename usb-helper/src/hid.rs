@@ -44,5 +44,5 @@ pub fn interface(number: u8, report: &[u8], [input, output]: [u8; 2], interval: 
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/hid.rs"]
+#[path = "../tests/hid.rs"]
 mod tests;

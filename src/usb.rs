@@ -1,32 +1,26 @@
 //! Virtual USB devices, for gamepads that are more than a HID device.
 //!
-//! The kernel can plug in devices from another computer over the network
-//! (USB/IP). Here that "other computer" is a thread of this program, at the other
-//! end of a socket.
+//! The kernel can plug in devices from another computer over the network (USB/IP).
+//! Here that "other computer" is a helper with the privilege to do it, which only
+//! knows how to be a gamepad. See `usb-helper/src/main.rs`.
 
-pub mod control;
-pub mod hid;
-mod host;
-mod pacer;
-pub mod port;
-mod wire;
-
-use std::io;
+use std::io::{self, Read};
+use std::net::Shutdown;
 use std::os::fd::OwnedFd;
 use std::os::unix::net::UnixStream;
+use std::path::PathBuf;
+use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::Instant;
 
-use crate::watch::{Owner, Wake, Watch};
-use control::{Descriptors, Setup};
-use hid::Report;
-use host::Host;
-use pacer::Pacer;
-use wire::{Message, Transfer};
+use padguin_usb::control::Setup;
+use padguin_usb::hid::Report;
+use padguin_usb::message::{Event, Order};
+use padguin_usb::model::Model;
 
-/// Set in the number of endpoints that send to the host.
-const IN: u8 = 0x80;
+use crate::helper;
+
+const HELPER: &str = "padguin-usb";
 
 /// What a device does. Runs in a thread of its own.
 pub trait Function: Send + 'static {
@@ -38,109 +32,119 @@ pub trait Function: Send + 'static {
     fn stream_ended(&mut self) {}
 }
 
+/// Fails if this user may not plug in devices.
+pub fn check() -> io::Result<()> {
+    let output = Command::new(helper()?)
+        .arg("check")
+        .stdin(Stdio::null())
+        .output()
+        .map_err(cannot_run)?;
+    if output.status.success() {
+        return Ok(());
+    }
+    Err(reason(&output.stderr))
+}
+
 /// A device that stays plugged in until dropped.
 pub struct VirtualUsb {
-    host: Arc<Mutex<Host>>,
-    _owner: Owner,
+    helper: Arc<Mutex<UnixStream>>,
 }
 
 impl VirtualUsb {
-    pub fn new(descriptors: Descriptors, function: impl Function) -> io::Result<Self> {
-        let (ours, kernels) = UnixStream::pair()?;
-        let (owner, watch) = Watch::new(OwnedFd::from(ours.try_clone()?))?;
-        let host = Arc::new(Mutex::new(Host::new(ours.try_clone()?)));
-        port::attach(&kernels)?;
+    pub fn new(model: Model, function: impl Function) -> io::Result<Self> {
+        let (ours, theirs) = UnixStream::pair()?;
+        let mut child = Command::new(helper()?)
+            .arg(model.name())
+            .stdin(OwnedFd::from(theirs))
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(cannot_run)?;
+        if let Err(e) = wait_until_ready(&ours) {
+            return Err(why(child).unwrap_or(e));
+        }
+        let device = Self {
+            helper: Arc::new(Mutex::new(ours.try_clone()?)),
+        };
         thread::spawn({
-            let host = host.clone();
-            // Fails only if the kernel unplugs it, and then sending does too.
-            move || drop(serve(ours, &watch, &host, &descriptors, function))
+            let helper = device.helper.clone();
+            move || {
+                // Fails when the device goes away, and then sending does too.
+                let _ = serve(ours, &helper, function);
+                let _ = child.wait();
+            }
         });
-        Ok(Self {
-            host,
-            _owner: owner,
-        })
+        Ok(device)
     }
 
     /// Sends reports, in order. They replace those that the host has not read yet.
-    pub fn update(&self, endpoint: u8, reports: &[Report]) -> io::Result<()> {
-        lock(&self.host).update(endpoint, reports)
+    pub fn update(&self, endpoint: u8, reports: Vec<Report>) -> io::Result<()> {
+        Order::Update { endpoint, reports }.write(&mut *lock(&self.helper))
     }
 }
 
 impl Drop for VirtualUsb {
     fn drop(&mut self) {
-        // Unplugs it now rather than when the thread ends.
-        lock(&self.host).unplug();
+        // The helper then ends, and that unplugs it.
+        let _ = lock(&self.helper).shutdown(Shutdown::Both);
     }
 }
 
-fn lock(host: &Mutex<Host>) -> MutexGuard<'_, Host> {
-    host.lock().unwrap_or_else(PoisonError::into_inner)
+fn helper() -> io::Result<PathBuf> {
+    helper::find(HELPER).ok_or_else(|| io::Error::other(format!("{HELPER} is not installed")))
+}
+
+fn cannot_run(e: io::Error) -> io::Error {
+    io::Error::new(e.kind(), format!("cannot run {HELPER}: {e}"))
+}
+
+fn wait_until_ready(mut helper: &UnixStream) -> io::Result<()> {
+    match Event::read(&mut helper)? {
+        Event::Ready => Ok(()),
+        _ => Err(io::Error::other(format!("{HELPER} is another version"))),
+    }
+}
+
+/// What the helper said before it ended, if anything.
+fn why(mut child: Child) -> Option<io::Error> {
+    let mut message = Vec::new();
+    child.stderr.take()?.read_to_end(&mut message).ok()?;
+    child.wait().ok()?;
+    (!message.is_empty()).then(|| reason(&message))
+}
+
+fn reason(message: &[u8]) -> io::Error {
+    io::Error::other(String::from_utf8_lossy(message).trim().to_string())
+}
+
+fn lock(helper: &Mutex<UnixStream>) -> MutexGuard<'_, UnixStream> {
+    helper.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 fn serve(
-    mut socket: UnixStream,
-    watch: &Watch,
-    host: &Mutex<Host>,
-    descriptors: &Descriptors,
+    mut events: UnixStream,
+    helper: &Mutex<UnixStream>,
     mut function: impl Function,
 ) -> io::Result<()> {
-    let mut pacer = Pacer::default();
     loop {
-        match watch.wait(pacer.next())? {
-            Wake::OwnerGone => return Ok(()),
-            Wake::Deadline => {}
-            Wake::Ready => match wire::read(&mut socket)? {
-                Message::Cancel { id, target } => {
-                    let mut host = lock(host);
-                    let was_waiting = host.cancel(target) || pacer.cancel(target);
-                    host.send(&wire::cancelled(id, was_waiting))?;
-                }
-                Message::Transfer(transfer) if transfer.is_stream() => {
-                    function.receive(transfer.endpoint, &transfer.data);
-                    pacer.play(transfer, Instant::now());
-                }
-                Message::Transfer(transfer) => match transfer.endpoint & !IN {
-                    0 => {
-                        let answer = control(&transfer, descriptors, &mut function);
-                        let answer = match answer {
-                            Some(data) => transfer.answer(&data),
-                            None => transfer.refuse(),
-                        };
-                        lock(host).send(&answer)?;
-                    }
-                    _ if transfer.endpoint & IN != 0 => lock(host).ask(transfer)?,
-                    _ => {
-                        let answer = function.receive(transfer.endpoint, &transfer.data);
-                        let mut host = lock(host);
-                        host.send(&transfer.answer(&[]))?;
-                        if let Some((endpoint, message)) = answer {
-                            host.push(endpoint, message)?;
-                        }
-                    }
-                },
-            },
+        let order = match Event::read(&mut events)? {
+            Event::Ready => None,
+            Event::Request { id, setup, data } => {
+                let data = function.request(&Setup::parse(setup), &data);
+                Some(Order::Answer { id, data })
+            }
+            Event::Received { endpoint, data } => {
+                let answer = function.receive(endpoint, &data);
+                answer.map(|(endpoint, message)| Order::Push { endpoint, message })
+            }
+            Event::StreamEnded => {
+                function.stream_ended();
+                None
+            }
+        };
+        if let Some(order) = order {
+            order.write(&mut *lock(helper))?;
         }
-        let was_playing = pacer.next().is_some();
-        for transfer in pacer.finished(Instant::now()) {
-            lock(host).send(&transfer.answer(&[]))?;
-        }
-        if was_playing && pacer.next().is_none() {
-            function.stream_ended();
-        }
-    }
-}
-
-fn control(
-    transfer: &Transfer,
-    descriptors: &Descriptors,
-    function: &mut impl Function,
-) -> Option<Vec<u8>> {
-    let setup = Setup::parse(transfer.setup);
-    if setup.is_standard() {
-        descriptors.answer(&setup)
-    } else {
-        function.request(&setup, &transfer.data)
     }
 }
 

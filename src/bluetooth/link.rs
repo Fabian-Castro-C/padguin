@@ -9,21 +9,14 @@ use std::time::Duration;
 
 use super::l2cap::{Address, Socket};
 use super::scan::Adapter;
+use crate::helper;
 
-/// Where packages put it, and where `scripts/install.sh` does.
-const HELPERS: [&str; 2] = [
-    "/usr/lib/padguin/padguin-link",
-    "/usr/local/libexec/padguin-link",
-];
+const HELPER: &str = "padguin-link";
 /// Radio links often fail to start, so one failure means little.
 const ATTEMPTS: u32 = 4;
 
 pub fn helper_is_installed() -> bool {
-    helper().is_some()
-}
-
-fn helper() -> Option<&'static str> {
-    HELPERS.into_iter().find(|path| Path::new(path).exists())
+    helper::find(HELPER).is_some()
 }
 
 pub fn connect(adapter: Adapter, peer: Address, timeout: Duration) -> io::Result<Socket> {
@@ -35,13 +28,13 @@ pub fn connect(adapter: Adapter, peer: Address, timeout: Duration) -> io::Result
 }
 
 fn open_socket(adapter: Adapter, peer: Address, timeout: Duration) -> io::Result<Socket> {
-    let Some(helper) = helper() else {
+    let Some(helper) = helper::find(HELPER) else {
         // The kernel then opens the link itself, on its own terms.
         return Socket::connect(adapter.address, peer, timeout);
     };
     let mut attempt = 1;
     loop {
-        open_link(helper, adapter.index, peer)?;
+        open_link(&helper, adapter.index, peer)?;
         // This is a race: about 15 ms after the link opens, the kernel offers it
         // to BlueZ, unless a socket like this one has already claimed it.
         match Socket::connect(adapter.address, peer, timeout) {
@@ -57,12 +50,12 @@ fn never_answered(e: &io::Error) -> bool {
     e.raw_os_error() == Some(libc::ENOSYS)
 }
 
-fn open_link(helper: &str, adapter: u16, peer: Address) -> io::Result<()> {
+fn open_link(helper: &Path, adapter: u16, peer: Address) -> io::Result<()> {
     let output = Command::new(helper)
         .args([&adapter.to_string(), &peer.to_string(), peer.kind()])
         .stdin(Stdio::null())
         .output()
-        .map_err(|e| io::Error::other(format!("cannot run {helper}: {e}")))?;
+        .map_err(|e| io::Error::other(format!("cannot run {HELPER}: {e}")))?;
     if output.status.success() {
         return Ok(());
     }

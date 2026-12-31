@@ -26,6 +26,8 @@ Linux has official ways to create devices that do not exist. Padguin uses three,
 
 The PS5 gamepad is also a sound card, and some games send their vibration as sound. That is why the one with haptics needs a whole USB device.
 
+Whoever plugs in a virtual USB device decides what it is, and it could be a keyboard or a disk. So Padguin does not do it: a separate helper does, and it only knows how to be one of these two gamepads.
+
 ## A fast connection
 
 Linux usually lets a Bluetooth Low Energy device speak every 30 to 50 milliseconds. Padguin asks for 7.5, which are 133 readings per second, and for the 2 Mbit/s radio mode if your system has it. It only does this for the controllers, and the rest of your Bluetooth stays as it was.
@@ -39,11 +41,11 @@ Padguin runs as your user, never as root. The package, or `scripts/install.sh` i
 | `padguin-link`, a small helper with the `CAP_NET_RAW` permission | Opens the fast link, with the address that the controller remembers | Whoever is using the computer |
 | Access to `/dev/uinput` | Creates Xbox gamepads and the mouse | Whoever is using the computer |
 | Access to `/dev/uhid` | Creates PS5, PS4 and Switch gamepads | Whoever is using the computer |
-| Permission to plug in virtual USB devices | Creates PS5 with haptics and Switch 2 gamepads | The group `padguin`, [empty until you add someone](@/docs/install.md#two-gamepads-need-one-more-step) |
+| `padguin-usb`, a small helper that belongs to the group `padguin`. Only that group may plug in virtual USB devices, and nobody has to join it | Plugs in PS5 with haptics and Switch 2 gamepads, and nothing else | Whoever is using the computer |
 | The `uinput`, `uhid` and `vhci-hcd` modules of Linux | Loads them when the computer starts, because the gamepads need them | Everyone |
 | A rule for WirePlumber | Keeps the sound card of the PS5 gamepad from becoming your main one | Everyone |
 
-These permissions are powerful: any program that you run could use them to act as a keyboard or another device. They go away when you [remove Padguin](@/docs/install.md#remove-it).
+Access to `/dev/uinput` and `/dev/uhid` is powerful: any program that you run could use it to act as a keyboard or another device. All of this goes away when you [remove Padguin](@/docs/install.md#remove-it).
 
 ## Its files
 

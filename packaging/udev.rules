@@ -7,5 +7,6 @@ KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinpu
 KERNEL=="uhid", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uhid"
 
 # Plugs in whole USB devices, for the PS5 gamepad with haptics and the Switch 2
-# one. Such a device could be anything, so only the group padguin may do it.
+# one. Such a device could be anything, so only the group padguin may do it. Nobody
+# needs to join it: it is for padguin-usb, which can only be those two gamepads.
 KERNEL=="vhci_hcd.0", SUBSYSTEM=="platform", ACTION=="bind|change", RUN+="/usr/bin/chown root:padguin /sys%p/attach", RUN+="/usr/bin/chmod 0220 /sys%p/attach"

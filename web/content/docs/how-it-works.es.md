@@ -26,6 +26,8 @@ Linux tiene formas oficiales de crear dispositivos que no existen. Padguin usa t
 
 El mando de PS5 también es una tarjeta de sonido, y algunos juegos envían su vibración como sonido. Por eso el que tiene *haptics* necesita un aparato USB entero.
 
+Quien conecta un aparato USB virtual decide qué es, y podría ser un teclado o un disco. Por eso no lo hace Padguin, sino un ayudante aparte que solo sabe ser uno de estos dos mandos.
+
 ## Una conexión rápida
 
 Linux normalmente deja que un dispositivo Bluetooth Low Energy hable cada 30 a 50 milisegundos. Padguin pide 7,5, que son 133 lecturas por segundo, y el modo de radio de 2 Mbit/s si tu sistema lo tiene. Solo lo hace para los controles, y el resto de tu Bluetooth queda como estaba.
@@ -39,11 +41,11 @@ Padguin corre con tu usuario, nunca como root. El paquete, o `scripts/install.sh
 | `padguin-link`, un ayudante pequeño con el permiso `CAP_NET_RAW` | Abre la conexión rápida, con la dirección que recuerda el control | Quien esté usando el computador |
 | Acceso a `/dev/uinput` | Crea los mandos de Xbox y el mouse | Quien esté usando el computador |
 | Acceso a `/dev/uhid` | Crea los mandos de PS5, PS4 y Switch | Quien esté usando el computador |
-| Permiso para conectar dispositivos USB virtuales | Crea los mandos PS5 with haptics y Switch 2 | El grupo `padguin`, [vacío hasta que agregues a alguien](@/docs/install.es.md#dos-mandos-necesitan-un-paso-mas) |
+| `padguin-usb`, un ayudante pequeño que pertenece al grupo `padguin`. Solo ese grupo puede conectar aparatos USB virtuales, y nadie tiene que unirse a él | Conecta los mandos PS5 with haptics y Switch 2, y nada más | Quien esté usando el computador |
 | Los módulos `uinput`, `uhid` y `vhci-hcd` de Linux | Los carga al iniciar el computador, porque los mandos los necesitan | Todos |
 | Una regla para WirePlumber | Evita que la tarjeta de sonido del mando de PS5 sea la principal | Todos |
 
-Estos permisos son poderosos: cualquier programa que ejecutes podría usarlos para hacerse pasar por un teclado u otro dispositivo. Se van cuando [quitas Padguin](@/docs/install.es.md#quitalo).
+El acceso a `/dev/uinput` y `/dev/uhid` es poderoso: cualquier programa que ejecutes podría usarlo para hacerse pasar por un teclado u otro dispositivo. Todo esto se va cuando [quitas Padguin](@/docs/install.es.md#quitalo).
 
 ## Sus archivos
 

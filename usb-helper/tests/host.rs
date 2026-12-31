@@ -1,7 +1,7 @@
 use std::io::Read;
 
 use super::*;
-use crate::usb::wire::{self, Message};
+use crate::wire::{self, Message};
 
 fn host() -> (Host, UnixStream) {
     let (ours, kernels) = UnixStream::pair().unwrap();

@@ -60,7 +60,8 @@ With PlayStation and Xbox gamepads, buttons go by their place and not by their l
 
 If a permission is missing, Padguin uses an Xbox 360 gamepad instead and says why in [the log](#see-what-is-going-on).
 
-- ***PS5 with haptics* or *Switch 2*, and it says *your user is not in the group Padguin*:** [they need one more step](@/docs/install.md#two-gamepads-need-one-more-step).
+- ***PS5 with haptics* or *Switch 2*, and it says *padguin-usb lost its permission* or *is not installed*:** install Padguin again.
+- ***PS5 with haptics* or *Switch 2*, and it says *the kernel module vhci-hcd is missing*:** restart the computer. If it goes on, the kernel of your distribution does not include it, so use another gamepad.
 - **PlayStation or Switch, and it says *cannot use /dev/uhid*:** restart the computer. If it goes on, install Padguin again.
 - **Xbox or the mouse:** they use `/dev/uinput`. Do the same.
 
@@ -85,7 +86,7 @@ It happens with *PS5 with haptics* if you did not log out after installing Padgu
 | *port 26760 in use* | [Another program has it](@/docs/emulators.md#turn-it-off-or-change-the-port) |
 | *Could not connect to* a controller | Press the button again, closer to the computer |
 | *only whoever is using this computer can connect controllers* | You are in a remote session, or `/dev/uhid` is missing. Restart the computer |
-| *cannot run* padguin-link | Install Padguin again |
+| *cannot run* padguin-link or padguin-usb | Install Padguin again |
 | *no controller found* | A minute went by without one. Write the command again and hold Sync |
 
 ## See what is going on

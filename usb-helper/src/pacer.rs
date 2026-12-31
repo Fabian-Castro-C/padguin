@@ -4,7 +4,7 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use super::wire::Transfer;
+use crate::wire::Transfer;
 
 #[derive(Default)]
 pub struct Pacer {
@@ -38,5 +38,5 @@ impl Pacer {
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/pacer.rs"]
+#[path = "../tests/pacer.rs"]
 mod tests;

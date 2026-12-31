@@ -2,11 +2,10 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::io::{self, Write};
-use std::net::Shutdown;
 use std::os::unix::net::UnixStream;
 
-use super::hid::Report;
-use super::wire::Transfer;
+use crate::wire::Transfer;
+use padguin_usb::hid::Report;
 
 pub struct Host {
     socket: UnixStream,
@@ -29,11 +28,6 @@ impl Host {
             socket,
             pipes: HashMap::new(),
         }
-    }
-
-    pub fn unplug(&self) {
-        // Fails only if it is not connected anymore.
-        let _ = self.socket.shutdown(Shutdown::Both);
     }
 
     /// Sends a message of the USB/IP protocol.
@@ -96,5 +90,5 @@ impl Pipe {
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/host.rs"]
+#[path = "../tests/host.rs"]
 mod tests;

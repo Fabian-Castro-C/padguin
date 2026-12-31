@@ -15,9 +15,9 @@ ss  0008 004 000 00000000 000000 0-0
 }
 
 #[test]
-fn says_which_group_is_missing() {
+fn says_what_is_missing() {
     let denied = io::Error::from(io::ErrorKind::PermissionDenied);
-    assert_eq!(reason(&denied), "your user is not in the group padguin");
+    assert_eq!(reason(&denied), "padguin-usb lost its permission");
     let absent = io::Error::from(io::ErrorKind::NotFound);
-    assert_eq!(reason(&absent), absent.to_string());
+    assert_eq!(reason(&absent), "the kernel module vhci-hcd is missing");
 }

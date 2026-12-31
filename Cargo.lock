@@ -3176,11 +3176,12 @@ dependencies = [
 
 [[package]]
 name = "padguin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "evdev",
  "libc",
  "nix 0.29.0",
+ "padguin-usb",
  "ratatui",
  "serde",
  "toml_edit",
@@ -3189,14 +3190,21 @@ dependencies = [
 
 [[package]]
 name = "padguin-link"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
 ]
 
 [[package]]
+name = "padguin-usb"
+version = "0.1.1"
+dependencies = [
+ "nix 0.29.0",
+]
+
+[[package]]
 name = "padguin-window"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "padguin",
  "png",

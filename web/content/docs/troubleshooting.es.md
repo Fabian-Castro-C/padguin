@@ -60,7 +60,8 @@ Con los mandos de PlayStation y Xbox, los botones van por su lugar y no por su l
 
 Si falta un permiso, Padguin usa un mando de Xbox 360 en su lugar y dice por qué en [el registro](#ver-que-esta-pasando).
 
-- ***PS5 with haptics* o *Switch 2*, y dice *your user is not in the group Padguin*:** [necesitan un paso más](@/docs/install.es.md#dos-mandos-necesitan-un-paso-mas).
+- ***PS5 with haptics* o *Switch 2*, y dice *padguin-usb lost its permission* o *is not installed*:** instala Padguin otra vez.
+- ***PS5 with haptics* o *Switch 2*, y dice *the kernel module vhci-hcd is missing*:** reinicia el computador. Si sigue igual, el kernel de tu distribución no lo incluye, así que usa otro mando.
 - **PlayStation o Switch, y dice *cannot use /dev/uhid*:** reinicia el computador. Si sigue igual, instala Padguin otra vez.
 - **Xbox o el mouse:** usan `/dev/uinput`. Haz lo mismo.
 
@@ -85,7 +86,7 @@ Pasa con *PS5 with haptics* si no cerraste tu sesión después de instalar Padgu
 | *port 26760 in use* | [Otro programa usa ese puerto](@/docs/emulators.es.md#apagalo-o-cambia-el-puerto) |
 | *Could not connect to* un control | Aprieta el botón otra vez, más cerca del computador |
 | *only whoever is using this computer can connect controllers* | Estás en una sesión remota, o falta `/dev/uhid`. Reinicia el computador |
-| *cannot run* padguin-link | Instala Padguin otra vez |
+| *cannot run* padguin-link o padguin-usb | Instala Padguin otra vez |
 | *no controller found* | Pasó un minuto sin encontrar uno. Repite el comando y mantén Sync |
 
 ## Ver qué está pasando

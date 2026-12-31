@@ -1,28 +1,19 @@
 //! A whole PS5 gamepad on a USB cable: the gamepad itself plus the sound card that
 //! games use for detailed vibration.
-//!
-//! It leaves out the microphone, so that nothing records from it by mistake.
 
 use std::io;
 
-use super::dualsense::{DESCRIPTOR, DualSense};
 use super::haptics::Haptics;
-use super::{Kind, Reports, SONY};
+use super::{DualSense, Kind, Reports};
 use crate::controller::State;
 use crate::gamepad::{Gamepad, Mode, uhid};
 use crate::protocol::vibration::{Rumble, Vibration};
-use crate::usb::control::{Descriptors, Setup, configuration, device};
-use crate::usb::hid::{self, FEATURE, GET_REPORT, SET_IDLE, SET_REPORT, TO_DEVICE, TO_HOST};
 use crate::usb::{Function, VirtualUsb};
+use padguin_usb::control::Setup;
+use padguin_usb::hid::{FEATURE, GET_REPORT, SET_IDLE, SET_REPORT, TO_DEVICE, TO_HOST};
+use padguin_usb::model::Model;
+use padguin_usb::model::dualsense::{HID_INTERFACE, REPORTS_IN, REPORTS_OUT, SOUND_OUT};
 
-const PRODUCT: u16 = 0x0CE6;
-const VERSION: u16 = 0x0100;
-
-const SOUND_OUT: u8 = 0x01;
-const REPORTS_OUT: u8 = 0x03;
-const REPORTS_IN: u8 = 0x84;
-
-const HID_INTERFACE: u16 = 3;
 /// The volume control, in the interface that controls sound.
 const VOLUME_UNIT: u16 = 0x0200;
 
@@ -50,7 +41,7 @@ impl WiredDualSense {
     ) -> io::Result<Self> {
         let function = Wired::new(uhid::address(Mode::Ps5Haptics, player), on_vibration);
         Ok(Self {
-            device: VirtualUsb::new(descriptors(), function)?,
+            device: VirtualUsb::new(Model::DualSense, function)?,
             reports: Reports::default(),
         })
     }
@@ -59,7 +50,7 @@ impl WiredDualSense {
 impl Gamepad for WiredDualSense {
     fn update(&mut self, state: &State) -> io::Result<()> {
         match self.reports.next(state) {
-            Some(report) => self.device.update(REPORTS_IN, &[report]),
+            Some(report) => self.device.update(REPORTS_IN, vec![report]),
             None => Ok(()),
         }
     }
@@ -165,52 +156,6 @@ impl<F: Fn(Vibration) + Send + 'static> Function for Wired<F> {
         self.vibrate();
     }
 }
-
-fn descriptors() -> Descriptors {
-    let endpoints = [REPORTS_IN, REPORTS_OUT];
-    Descriptors {
-        device: device([0; 3], [SONY as u16, PRODUCT, VERSION], [1, 2, 0]),
-        configuration: configuration(
-            4,
-            &[
-                &SOUND_CONTROL,
-                &SOUND_STREAM,
-                &NO_MICROPHONE,
-                &hid::interface(HID_INTERFACE as u8, DESCRIPTOR, endpoints, 6),
-            ],
-        ),
-        strings: vec![
-            "Sony Interactive Entertainment".into(),
-            "DualSense Wireless Controller".into(),
-        ],
-        report: DESCRIPTOR,
-    }
-}
-
-/// Interface 0: four channels go through a volume control to a loudspeaker.
-#[rustfmt::skip]
-const SOUND_CONTROL: [u8; 51] = [
-    9, 4, 0, 0, 0, 1, 1, 0, 0,
-    9, 0x24, 1, 0x00, 0x01, 42, 0, 1, 1,
-    12, 0x24, 2, 1, 0x01, 0x01, 0, 4, 0x33, 0x00, 0, 0,
-    12, 0x24, 6, 2, 1, 1, 0x03, 0, 0, 0, 0, 0,
-    9, 0x24, 3, 3, 0x01, 0x03, 0, 2, 0,
-];
-
-/// Interface 1: off, or 48 000 frames per second of four 16-bit samples.
-#[rustfmt::skip]
-const SOUND_STREAM: [u8; 52] = [
-    9, 4, 1, 0, 0, 1, 2, 0, 0,
-    9, 4, 1, 1, 1, 1, 2, 0, 0,
-    7, 0x24, 1, 1, 1, 0x01, 0x00,
-    11, 0x24, 2, 1, 4, 2, 16, 1, 0x80, 0xBB, 0x00,
-    9, 5, SOUND_OUT, 0x09, 0x88, 0x01, 4, 0, 0,
-    7, 0x25, 1, 0, 0, 0, 0,
-];
-
-/// Interface 2 exists only so that the next one has the same number as in a real
-/// gamepad.
-const NO_MICROPHONE: [u8; 9] = [9, 4, 2, 0, 0, 1, 2, 0, 0];
 
 #[cfg(test)]
 #[path = "../../../tests/gamepad/playstation/wired.rs"]

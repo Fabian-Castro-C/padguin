@@ -4,7 +4,7 @@
 use std::io::{self, Read};
 use std::time::Duration;
 
-use super::IN;
+use padguin_usb::IN;
 
 const SUBMIT: u32 = 1;
 const UNLINK: u32 = 2;
@@ -147,5 +147,5 @@ fn invalid(message: &str) -> io::Error {
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/wire.rs"]
+#[path = "../tests/wire.rs"]
 mod tests;

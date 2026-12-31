@@ -15,6 +15,7 @@ contents:
   - { src: target/release/padguin, dst: /usr/bin/padguin, file_info: { mode: 0755 } }
   - { src: target/release/padguin-window, dst: /usr/bin/padguin-window, file_info: { mode: 0755 } }
   - { src: target/release/padguin-link, dst: /usr/lib/padguin/padguin-link, file_info: { mode: 0755 } }
+  - { src: target/release/padguin-usb, dst: /usr/lib/padguin/padguin-usb, file_info: { mode: 0755 } }
   - { src: packaging/udev.rules, dst: /usr/lib/udev/rules.d/70-padguin.rules }
   - { src: packaging/modules.conf, dst: /usr/lib/modules-load.d/padguin.conf }
   - { src: packaging/sysusers.conf, dst: /usr/lib/sysusers.d/padguin.conf }

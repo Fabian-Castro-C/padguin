@@ -4,6 +4,17 @@ What changes in each version of Padguin, for those who use it. Versions follow
 [Semantic Versioning](https://semver.org): until 1.0, a change in the middle
 number may ask you to change your configuration.
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+
+- The PS5 gamepad with haptics and the Switch 2 one work as soon as you install
+  Padguin, without joining a group or restarting. A small helper, `padguin-usb`,
+  plugs them in now, and it cannot plug in anything else.
+
+If you joined the group `padguin` for 0.1.0, leave it with
+`sudo gpasswd -d $USER padguin`. It is not for users anymore.
+
 ## [0.1.0] - 2026-12-31
 
 The first version.
@@ -35,4 +46,5 @@ The first version.
 - Tested on Arch Linux with one Pro Controller 2 and one pair of Joy-Con 2. The mouse,
   the motion for emulators and the haptics have not been tested in many games yet.
 
+[0.1.1]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.0

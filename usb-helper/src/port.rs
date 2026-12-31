@@ -12,7 +12,7 @@ const ATTACH: &str = "/sys/devices/platform/vhci_hcd.0/attach";
 const HIGH_SPEED: u32 = 3;
 const FREE: &str = "004";
 
-/// Opens the way to plug in devices. Fails if this user may not.
+/// Opens the way to plug in devices.
 pub fn open() -> io::Result<File> {
     let file = OpenOptions::new().write(true).open(ATTACH);
     file.map_err(|e| {
@@ -23,11 +23,11 @@ pub fn open() -> io::Result<File> {
     })
 }
 
-/// Only members of one group may use them, because a virtual USB device can be
-/// anything, not only a gamepad.
+/// The group `padguin` owns that file, and packages lend it to this program.
 fn reason(e: &io::Error) -> String {
     match e.kind() {
-        io::ErrorKind::PermissionDenied => "your user is not in the group padguin".into(),
+        io::ErrorKind::PermissionDenied => "padguin-usb lost its permission".into(),
+        io::ErrorKind::NotFound => "the kernel module vhci-hcd is missing".into(),
         _ => e.to_string(),
     }
 }
@@ -59,5 +59,5 @@ fn free_ports(status: &str) -> Vec<u32> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/usb/port.rs"]
+#[path = "../tests/port.rs"]
 mod tests;

@@ -47,6 +47,12 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-12-31">
+      <url type="details">https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.1</url>
+      <description>
+        <p>The PS5 gamepad with haptics and the Switch 2 one work without joining a group or restarting.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-31">
       <url type="details">https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.0</url>
     </release>

@@ -22,24 +22,27 @@ fi
 echo "== Programs"
 padguin version
 padguin help > /dev/null
-if ldd /usr/bin/padguin /usr/bin/padguin-window /usr/lib/padguin/padguin-link | grep 'not found'; then
+if ldd /usr/bin/padguin /usr/bin/padguin-window /usr/lib/padguin/padguin-link /usr/lib/padguin/padguin-usb | grep 'not found'; then
     exit 1
 fi
 
 echo "== Permissions"
 getcap /usr/lib/padguin/padguin-link | grep cap_net_raw
 getent group padguin
+test "$(stat -c '%a %U %G' /usr/lib/padguin/padguin-usb)" = '2755 root padguin'
 test -f /usr/lib/udev/rules.d/70-padguin.rules
 # Without the device that shows who is at the computer, it must refuse.
 if [ ! -e /dev/uhid ]; then
-    if padguin_says=$(/usr/lib/padguin/padguin-link 0 00:00:00:00:00:00 public 2>&1); then
-        exit 1
-    fi
-    echo "$padguin_says" | grep 'only whoever is using this computer'
+    for helper in 'padguin-link 0 00:00:00:00:00:00 public' 'padguin-usb check'; do
+        if says=$(/usr/lib/padguin/$helper 2>&1); then
+            exit 1
+        fi
+        echo "$says" | grep 'only whoever is using this computer'
+    done
 fi
 
 echo "== Removing it"
 $remove
 test ! -e /usr/bin/padguin
-test ! -e /usr/lib/padguin/padguin-link
+test ! -e /usr/lib/padguin
 echo "It works."

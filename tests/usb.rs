@@ -1,4 +1,3 @@
-use std::io::{Read, Write};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
@@ -22,113 +21,73 @@ impl Function for Echo {
     }
 }
 
-/// A device plugged into the test instead of the kernel.
+/// The test plays the helper.
 fn plug() -> (VirtualUsb, UnixStream, Receiver<(u8, Vec<u8>)>) {
-    let (ours, kernels) = UnixStream::pair().unwrap();
+    let (ours, helper) = UnixStream::pair().unwrap();
     let timeout = Some(Duration::from_secs(2));
-    kernels.set_read_timeout(timeout).unwrap();
-    let (owner, watch) = Watch::new(OwnedFd::from(ours.try_clone().unwrap())).unwrap();
-    let host = Arc::new(Mutex::new(Host::new(ours.try_clone().unwrap())));
+    helper.set_read_timeout(timeout).unwrap();
     let (sender, seen) = channel();
-    let descriptors = Descriptors {
-        device: vec![18, 1],
-        configuration: vec![],
-        strings: vec![],
-        report: &[],
+    let device = VirtualUsb {
+        helper: Arc::new(Mutex::new(ours.try_clone().unwrap())),
     };
     thread::spawn({
-        let host = host.clone();
-        move || serve(ours, &watch, &host, &descriptors, Echo(sender))
+        let helper = device.helper.clone();
+        move || serve(ours, &helper, Echo(sender))
     });
-    let device = VirtualUsb {
-        host,
-        _owner: owner,
-    };
-    (device, kernels, seen)
-}
-
-fn message(words: [u32; 10], rest: &[u8]) -> Vec<u8> {
-    let words = words.iter().flat_map(|w| w.to_be_bytes());
-    words.chain(rest.iter().copied()).collect()
-}
-
-fn ask(id: u32, endpoint: u32, size: u32, setup: [u8; 8]) -> Vec<u8> {
-    message([1, id, 1, 1, endpoint, 0, size, 0, 0, 0], &setup)
-}
-
-/// Returns the message, the status and the data of an answer.
-fn answer(kernel: &mut UnixStream, size: usize) -> (u32, i32, Vec<u8>) {
-    let mut bytes = vec![0; 48 + size];
-    kernel.read_exact(&mut bytes).unwrap();
-    let word = |i: usize| u32::from_be_bytes(bytes[i..i + 4].try_into().unwrap());
-    (word(4), word(20) as i32, bytes[48..].to_vec())
+    (device, helper, seen)
 }
 
 #[test]
-fn answers_requests() {
-    let (_device, mut kernel, _seen) = plug();
-    let setup = [0x80, 6, 0, 1, 0, 0, 18, 0];
-    kernel.write_all(&ask(1, 0, 18, setup)).unwrap();
-    assert_eq!(answer(&mut kernel, 2), (1, 0, vec![18, 1]));
-    kernel.write_all(&ask(2, 0, 18, [0xA1; 8])).unwrap();
-    assert_eq!(answer(&mut kernel, 0), (2, -32, vec![]));
-}
-
-#[test]
-fn commands_get_an_answer_on_another_endpoint() {
-    let (_device, mut kernel, _seen) = plug();
-    let command = |id, byte| {
-        message(
-            [1, id, 1, 0, 2, 0, 1, 0, 0, 0],
-            &[0, 0, 0, 0, 0, 0, 0, 0, byte],
-        )
-    };
-    for id in [1, 2] {
-        kernel.write_all(&command(id, id as u8 + 6)).unwrap();
-        assert_eq!(answer(&mut kernel, 0), (id, 0, vec![]));
-    }
-    // None of them gets lost.
-    for id in [3, 4] {
-        kernel.write_all(&ask(id, 2, 64, [0; 8])).unwrap();
-        assert_eq!(answer(&mut kernel, 1), (id, 0, vec![id as u8 + 4]));
+fn answers_what_the_host_asks() {
+    let (_device, mut helper, _seen) = plug();
+    for (id, request, answer) in [(1, 1, Some(vec![7])), (2, 9, None)] {
+        let setup = [0xA1, request, 0, 0, 0, 0, 0, 0];
+        let data = vec![7];
+        let event = Event::Request { id, setup, data };
+        event.write(&mut helper).unwrap();
+        let expected = Order::Answer { id, data: answer };
+        assert_eq!(Order::read(&mut helper).unwrap(), expected);
     }
 }
 
 #[test]
-fn reports_wait_for_the_host_and_the_host_for_reports() {
-    let (device, mut kernel, _seen) = plug();
-    // Nobody reads the first one in time.
-    device.update(0x84, &[[1; 64]]).unwrap();
-    device.update(0x84, &[[2; 64]]).unwrap();
-    kernel.write_all(&ask(1, 4, 64, [0; 8])).unwrap();
-    assert_eq!(answer(&mut kernel, 64), (1, 0, vec![2; 64]));
-
-    kernel.write_all(&ask(2, 4, 64, [0; 8])).unwrap();
-    kernel.write_all(&ask(3, 4, 64, [0; 8])).unwrap();
-    let cancel = message([2, 4, 1, 0, 0, 2, 0, 0, 0, 0], &[0; 8]);
-    kernel.write_all(&cancel).unwrap();
-    assert_eq!(answer(&mut kernel, 0), (4, -104, vec![]));
-    device.update(0x84, &[[3; 64]]).unwrap();
-    assert_eq!(answer(&mut kernel, 64), (3, 0, vec![3; 64]));
-}
-
-#[test]
-fn streams_take_their_time_and_end() {
-    let (_device, mut kernel, seen) = plug();
-    let started = Instant::now();
-    // 20 packets, one each millisecond, without data.
-    let packets = [0; 8 + 20 * 16];
-    let stream = message([1, 1, 1, 0, 1, 0, 0, 0, 20, 8], &packets);
-    kernel.write_all(&stream).unwrap();
-    assert_eq!(answer(&mut kernel, 20 * 16).0, 1);
-    assert!(started.elapsed() >= Duration::from_millis(20));
+fn hears_what_the_host_sends() {
+    let (_device, mut helper, seen) = plug();
+    for endpoint in [1, 2] {
+        let data = vec![endpoint];
+        let event = Event::Received { endpoint, data };
+        event.write(&mut helper).unwrap();
+    }
+    Event::StreamEnded.write(&mut helper).unwrap();
     let next = || seen.recv_timeout(Duration::from_secs(2)).unwrap();
-    assert_eq!((next(), next()), ((1, vec![]), (0xFF, vec![])));
+    assert_eq!([next(), next()], [(1, vec![1]), (2, vec![2])]);
+    assert_eq!(next(), (0xFF, vec![]));
+    let (endpoint, message) = (0x82, vec![2]);
+    let expected = Order::Push { endpoint, message };
+    assert_eq!(Order::read(&mut helper).unwrap(), expected);
 }
 
 #[test]
-fn dropping_it_unplugs_it() {
-    let (device, mut kernel, _seen) = plug();
+fn sends_reports_until_dropped() {
+    let (device, mut helper, _seen) = plug();
+    let reports = vec![[1; 64], [2; 64]];
+    device.update(0x84, reports.clone()).unwrap();
+    let endpoint = 0x84;
+    let expected = Order::Update { endpoint, reports };
+    assert_eq!(Order::read(&mut helper).unwrap(), expected);
     drop(device);
-    assert_eq!(kernel.read(&mut [0; 1]).unwrap(), 0);
+    let end = Order::read(&mut helper).unwrap_err();
+    assert_eq!(end.kind(), io::ErrorKind::UnexpectedEof);
+}
+
+#[test]
+fn says_what_the_helper_complained_about() {
+    let complain = |script: &str| {
+        let mut command = Command::new("sh");
+        command.args(["-c", script]).stderr(Stdio::piped());
+        why(command.spawn().unwrap())
+    };
+    let reason = complain("echo no virtual ports >&2; exit 1").unwrap();
+    assert_eq!(reason.to_string(), "no virtual ports");
+    assert!(complain("exit 1").is_none());
 }
