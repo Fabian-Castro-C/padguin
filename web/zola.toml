@@ -23,6 +23,8 @@ include_description = true
 
 [extra]
 repository = "https://github.com/Fabian-Castro-C/sw2pad"
+# Where to count visits, such as "https://NAME.goatcounter.com". Empty: nowhere.
+visits = ""
 languages = [{ code = "en", name = "English" }, { code = "es", name = "Español" }]
 groups = ["start", "use", "reference"]
 

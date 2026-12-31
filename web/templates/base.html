@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {% if config.mode != "serve" -%}
-{# Nothing comes from another site, and only our own files can run. #}
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+{# Nothing comes from another site, and only our own files can run. At most, a visit is counted. #}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'{% if config.extra.visits %} {{ config.extra.visits }}{% endif %}; base-uri 'none'; form-action 'none'">
 {%- endif %}
 <title>{% block title %}{{ config.title }}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
@@ -17,6 +17,9 @@
 {% block languages %}{% endblock languages -%}
 <script src="{{ get_url(path='js/theme.js', cachebust=true) }}"></script>
 <script type="module" src="{{ get_url(path='js/search.js', cachebust=true) }}"></script>
+{% if config.extra.visits -%}
+<script type="module" src="{{ get_url(path='js/visits.js', cachebust=true) }}" data-endpoint="{{ config.extra.visits }}"></script>
+{%- endif %}
 </head>
 <body>
 <a class="skip" href="#content">{{ trans(key="skip", lang=lang) }}</a>
