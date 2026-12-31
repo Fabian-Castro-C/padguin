@@ -1,6 +1,7 @@
 //! How controllers behave right now.
 
 use crate::gamepad::Mode;
+use crate::mouse;
 use crate::percent::Percent;
 use crate::remap::Remap;
 
@@ -12,6 +13,7 @@ pub struct Profile {
     pub mode: Option<Mode>,
     pub vibration: Percent,
     pub buttons: Remap,
+    pub mouse: mouse::Settings,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

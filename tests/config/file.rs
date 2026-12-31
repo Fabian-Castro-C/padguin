@@ -16,14 +16,16 @@ fn folder(name: &str) -> PathBuf {
 
 #[test]
 fn the_template_works() {
-    assert_eq!(Config::parse(TEMPLATE), Ok(Config::default()));
+    let config = Config::parse(TEMPLATE).unwrap();
+    let usual = Config::default();
+    assert_eq!(config.profile(&[]), usual.profile(&[]));
     // So do its examples.
-    let is_example = |l: &&str| l.contains(" = ") || l.starts_with("# [games");
+    let is_example = |l: &&str| l.contains(" = ") || l.trim_start_matches("# ").starts_with('[');
     let lines = TEMPLATE.lines().filter(is_example);
     let examples: Vec<_> = lines.map(|l| l.trim_start_matches("# ")).collect();
-    let examples = examples.join("\n").replacen("GL", "[buttons]\nGL", 1);
-    let config = Config::parse(&examples).unwrap();
+    let config = Config::parse(&examples.join("\n")).unwrap();
     assert_ne!(config.buttons, Config::default().buttons);
+    assert_ne!(config.mouse, usual.mouse);
     assert_eq!(config.games.len(), 1);
 }
 

@@ -45,6 +45,7 @@ fn we_would_understand_the_common_one_too() {
             accel: [0.25, 1.0, -0.5],
             clock: 1234,
         },
+        ..State::default()
     };
     let report = common(&state, 0x0102_0304);
     assert_eq!(report[0], 5);

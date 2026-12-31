@@ -7,6 +7,8 @@ const HEADER: usize = 8;
 
 /// Report buttons, sticks and motion.
 pub const FEATURES: u8 = 0x07;
+/// Report what the optical sensor sees. Only Joy-Con have one.
+pub const FEATURE_MOUSE: u8 = 0x10;
 
 /// The soft double click the console plays on connection.
 pub const VIBRATION_CONNECTED: u8 = 0x03;

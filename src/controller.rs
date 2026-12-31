@@ -10,7 +10,9 @@ use crate::bluetooth::scan::Found;
 use crate::protocol::advertisement::Model;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
-use crate::protocol::command::{Command, FEATURES, VIBRATION_CONNECTED, memory_contents};
+use crate::protocol::command::{
+    Command, FEATURE_MOUSE, FEATURES, VIBRATION_CONNECTED, memory_contents,
+};
 use crate::protocol::motion::{Gyroscope, Motion};
 use crate::protocol::power::{self, Power};
 use crate::protocol::report::InputReport;
@@ -30,18 +32,23 @@ pub struct State {
     pub left_stick: Stick,
     pub right_stick: Stick,
     pub motion: Motion,
+    /// Where a Joy-Con is on the surface that its rail touches, if any. Only the
+    /// difference with another position matters, and it wraps around.
+    pub slide: Option<(u16, u16)>,
 }
 
 impl State {
-    /// True if no button or stick is in use.
+    /// True if no button or stick is in use, nor the mouse.
     pub fn is_idle(&self) -> bool {
         let Self {
             buttons,
             left_stick,
             right_stick,
-            ..
+            slide,
+            motion: _,
         } = *self;
-        buttons == Buttons::default() && [left_stick, right_stick] == [Stick::default(); 2]
+        let sticks = [left_stick, right_stick];
+        buttons == Buttons::default() && sticks == [Stick::default(); 2] && slide.is_none()
     }
 }
 
@@ -108,8 +115,13 @@ impl Controller {
         controller.right_stick = right.map(|m| controller.read_calibration(m)).transpose()?;
         let bias = controller.read_memory(Gyroscope::BIAS_ADDRESS, Gyroscope::BIAS_SIZE)?;
         controller.gyroscope = Gyroscope::new(model, &bias);
-        controller.execute(&Command::init_features(FEATURES))?;
-        controller.execute(&Command::enable_features(FEATURES))?;
+        let features = if model.is_joycon() {
+            FEATURES | FEATURE_MOUSE
+        } else {
+            FEATURES
+        };
+        controller.execute(&Command::init_features(features))?;
+        controller.execute(&Command::enable_features(features))?;
         controller.execute(&Command::play_vibration(VIBRATION_CONNECTED))?;
         let inputs = controller.client.switch(&all, input)?;
         controller.client.turn(inputs, true)?;
@@ -182,6 +194,7 @@ impl Controller {
                 left_stick: position(self.left_stick, report.left_stick),
                 right_stick: position(self.right_stick, report.right_stick),
                 motion: report.motion.calibrated(&self.gyroscope, report.clock),
+                slide: report.optical.slide(),
             };
             return Ok(Sample {
                 at: packet.at,

@@ -7,6 +7,7 @@ use std::io;
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
+use crate::mouse::Aim;
 use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::Profile;
@@ -16,8 +17,8 @@ use crate::protocol::vibration::Vibration;
 use crate::settings::Setting;
 use crate::status;
 
-pub use seat::Device;
-use seat::Seat;
+pub use seat::{Device, Mouse};
+use seat::{NewMouse, Seat};
 
 /// What to do with a left and a right Joy-Con.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -45,6 +46,7 @@ pub struct Players<G> {
     mode: Mode,
     profile: Profile,
     create: Create<G>,
+    new_mouse: NewMouse,
     last_pad: PadId,
 }
 
@@ -59,9 +61,10 @@ pub struct NewPad {
 type Create<G> = Box<dyn FnMut(NewPad) -> io::Result<G>>;
 
 impl<G: Gamepad> Players<G> {
-    /// `create` makes the virtual gamepads.
+    /// `create` makes the virtual gamepads and `new_mouse` the virtual mice.
     pub fn new(
         create: impl FnMut(NewPad) -> io::Result<G> + 'static,
+        new_mouse: impl FnMut() -> io::Result<Mouse> + 'static,
         grip: Grip,
         mode: Mode,
     ) -> Self {
@@ -71,6 +74,7 @@ impl<G: Gamepad> Players<G> {
             mode,
             profile: Profile::default(),
             create: Box::new(create),
+            new_mouse: Box::new(new_mouse),
             last_pad: 0,
         }
     }
@@ -94,7 +98,7 @@ impl<G: Gamepad> Players<G> {
             if seat.devices.is_empty() {
                 *place = None;
             } else {
-                seat.update(&self.profile.buttons)?;
+                seat.update(&self.profile, &mut self.new_mouse)?;
             }
             return Ok(Some(model));
         }
@@ -105,7 +109,7 @@ impl<G: Gamepad> Players<G> {
         for seat in self.seats.iter_mut().flatten() {
             if let Some(device) = seat.devices.iter_mut().find(|d| d.id == id) {
                 device.state = state;
-                return seat.update(&self.profile.buttons);
+                return seat.update(&self.profile, &mut self.new_mouse);
             }
         }
         Ok(())
@@ -329,6 +333,8 @@ impl<G: Gamepad> Players<G> {
             vibration: Vibration::default(),
             devices: vec![device],
             joined: false,
+            aim: Aim::default(),
+            mouse: None,
         });
         Ok(())
     }
@@ -347,7 +353,7 @@ impl<G: Gamepad> Players<G> {
                 device.order(Order::ShowPlayer(i + 1));
             }
             seat.vibrate(self.profile.vibration);
-            seat.update(&self.profile.buttons)?;
+            seat.update(&self.profile, &mut self.new_mouse)?;
         }
         Ok(())
     }

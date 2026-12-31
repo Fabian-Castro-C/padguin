@@ -8,9 +8,25 @@ vibration = 100
 #
 # A B X Y  L R ZL ZR  Up Down Left Right  Plus Minus Home Capture C
 # LStick RStick (or L3 R3)  GL GR  LeftSL LeftSR RightSL RightSR
+#
+# They can also click: LeftClick RightClick MiddleClick BackClick ForwardClick
 [buttons]
 # GL = "L3"
 # GR = "R3"
+
+# Move the pointer of the computer with a controller.
+[mouse]
+# Stand a Joy-Con on a table, on its rail, and slide it. L or R is the left click, ZL
+# or ZR the right one, and the stick scrolls.
+table = true
+table_speed = 1.0
+# Turn a controller: "always", only while you hold a button like "ZL", or "off".
+gyro = "off"
+gyro_speed = 1.0
+
+# What buttons do while the Joy-Con is on the table.
+[mouse.buttons]
+# LeftSL = "BackClick"
 
 # Changes for one game only. Use the name that sw2pad shows while you play it.
 # Spaces and capital letters do not matter.
@@ -19,3 +35,4 @@ vibration = 100
 # mode = "xbox"        # or "ps5", "ps5haptics", "ps4", "xboxone", "switch", "switch2"
 # vibration = 50
 # buttons.GL = "A"
+# mouse.gyro = "ZL"

@@ -9,6 +9,7 @@ mod event;
 mod gamepad;
 mod games;
 mod layout;
+mod mouse;
 mod named;
 mod pace;
 mod percent;

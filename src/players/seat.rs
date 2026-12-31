@@ -7,11 +7,12 @@ use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
 use crate::layout;
+use crate::mouse::{Aim, Pointer, Pointing, Table};
 use crate::percent::Percent;
+use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
 use crate::protocol::vibration::Vibration;
-use crate::remap::Remap;
 
 pub struct Device {
     pub(super) id: Id,
@@ -19,8 +20,12 @@ pub struct Device {
     pub(super) state: State,
     pub(super) paired: bool,
     pub(super) power: Option<Power>,
+    table: Table,
     orders: Sender<Order>,
 }
+
+pub type Mouse = Box<dyn Pointer>;
+pub(super) type NewMouse = Box<dyn FnMut() -> io::Result<Mouse>>;
 
 impl Device {
     pub fn new(id: Id, model: Model, paired: bool, orders: Sender<Order>) -> Self {
@@ -30,6 +35,7 @@ impl Device {
             state: State::default(),
             paired,
             power: None,
+            table: Table::default(),
             orders,
         }
     }
@@ -53,6 +59,9 @@ pub(super) struct Seat<G> {
     /// Stays true while one half is missing, so that a short dropout does not
     /// turn the other half sideways in the middle of a game.
     pub(super) joined: bool,
+    pub(super) aim: Aim,
+    /// Appears when this player first needs one.
+    pub(super) mouse: Option<Mouse>,
 }
 
 impl<G: Gamepad> Seat<G> {
@@ -69,15 +78,43 @@ impl<G: Gamepad> Seat<G> {
         }
     }
 
-    pub(super) fn update(&mut self, remap: &Remap) -> io::Result<()> {
-        let mut state = match &self.devices[..] {
-            [device] if !self.joined => layout::alone(device.model, &device.state),
-            devices => devices
-                .iter()
-                .fold(State::default(), |all, d| layout::together(&all, &d.state)),
+    pub(super) fn update(&mut self, profile: &Profile, new_mouse: &mut NewMouse) -> io::Result<()> {
+        let mut pointing: Option<Pointing> = None;
+        let mut point = |more: Option<Pointing>| {
+            pointing = match (pointing, more) {
+                (Some(all), Some(more)) => Some(all.and(more)),
+                (all, more) => all.or(more),
+            }
         };
-        state.buttons = remap.apply(state.buttons);
-        self.gamepad.update(&state)
+        let mut all = State::default();
+        for device in &mut self.devices {
+            let mut state = device.state;
+            point(device.table.take(device.model, &mut state, &profile.mouse));
+            all = if self.joined {
+                layout::together(&all, &state)
+            } else {
+                layout::alone(device.model, &state)
+            };
+        }
+        point(self.aim.follow(&all, &profile.mouse));
+        point(profile.buttons.has_clicks().then(|| Pointing {
+            clicks: profile.buttons.clicks(all.buttons),
+            ..Pointing::default()
+        }));
+        self.point(pointing, new_mouse)?;
+        all.buttons = profile.buttons.apply(all.buttons);
+        self.gamepad.update(&all)
+    }
+
+    /// `None` also lets go of every button of the mouse.
+    fn point(&mut self, pointing: Option<Pointing>, new_mouse: &mut NewMouse) -> io::Result<()> {
+        if self.mouse.is_none() && pointing.is_some() {
+            self.mouse = Some(new_mouse()?);
+        }
+        match &mut self.mouse {
+            Some(mouse) => mouse.update(&pointing.unwrap_or_default()),
+            None => Ok(()),
+        }
     }
 
     pub(super) fn lone_joycon(&self) -> Option<Model> {

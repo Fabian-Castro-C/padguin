@@ -1,7 +1,10 @@
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::mpsc::{Receiver, channel};
 
 use super::*;
 use crate::controller::State;
+use crate::mouse::{Clicks, Pointer, Pointing};
 use crate::profile::Game;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::vibration::Rumble;
@@ -21,7 +24,8 @@ const RIGHT: Model = Model::JoyConRight;
 const PRO: Model = Model::ProController;
 
 fn players(grip: Grip) -> Players<FakePad> {
-    Players::new(|_| Ok(FakePad::default()), grip, Mode::Ps5)
+    let no_mouse = || Err(refuse("nobody should need a mouse"));
+    Players::new(|_| Ok(FakePad::default()), no_mouse, grip, Mode::Ps5)
 }
 
 /// Connects controllers with IDs 1, 2, 3...
@@ -318,4 +322,72 @@ fn the_vibration_level_applies_to_what_is_already_shaking() {
         players.set_vibration(Percent::new(level).unwrap()).unwrap();
         assert_eq!(shaking(&inboxes[0]), Some(Rumble { strong, weak }.into()));
     }
+}
+
+/// Remembers what the mouse did last.
+#[derive(Clone, Default)]
+struct FakeMouse(Rc<Cell<Option<Pointing>>>);
+
+impl Pointer for FakeMouse {
+    fn update(&mut self, pointing: &Pointing) -> io::Result<()> {
+        self.0.set(Some(*pointing));
+        Ok(())
+    }
+}
+
+/// Players who share a mouse, to look at.
+fn with_mouse(grip: Grip) -> (Players<FakePad>, FakeMouse) {
+    let mouse = FakeMouse::default();
+    let copy = mouse.clone();
+    let new_mouse = move || Ok(Box::new(copy.clone()) as Mouse);
+    let create = |_| Ok(FakePad::default());
+    (Players::new(create, new_mouse, grip, Mode::Ps5), mouse)
+}
+
+#[test]
+fn half_of_a_pair_can_be_a_mouse() {
+    let (mut players, mouse) = with_mouse(Grip::Joined);
+    let _left = connect(&mut players, 1, LEFT);
+    let _right = connect(&mut players, 2, RIGHT);
+    press(&mut players, 1, Buttons::L);
+    assert_eq!(mouse.0.get(), None);
+    let mut state = State {
+        buttons: Buttons::R | Buttons::A,
+        slide: Some((0, 0)),
+        ..State::default()
+    };
+    state.motion.accel = [1.0, 0.0, 0.0];
+    for _ in 0..50 {
+        state.motion.clock += 8;
+        players.moved(2, state).unwrap();
+    }
+    assert_eq!(mouse.0.get().unwrap().clicks, Clicks::LEFT);
+    // The rest of the pair is still a gamepad.
+    assert_eq!(held(&players, 1), Buttons::L | Buttons::A);
+    // What the other half does must not repeat the last movement.
+    state.slide = Some((9, 0));
+    players.moved(2, state).unwrap();
+    assert!(mouse.0.get().unwrap().x > 0.0);
+    press(&mut players, 1, Buttons::ZL);
+    let pointing = mouse.0.get().unwrap();
+    assert_eq!((pointing.x, pointing.clicks), (0.0, Clicks::LEFT));
+}
+
+#[test]
+fn any_button_can_click() {
+    let (mut players, mouse) = with_mouse(Grip::Joined);
+    let _pro = connect(&mut players, 1, PRO);
+    let buttons = toml_edit::de::from_str("GL = 'LeftClick'").unwrap();
+    let profile = Profile {
+        buttons,
+        ..Profile::default()
+    };
+    players.set_profile(profile).unwrap();
+    // It exists before the first click, so that the desktop does not miss it.
+    assert_eq!(mouse.0.get(), Some(Pointing::default()));
+    press(&mut players, 1, Buttons::GL);
+    assert_eq!(mouse.0.get().unwrap().clicks, Clicks::LEFT);
+    // Lets go if the button means something else now.
+    players.set_profile(Profile::default()).unwrap();
+    assert_eq!(mouse.0.get(), Some(Pointing::default()));
 }

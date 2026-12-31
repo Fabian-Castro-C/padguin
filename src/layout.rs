@@ -49,6 +49,7 @@ pub fn alone(model: Model, state: &State) -> State {
             },
             right_stick: Stick::default(),
             motion: state.motion.turned(|[x, y, z]| [z, y, -x]),
+            slide: state.slide,
         },
         Model::JoyConRight => State {
             buttons: rename(state.buttons, &SIDEWAYS_RIGHT),
@@ -58,6 +59,7 @@ pub fn alone(model: Model, state: &State) -> State {
             },
             right_stick: Stick::default(),
             motion: state.motion.turned(|[x, y, z]| [-z, y, x]),
+            slide: state.slide,
         },
     }
 }
@@ -75,6 +77,7 @@ pub fn together(a: &State, b: &State) -> State {
         left_stick: add(a.left_stick, b.left_stick),
         right_stick: add(a.right_stick, b.right_stick),
         motion: b.motion,
+        slide: b.slide.or(a.slide),
     }
 }
 

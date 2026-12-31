@@ -8,7 +8,8 @@ use super::{INSTALL, Result};
 use crate::bluetooth::link;
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
-use crate::players::{Device, Grip, NewPad, Players};
+use crate::mouse::VirtualMouse;
+use crate::players::{Device, Grip, Mouse, NewPad, Players};
 use crate::profile::Profile;
 use crate::request::Request;
 use crate::settings::{self, Setting};
@@ -26,7 +27,7 @@ pub fn run() -> Result<Infallible> {
 
     let mode = settings::load();
     let mut server = Server {
-        players: Players::new(gamepads(sender.clone()), settings::load(), mode),
+        players: Players::new(gamepads(sender.clone()), mouse, settings::load(), mode),
         mode,
         radio_problem: None,
         config_problem: None,
@@ -49,6 +50,10 @@ fn gamepads(events: Sender<Event>) -> impl FnMut(NewPad) -> io::Result<Pad> {
             let _ = events.send(Event::Vibrated { pad: id, vibration });
         })
     }
+}
+
+fn mouse() -> io::Result<Mouse> {
+    Ok(Box::new(VirtualMouse::new()?))
 }
 
 struct Server {

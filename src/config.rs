@@ -9,6 +9,7 @@ use serde::{Deserialize, Deserializer};
 
 use crate::gamepad::Mode;
 use crate::games::Program;
+use crate::mouse;
 use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::{Game, Profile};
@@ -22,6 +23,7 @@ pub use watch::watch;
 struct Config {
     vibration: Percent,
     buttons: Remap,
+    mouse: mouse::Changes,
     games: BTreeMap<String, Rules>,
 }
 
@@ -33,6 +35,7 @@ struct Rules {
     mode: Option<Mode>,
     vibration: Option<Percent>,
     buttons: Remap,
+    mouse: mouse::Changes,
 }
 
 impl Config {
@@ -58,6 +61,7 @@ impl Config {
             let (key, rules) = games.find(|(key, _)| program.is_called(key))?;
             Some((program, key, rules))
         });
+        let mouse = mouse::Settings::default().with(&self.mouse);
         let Some((program, key, rules)) = chosen else {
             let game = running.iter().find(|p| p.is_game);
             return Profile {
@@ -68,6 +72,7 @@ impl Config {
                 mode: None,
                 vibration: self.vibration,
                 buttons: self.buttons.clone(),
+                mouse,
             };
         };
         Profile {
@@ -78,6 +83,7 @@ impl Config {
             mode: rules.mode,
             vibration: rules.vibration.unwrap_or(self.vibration),
             buttons: self.buttons.with(&rules.buttons),
+            mouse: mouse.with(&rules.mouse),
         }
     }
 }

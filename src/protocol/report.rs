@@ -13,6 +13,28 @@ pub struct InputReport {
     pub left_stick: (u16, u16),
     pub right_stick: (u16, u16),
     pub motion: RawMotion,
+    pub optical: Optical,
+}
+
+/// What the sensor in the rail of a Joy-Con sees. All zero if there is none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Optical {
+    /// Grows to the right and towards the user, and wraps around.
+    pub position: (u16, u16),
+    /// Higher when the picture is worse.
+    pub roughness: u16,
+    pub distance: u16,
+}
+
+impl Optical {
+    const FARTHEST: u16 = 1000;
+    const ROUGHEST: u16 = 4000;
+
+    /// Returns `None` if nothing is close enough to follow.
+    pub fn slide(&self) -> Option<(u16, u16)> {
+        let is_close = (1..Self::FARTHEST).contains(&self.distance);
+        (is_close && self.roughness < Self::ROUGHEST).then_some(self.position)
+    }
 }
 
 impl InputReport {
@@ -34,6 +56,11 @@ impl InputReport {
             motion: RawMotion {
                 accel: axes(0x30)?,
                 gyro: axes(0x36)?,
+            },
+            optical: Optical {
+                position: (u16_at(data, 0x10)?, u16_at(data, 0x12)?),
+                roughness: u16_at(data, 0x14)?,
+                distance: u16_at(data, 0x16)?,
             },
         })
     }

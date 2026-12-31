@@ -11,6 +11,7 @@ GR = "R3"
 [games.fallguys]
 mode = "xbox"
 buttons.GL = "A"
+mouse.table = false
 
 [games."Dolphin Emu"]
 vibration = 30
@@ -31,12 +32,14 @@ fn a_game_changes_only_what_it_says() {
     let usual = config.profile(&[program("/usr/bin/bash")]);
     assert_eq!((usual.vibration.get(), usual.mode), (80, None));
     assert_eq!(usual.game, None);
+    assert!(usual.mouse.table);
     assert_eq!(usual.buttons.apply(Buttons::GL), Buttons::LEFT_STICK);
 
     let game = config.profile(&[program("/usr/bin/bash"), steam("Fall Guys")]);
     assert_eq!((game.vibration.get(), game.mode), (80, Some(Mode::Xbox360)));
     assert_eq!(game.buttons.apply(Buttons::GL), Buttons::A);
     assert_eq!(game.buttons.apply(Buttons::GR), Buttons::RIGHT_STICK);
+    assert!(!game.mouse.table);
     let expected = Game {
         label: "Fall Guys".into(),
         key: Some("fallguys".into()),

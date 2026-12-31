@@ -36,3 +36,14 @@ fn later_changes_win() {
     assert_eq!(both.apply(Buttons::GL), Buttons::X);
     assert_eq!(both.apply(Buttons::GR), Buttons::B);
 }
+
+#[test]
+fn buttons_can_click() {
+    let remap = remap("GL = 'LeftClick'\nGR = 'a+rightclick'");
+    let held = Buttons::GL | Buttons::GR | Buttons::X;
+    assert_eq!(remap.apply(held), Buttons::A | Buttons::X);
+    assert_eq!(remap.clicks(held), Clicks::LEFT | Clicks::RIGHT);
+    assert_eq!(remap.clicks(Buttons::X), Clicks::default());
+    assert!(remap.has_clicks());
+    assert!(!Remap::default().has_clicks());
+}
