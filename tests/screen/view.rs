@@ -83,6 +83,10 @@ fn fits_anywhere() {
 
 /// The settings after these keys, with this in the file.
 fn settings(file: &str, keys: &[KeyCode], height: u16) -> String {
+    settings_in(file, keys, 74, height)
+}
+
+fn settings_in(file: &str, keys: &[KeyCode], width: u16, height: u16) -> String {
     let mut app = app("mode xbox\ngrip separate\nemulators blocked 26760\ngame Hades");
     app.press(KeyCode::Char('c'));
     let show = |app: &mut App| {
@@ -95,7 +99,7 @@ fn settings(file: &str, keys: &[KeyCode], height: u16) -> String {
         app.press(*key);
         show(&mut app);
     }
-    drawn(&app, 74, height)
+    drawn(&app, width, height)
 }
 
 #[test]
@@ -140,7 +144,10 @@ fn follows_the_chosen_setting_down_the_list() {
     keys.push(KeyCode::Enter);
     keys.extend("turbo".chars().map(KeyCode::Char));
     keys.push(KeyCode::Enter);
-    let text = settings("", &keys, 16);
-    assert!(text.contains("ZL: turbo█"), "{text}");
-    assert!(text.contains("no button called `turbo`"), "{text}");
+    // Also where the help would leave no room for it.
+    for width in [74, 50] {
+        let text = settings_in("", &keys, width, 18);
+        assert!(text.contains("ZL: turbo█"), "{text}");
+        assert!(text.contains("no button called `turbo`"), "{text}");
+    }
 }

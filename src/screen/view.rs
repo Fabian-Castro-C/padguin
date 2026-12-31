@@ -136,10 +136,11 @@ fn battery<'a>(power: Power) -> [Span<'a>; 3] {
     ]
 }
 
-/// What the user is writing, and below it what went wrong with that.
+/// What the user is writing, and below it what went wrong with that. The help could
+/// take the room of the second line.
 fn announcement(app: &App) -> Paragraph<'_> {
     let open = app.settings.as_ref();
-    let typed = open.and_then(|open| settings::typed(open, app.around()));
+    let typed = open.and_then(|open| settings::typed(open, app.around(), app.message.is_none()));
     let message = match &app.message {
         Some(Message::Info(text)) => Some(Line::from(text.as_str())),
         Some(Message::Error(text)) => Some(Line::from(text.as_str()).red()),

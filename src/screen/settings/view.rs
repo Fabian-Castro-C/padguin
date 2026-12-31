@@ -63,8 +63,8 @@ fn line<'a>(row: &Row, is_chosen: bool, labels: usize) -> Line<'a> {
     ])
 }
 
-/// What the user is writing, if anything.
-pub fn typed<'a>(settings: &Settings, around: Around) -> Option<Line<'a>> {
+/// What the user is writing, if anything, and maybe what can be written.
+pub fn typed<'a>(settings: &Settings, around: Around, helps: bool) -> Option<Line<'a>> {
     let text = settings.typing.as_ref()?;
     let rows = settings.rows(around);
     let row = rows.iter().find(|row| row.item == settings.selected)?;
@@ -72,6 +72,11 @@ pub fn typed<'a>(settings: &Settings, around: Around) -> Option<Line<'a>> {
         Span::from(format!("{}: ", row.label)).bold(),
         Span::from(text.clone()),
         "█".cyan(),
-        Span::from(format!("  {}", row.item.help())).dim(),
+        Span::from(if helps {
+            format!("  {}", row.item.help())
+        } else {
+            String::new()
+        })
+        .dim(),
     ]))
 }

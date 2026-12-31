@@ -3,6 +3,7 @@
 mod change;
 mod choices;
 mod document;
+mod erase;
 mod file;
 mod key;
 mod value;

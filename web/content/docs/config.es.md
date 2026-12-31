@@ -16,7 +16,7 @@ El editor es el de tu variable `$VISUAL` o `$EDITOR`. Si no tienes ninguna, el c
 
 Los cambios se aplican más o menos un segundo después de guardarlo.
 
-Todo lo de aquí se puede cambiar también desde la [ventana](@/docs/window.es.md), desde [la pantalla de la terminal](@/docs/terminal.es.md#todos-los-ajustes) o con [`padguin set`](@/docs/commands.es.md#cambiar-cualquier-ajuste), que usa los mismos nombres. Escriben en este archivo y conservan tus comentarios, pero al deshacer un ajuste borran su línea y el comentario que tiene justo arriba.
+Todo lo de aquí se puede cambiar también desde la [ventana](@/docs/window.es.md), desde [la pantalla de la terminal](@/docs/terminal.es.md#todos-los-ajustes) o con [`padguin set`](@/docs/commands.es.md#cambiar-cualquier-ajuste), que usa los mismos nombres. Escriben en este archivo y conservan tus comentarios. Al deshacer un ajuste solo borran su línea.
 
 ## Si hay un error
 

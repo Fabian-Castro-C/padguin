@@ -3,6 +3,7 @@
 use toml_edit::{DocumentMut, Item, TableLike, Value};
 
 use super::document::{assign, existing, put, table};
+use super::erase::erase;
 use super::{Config, Key};
 use crate::cemuhook::Port;
 use crate::gamepad::Mode;
@@ -46,9 +47,33 @@ impl Change {
             .map_err(|_| "config.toml has a mistake. Fix it first")?;
         let game = game.filter(|_| !self.key().is_some_and(Key::is_shared));
         let game = game.map(|game| called(&document, game).unwrap_or(game.to_string()));
-        self.write(document.as_table_mut(), game.as_deref())?;
-        let text = document.to_string();
+        let text = match self.erased(text, game.as_deref()) {
+            Some(text) => text,
+            None => {
+                self.write(document.as_table_mut(), game.as_deref())?;
+                document.to_string()
+            }
+        };
         Config::parse(&text).map(|_| text)
+    }
+
+    /// The file without the lines of what this forgets, if that is all it takes.
+    fn erased(&self, text: &str, game: Option<&str>) -> Option<String> {
+        let Self::Forget(key) = self else { return None };
+        let name = key.name();
+        let games = game.into_iter().flat_map(|game| [GAMES, game]);
+        let mut path: Vec<_> = games.chain(name.split('.')).collect();
+        match key {
+            Key::Buttons | Key::TableButtons => erase(text, &path, |_| true),
+            Key::Button(button) | Key::TableButton(button) => {
+                path.pop();
+                erase(text, &path, |name| Buttons::parse(name) == Some(*button))
+            }
+            _ => {
+                let own = path.pop()?;
+                erase(text, &path, |name| name == own)
+            }
+        }
     }
 
     /// The setting that it changes, unless it is all of them.

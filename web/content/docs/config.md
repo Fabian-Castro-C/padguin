@@ -16,7 +16,7 @@ The editor is the one in your `$VISUAL` or `$EDITOR` variable. If you have neith
 
 Changes apply about a second after you save it.
 
-You can also change everything here from the [window](@/docs/window.md), from [the screen in the terminal](@/docs/terminal.md#every-setting) or with [`padguin set`](@/docs/commands.md#change-any-setting), which uses the same names. They write in this file and keep your comments, but when you undo a setting they remove its line and the comment right above it.
+You can also change everything here from the [window](@/docs/window.md), from [the screen in the terminal](@/docs/terminal.md#every-setting) or with [`padguin set`](@/docs/commands.md#change-any-setting), which uses the same names. They write in this file and keep your comments. When you undo a setting they only remove its line.
 
 ## If there is a mistake
 
