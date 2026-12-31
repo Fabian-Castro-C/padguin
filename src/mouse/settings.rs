@@ -1,5 +1,7 @@
 //! How the user wants to move the pointer.
 
+use std::fmt;
+
 use serde::Deserialize;
 
 use super::Clicks;
@@ -78,6 +80,16 @@ impl Settings {
 impl Speed {
     pub fn get(self) -> f32 {
         self.0
+    }
+}
+
+impl fmt::Display for Gyro {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Off => f.write_str("off"),
+            Self::Always => f.write_str("always"),
+            Self::While(button) => f.write_str(&button.names().join("+")),
+        }
     }
 }
 

@@ -1,6 +1,9 @@
 //! What the file says, for a program that shows it.
 
-use super::{Config, file};
+use toml_edit::{DocumentMut, TableLike};
+
+use super::document::names;
+use super::{Config, Key, file};
 use crate::cemuhook;
 use crate::gamepad::Mode;
 use crate::games::simplify;
@@ -18,8 +21,12 @@ pub struct Choices {
     pub mouse: mouse::Settings,
     /// What some buttons do instead of their own job. For a game, only what it adds.
     pub buttons: Vec<(Buttons, String)>,
+    /// What buttons do in a game that does not say otherwise.
+    pub usual_buttons: Vec<(Buttons, String)>,
     /// The same for every game.
     pub cemuhook: cemuhook::Settings,
+    /// What the user wrote for these games. The rest is as usual.
+    pub own: Vec<Key>,
 }
 
 impl Choices {
@@ -29,11 +36,13 @@ impl Choices {
         Self::parse(&text.map_err(|e| e.to_string())?, game)
     }
 
-    fn parse(text: &str, game: Option<&str>) -> Result<Self, String> {
+    pub(super) fn parse(text: &str, game: Option<&str>) -> Result<Self, String> {
         let config = Config::parse(text)?;
         let same = |key: &&String| Some(simplify(key)) == game.map(simplify);
-        let rules = config.games.keys().find(same).map(|key| &config.games[key]);
+        let name = config.games.keys().find(same);
+        let rules = name.map(|key| &config.games[key]);
         let mouse = mouse::Settings::default().with(&config.mouse);
+        let usual_buttons = config.buttons.entries();
         Ok(Self {
             games: config.games.keys().cloned().collect(),
             mode: rules.and_then(|r| r.mode),
@@ -41,11 +50,35 @@ impl Choices {
             mouse: rules.map_or(mouse.clone(), |r| mouse.with(&r.mouse)),
             buttons: match game {
                 Some(_) => rules.map(|r| r.buttons.entries()).unwrap_or_default(),
-                None => config.buttons.entries(),
+                None => usual_buttons.clone(),
             },
+            usual_buttons,
             cemuhook: config.cemuhook,
+            own: match (game, name) {
+                (Some(_), None) => Vec::new(),
+                (_, name) => own(text, name.map(String::as_str)),
+            },
         })
     }
+
+    pub fn is_own(&self, key: Key) -> bool {
+        self.own.contains(&key)
+    }
+}
+
+fn own(text: &str, game: Option<&str>) -> Vec<Key> {
+    let Ok(document) = text.parse::<DocumentMut>() else {
+        return Vec::new();
+    };
+    let rules: Option<&dyn TableLike> = match game {
+        None => Some(document.as_table()),
+        Some(game) => document
+            .get("games")
+            .and_then(|games| games.get(game)?.as_table_like()),
+    };
+    // Names of games have more dots, so they are no key.
+    let names = rules.map(names).unwrap_or_default();
+    names.iter().filter_map(|name| Key::parse(name)).collect()
 }
 
 #[cfg(test)]

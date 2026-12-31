@@ -1,38 +1,40 @@
 //! One change to the file, for every game or for one.
 
-use toml_edit::{DocumentMut, Item, Table, TableLike, Value, value};
+use toml_edit::{DocumentMut, Item, TableLike, Value};
 
-use super::Config;
+use super::document::{assign, existing, put, table};
+use super::{Config, Key};
 use crate::cemuhook::Port;
 use crate::gamepad::Mode;
 use crate::games::simplify;
+use crate::mouse::Gyro;
 use crate::named::Named;
 use crate::percent::Percent;
 use crate::protocol::buttons::Buttons;
 
-const VIBRATION: &str = "vibration";
-const MODE: &str = "mode";
-const BUTTONS: &str = "buttons";
-const MOUSE: &str = "mouse";
-const CEMUHOOK: &str = "cemuhook";
 const GAMES: &str = "games";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Change {
-    /// Only for a game. `None` uses the same gamepad as always.
-    Mode(Option<Mode>),
+    /// Only for a game.
+    Mode(Mode),
     Vibration(Percent),
-    /// Makes a button act like others, by name. `None` gives it back its own job.
-    Button(Buttons, Option<String>),
-    ForgetButtons,
+    /// Makes a button act like others, by name.
+    Button(Buttons, String),
     Table(bool),
     TableSpeed(f32),
-    /// When turning a controller moves the pointer: "off", "always" or a button.
-    Gyro(String),
+    /// The same as [`Change::Button`] while its Joy-Con slides on a table.
+    TableButton(Buttons, String),
+    /// When turning a controller moves the pointer.
+    Gyro(Gyro),
     GyroSpeed(f32),
     /// Whether emulators can read what players do. Always for every game.
     Cemuhook(bool),
     CemuhookPort(Port),
+    /// Goes back to what it is for every game, or to what it is without the file.
+    Forget(Key),
+    /// Everything that a game has of its own.
+    ForgetGame,
 }
 
 impl Change {
@@ -42,88 +44,88 @@ impl Change {
         let mut document: DocumentMut = text
             .parse()
             .map_err(|_| "config.toml has a mistake. Fix it first")?;
-        let is_shared = matches!(self, Self::Cemuhook(_) | Self::CemuhookPort(_));
-        let rules: &mut dyn TableLike = match game.filter(|_| !is_shared) {
-            Some(game) => {
-                let games = table(document.as_table_mut(), GAMES, true)?;
-                let key = games.iter().map(|(key, _)| key.to_string());
-                let same = |key: &String| simplify(key) == simplify(game);
-                let key = key.into_iter().find(same).unwrap_or(game.to_string());
-                table(games, &key, false)?
-            }
-            None => document.as_table_mut(),
-        };
-        self.write(rules)?;
+        let game = game.filter(|_| !self.key().is_some_and(Key::is_shared));
+        let game = game.map(|game| called(&document, game).unwrap_or(game.to_string()));
+        self.write(document.as_table_mut(), game.as_deref())?;
         let text = document.to_string();
         Config::parse(&text).map(|_| text)
     }
 
-    fn write(&self, rules: &mut dyn TableLike) -> Result<(), String> {
+    /// The setting that it changes, unless it is all of them.
+    fn key(&self) -> Option<Key> {
+        Some(match self {
+            Self::Mode(_) => Key::Mode,
+            Self::Vibration(_) => Key::Vibration,
+            Self::Button(button, _) => Key::Button(*button),
+            Self::Table(_) => Key::Table,
+            Self::TableSpeed(_) => Key::TableSpeed,
+            Self::TableButton(button, _) => Key::TableButton(*button),
+            Self::Gyro(_) => Key::Gyro,
+            Self::GyroSpeed(_) => Key::GyroSpeed,
+            Self::Cemuhook(_) => Key::Cemuhook,
+            Self::CemuhookPort(_) => Key::CemuhookPort,
+            Self::Forget(key) => *key,
+            Self::ForgetGame => return None,
+        })
+    }
+
+    /// What the file says, or `None` to say nothing.
+    fn value(&self) -> Option<Value> {
         // More decimals would only show how computers store numbers.
         let short = |speed: f32| (f64::from(speed) * 100.0).round() / 100.0;
-        match self {
-            Self::Mode(Some(mode)) => put(rules, MODE, mode.name()),
-            Self::Mode(None) => drop(rules.remove(MODE)),
-            Self::Vibration(level) => put(rules, VIBRATION, i64::from(level.get())),
-            Self::Button(button, target) => {
-                let buttons = table(rules, BUTTONS, false)?;
-                let names = buttons.iter().map(|(name, _)| name.to_string());
-                let is_it = |name: &String| Buttons::parse(name) == Some(*button);
-                let mut names = names.filter(is_it).collect::<Vec<_>>().into_iter();
-                if let Some(target) = target {
-                    let own = button.names().join("+");
-                    put(buttons, &names.next().unwrap_or(own), target.as_str());
-                }
-                names.for_each(|name| drop(buttons.remove(&name)));
+        Some(match self {
+            Self::Mode(mode) => mode.name().into(),
+            Self::Vibration(level) => i64::from(level.get()).into(),
+            Self::Button(_, target) | Self::TableButton(_, target) => target.into(),
+            Self::Table(on) | Self::Cemuhook(on) => (*on).into(),
+            Self::TableSpeed(speed) | Self::GyroSpeed(speed) => short(*speed).into(),
+            Self::Gyro(when) => when.to_string().into(),
+            Self::CemuhookPort(port) => i64::from(port.get()).into(),
+            Self::Forget(_) | Self::ForgetGame => return None,
+        })
+    }
+
+    fn write(&self, root: &mut dyn TableLike, game: Option<&str>) -> Result<(), String> {
+        let games = game.map(|game| [GAMES, game]);
+        let rules = games.as_ref().map_or(&[][..], |path| &path[..]);
+        let Some(key) = self.key() else {
+            let game = game.ok_or("only a game can be forgotten")?;
+            if let Some(games) = existing(root, &[GAMES]) {
+                games.remove(game);
             }
-            Self::ForgetButtons => drop(rules.get_mut(BUTTONS).map(|buttons| {
-                if let Some(buttons) = buttons.as_table_like_mut() {
-                    buttons.clear();
-                }
-            })),
-            Self::Table(on) => put(table(rules, MOUSE, false)?, "table", *on),
-            Self::TableSpeed(speed) => {
-                put(table(rules, MOUSE, false)?, "table_speed", short(*speed))
+            return Ok(());
+        };
+        let name = key.name();
+        let mut path = [rules, &name.split('.').collect::<Vec<_>>()].concat();
+        let own = path.pop().unwrap_or_default();
+        let value = self.value();
+        let table = match value {
+            Some(_) => table(root, &path)?,
+            None => match existing(root, &path) {
+                Some(table) => table,
+                None => return Ok(()),
+            },
+        };
+        match (key, value) {
+            (Key::Button(button) | Key::TableButton(button), value) => {
+                assign(table, button, value.as_ref().and_then(Value::as_str));
             }
-            Self::Gyro(when) => put(table(rules, MOUSE, false)?, "gyro", when.as_str()),
-            Self::GyroSpeed(speed) => put(table(rules, MOUSE, false)?, "gyro_speed", short(*speed)),
-            Self::Cemuhook(on) => put(table(rules, CEMUHOOK, false)?, "enabled", *on),
-            Self::CemuhookPort(port) => put(
-                table(rules, CEMUHOOK, false)?,
-                "port",
-                i64::from(port.get()),
-            ),
+            (Key::Buttons | Key::TableButtons, _) => {
+                let buttons = table.get_mut(own).and_then(Item::as_table_like_mut);
+                buttons.into_iter().for_each(|b| b.clear());
+            }
+            (_, Some(value)) => put(table, own, value),
+            (_, None) => drop(table.remove(own)),
         }
         Ok(())
     }
 }
 
-/// Finds a table or adds it. An implicit one has no header of its own.
-fn table<'a>(
-    parent: &'a mut dyn TableLike,
-    key: &str,
-    implicit: bool,
-) -> Result<&'a mut dyn TableLike, String> {
-    let item = parent.entry(key).or_insert_with(|| {
-        let mut new = Table::new();
-        new.set_implicit(implicit);
-        Item::Table(new)
-    });
-    item.as_table_like_mut()
-        .ok_or_else(|| format!("`{key}` is not a table in config.toml"))
-}
-
-/// Changes a value but not the comment after it.
-fn put(table: &mut dyn TableLike, key: &str, new: impl Into<Value>) {
-    let mut new = value(new);
-    let old = table.get(key).and_then(Item::as_value);
-    if let (Some(new), Some(old)) = (new.as_value_mut(), old) {
-        *new.decor_mut() = old.decor().clone();
-    }
-    match table.get_mut(key) {
-        Some(item) => *item = new,
-        None => drop(table.insert(key, new)),
-    }
+/// How the user spelled the name of a game in the file.
+fn called(document: &DocumentMut, game: &str) -> Option<String> {
+    let games = document.get(GAMES)?.as_table_like()?;
+    let mut keys = games.iter().map(|(key, _)| key.to_string());
+    keys.find(|key| simplify(key) == simplify(game))
 }
 
 #[cfg(test)]

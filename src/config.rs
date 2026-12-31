@@ -2,7 +2,10 @@
 
 mod change;
 mod choices;
+mod document;
 mod file;
+mod key;
+mod value;
 mod watch;
 
 use std::collections::BTreeMap;
@@ -13,7 +16,6 @@ use crate::cemuhook;
 use crate::gamepad::Mode;
 use crate::games::Program;
 use crate::mouse;
-use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::{Game, Profile};
 use crate::remap::Remap;
@@ -21,6 +23,8 @@ use crate::remap::Remap;
 pub use change::Change;
 pub use choices::Choices;
 pub use file::{change, create, path, set_vibration};
+pub use key::Key;
+pub use value::{keys, table_buttons};
 pub use watch::watch;
 
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
@@ -37,7 +41,7 @@ struct Config {
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Rules {
-    #[serde(deserialize_with = "mode")]
+    #[serde(deserialize_with = "read_mode")]
     mode: Option<Mode>,
     vibration: Option<Percent>,
     buttons: Remap,
@@ -96,14 +100,10 @@ impl Config {
     }
 }
 
-fn mode<'de, D: Deserializer<'de>>(value: D) -> Result<Option<Mode>, D::Error> {
+fn read_mode<'de, D: Deserializer<'de>>(value: D) -> Result<Option<Mode>, D::Error> {
     let name = String::deserialize(value)?;
-    let names = || Mode::VALUES.iter().map(|(_, name)| *name);
-    let unknown = || {
-        let names: Vec<_> = names().collect();
-        serde::de::Error::custom(format!("`{name}` is not one of {}", names.join(", ")))
-    };
-    Mode::parse(&name).map(Some).ok_or_else(unknown)
+    let mode = key::mode(&name).map_err(serde::de::Error::custom)?;
+    Ok(Some(mode))
 }
 
 #[cfg(test)]

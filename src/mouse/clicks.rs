@@ -12,6 +12,7 @@ impl Clicks {
     pub const MIDDLE: Self = Self(1 << 2);
     pub const BACK: Self = Self(1 << 3);
     pub const FORWARD: Self = Self(1 << 4);
+    pub const ALL: Self = Self(0b11111);
 
     const NAMES: [(Self, &'static str); 5] = [
         (Self::LEFT, "LeftClick"),

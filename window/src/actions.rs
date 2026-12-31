@@ -5,10 +5,13 @@ use std::sync::mpsc::Sender;
 
 use slint::{ComponentHandle, Model};
 use sw2pad::cemuhook::Port;
-use sw2pad::config::Change;
+use sw2pad::config::{Change, Key};
 use sw2pad::gamepad::Mode;
+use sw2pad::mouse::Gyro;
 use sw2pad::named::Named;
 use sw2pad::percent::Percent;
+use sw2pad::protocol::buttons::Buttons;
+use sw2pad::remap;
 use sw2pad::request::Request;
 
 use crate::ui::{App, Do, State};
@@ -79,9 +82,9 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
         assign(&app, button, Some(target.to_string()))
     });
     on!(on_reset, |app, button| assign(&app, button, None));
-    on!(on_reset_all, |_app| Some(Task::Change(
-        Change::ForgetButtons
-    )));
+    on!(on_reset_all, |_app| Some(Task::Change(Change::Forget(
+        Key::Buttons
+    ))));
     on!(on_set_gamepad, |app, name| set_gamepad(&app, &name));
     on!(on_set_vibration, |_app, level| {
         Some(Task::Change(Change::Vibration(percent(level))))
@@ -93,10 +96,11 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
         Some(Task::Change(Change::TableSpeed(speed)))
     });
     on!(on_set_gyro, |app, when| {
+        let hold = app.global::<State>().get_gyro_button();
         let when = match when {
-            0 => "off".to_string(),
-            1 => app.global::<State>().get_gyro_button().to_string(),
-            _ => "always".to_string(),
+            0 => Gyro::Off,
+            1 => Gyro::While(remap::button(&hold).unwrap_or(Buttons::ZL)),
+            _ => Gyro::Always,
         };
         Some(Task::Change(Change::Gyro(when)))
     });
@@ -121,7 +125,10 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
 
 fn assign(app: &App, button: i32, target: Option<String>) -> Option<Task> {
     let button = show::configured(app, buttons::from_number(button)?);
-    Some(Task::Change(Change::Button(button, target)))
+    Some(Task::Change(match target {
+        Some(target) => Change::Button(button, target),
+        None => Change::Forget(Key::Button(button)),
+    }))
 }
 
 /// A game remembers its gamepad in its settings, and a player theirs until they leave.
@@ -130,7 +137,9 @@ fn set_gamepad(app: &App, name: &str) -> Option<Task> {
     let state = app.global::<State>();
     let mode = Mode::parse(name);
     if state.get_scope() > 0 {
-        return Some(Task::Change(Change::Mode(mode)));
+        return Some(Task::Change(
+            mode.map_or(Change::Forget(Key::Mode), Change::Mode),
+        ));
     }
     let players = state.get_players();
     let chosen = players.row_data(state.get_chosen() as usize)?;

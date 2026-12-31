@@ -11,7 +11,7 @@ use std::io;
 pub use aim::Aim;
 pub use clicks::Clicks;
 pub use device::VirtualMouse;
-pub use settings::{Changes, Gyro, Settings};
+pub use settings::{Changes, Gyro, Settings, Speed};
 pub use table::Table;
 
 /// What a mouse does from one moment to the next.

@@ -1,6 +1,7 @@
 //! Makes buttons act like other buttons, also like those of a mouse.
 
 use std::collections::BTreeMap;
+use std::fmt;
 
 use serde::Deserialize;
 
@@ -24,7 +25,7 @@ struct Target {
     clicks: Clicks,
 }
 
-const NOTHING: &str = "none";
+pub const NOTHING: &str = "none";
 
 impl Remap {
     /// The buttons of the controller that count as held.
@@ -43,17 +44,8 @@ impl Remap {
 
     /// Every button that does something else, and what, by name.
     pub fn entries(&self) -> Vec<(Buttons, String)> {
-        let name = |to: &Target| {
-            let names = to.buttons.names().into_iter().chain(to.clicks.names());
-            let names: Vec<_> = names.collect();
-            if names.is_empty() {
-                NOTHING.to_string()
-            } else {
-                names.join("+")
-            }
-        };
         let entries = self.0.iter();
-        entries.map(|(from, to)| (from.0, name(to))).collect()
+        entries.map(|(from, to)| (from.0, to.to_string())).collect()
     }
 
     /// Whether any button can click.
@@ -85,6 +77,17 @@ impl FromIterator<(Buttons, Clicks)> for Remap {
     }
 }
 
+impl fmt::Display for Target {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let names = self.buttons.names().into_iter().chain(self.clicks.names());
+        let names: Vec<_> = names.collect();
+        match names.is_empty() {
+            true => f.write_str(NOTHING),
+            false => f.write_str(&names.join("+")),
+        }
+    }
+}
+
 impl TryFrom<String> for Source {
     type Error = String;
 
@@ -108,6 +111,11 @@ impl TryFrom<String> for Target {
             Ok(all)
         })
     }
+}
+
+/// Says what a button should do the way this program does, if it is possible.
+pub fn target(names: &str) -> Result<String, String> {
+    Target::try_from(names.to_string()).map(|to| to.to_string())
 }
 
 pub fn button(name: &str) -> Result<Buttons, String> {

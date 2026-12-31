@@ -41,3 +41,22 @@ fn a_game_changes_only_what_it_says() {
     let unknown = parse(Some("Celeste"));
     assert_eq!((unknown.vibration.get(), unknown.buttons.len()), (80, 0));
 }
+
+#[test]
+fn knows_what_the_user_wrote() {
+    let button = |button| Key::Button(button);
+    let all = [
+        Key::Vibration,
+        Key::Gyro,
+        button(Buttons::GL),
+        Key::Cemuhook,
+    ];
+    assert_eq!(parse(None).own, all);
+    let fall_guys = parse(Some("fallguys"));
+    assert_eq!(fall_guys.own, [Key::Mode, Key::Table, button(Buttons::GR)]);
+    assert!(!fall_guys.is_own(Key::Vibration));
+    assert!(parse(Some("Celeste")).own.is_empty());
+    // By any name.
+    let other = Choices::parse("buttons = { l3 = 'A' }", None).unwrap();
+    assert_eq!(other.own, [button(Buttons::LEFT_STICK)]);
+}
