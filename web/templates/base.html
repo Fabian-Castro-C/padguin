@@ -10,6 +10,20 @@
 <title>{% block title %}{{ config.title }}{% endblock title %}</title>
 <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
 <meta name="color-scheme" content="light dark">
+{# What other sites show when someone shares a link. #}
+{% set here = page or section or null -%}
+{% if here -%}
+<link rel="canonical" href="{{ here.permalink }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ config.title }}">
+<meta property="og:url" content="{{ here.permalink }}">
+<meta property="og:title" content="{{ here.title }}">
+<meta property="og:description" content="{{ here.description or config.description }}">
+<meta property="og:image" content="{{ get_url(path='img/social.png') }}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+{%- endif %}
 <link rel="icon" type="image/svg+xml" href="{{ get_url(path='icon.svg') }}">
 <link rel="preload" href="{{ get_url(path='fonts/PadSans.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ get_url(path='css/base.css', cachebust=true) }}">

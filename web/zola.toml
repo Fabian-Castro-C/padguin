@@ -1,6 +1,6 @@
 base_url = "https://fabian-castro-c.github.io/padguin"
 title = "Padguin"
-description = "Use Nintendo Switch 2 controllers on Linux, as gamepads that Steam and your games already know."
+description = "Use the Switch 2 Pro Controller and Joy-Con 2 on Linux over Bluetooth, as PS5, Xbox or Switch gamepads that Steam and your games already know."
 default_language = "en"
 build_search_index = true
 minify_html = true
@@ -60,7 +60,7 @@ pad_label = "Pro Controller 2"
 
 [languages.es]
 title = "Padguin"
-description = "Usa los controles de Nintendo Switch 2 en Linux, como mandos que Steam y tus juegos ya conocen."
+description = "Usa el Pro Controller y los Joy-Con de Switch 2 en Linux por Bluetooth, como mandos de PS5, Xbox o Switch que Steam y tus juegos ya conocen."
 build_search_index = true
 
 [languages.es.search]

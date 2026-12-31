@@ -1,5 +1,5 @@
 +++
-title = "Padguin: Switch 2 controllers on Linux"
+title = "Padguin: Switch 2 controllers on Linux, over Bluetooth"
 
 [extra]
 headline = ["Your Switch\u00A02 controllers,", "on Linux"]
