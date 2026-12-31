@@ -42,7 +42,7 @@ archlinux:
 
 overrides:
   archlinux:
-    depends: [bluez, systemd, libcap, gcc-libs, fontconfig, libxkbcommon, wayland]
+    depends: [bluez, systemd, libcap, gcc-libs, fontconfig, hicolor-icon-theme, libxkbcommon, wayland]
   deb:
     depends: [bluez, systemd, udev, kmod, libcap2-bin, "libc6 (>= 2.36)", libgcc-s1, libfontconfig1, libxkbcommon0, libwayland-client0]
   rpm:

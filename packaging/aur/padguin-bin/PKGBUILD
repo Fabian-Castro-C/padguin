@@ -6,7 +6,7 @@ pkgdesc="Nintendo Switch 2 controllers on Linux, as PS5, Xbox or Switch gamepads
 arch=(x86_64)
 url="https://fabian-castro-c.github.io/padguin/"
 license=(GPL-3.0-or-later)
-depends=(bluez fontconfig gcc-libs glibc libcap libxkbcommon systemd wayland)
+depends=(bluez fontconfig gcc-libs glibc hicolor-icon-theme libcap libxkbcommon systemd wayland)
 provides=("padguin=$pkgver")
 conflicts=(padguin)
 install=padguin.install
