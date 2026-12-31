@@ -1,0 +1,77 @@
+import { Theme } from "../theme.slint";
+import { Player } from "../data.slint";
+import { Controller } from "../controller/controller.slint";
+import { Gauge } from "../parts/battery.slint";
+import { Lights } from "../parts/lights.slint";
+
+/// A player in the list, with everything about them.
+component Full inherits HorizontalLayout {
+    in property <Player> player;
+    in property <int> number;
+    in property <bool> tight;
+    padding: 12px;
+    spacing: root.tight ? 10px : 14px;
+    Controller { width: root.tight ? 60px : 88px; height: root.tight ? 58px : 76px; player: root.player; }
+    VerticalLayout {
+        alignment: center;
+        spacing: 5px;
+        Text { text: root.player.name; color: Theme.ink; font-size: 14.5px; font-weight: 600; overflow: elide; }
+        HorizontalLayout {
+            spacing: 8px;
+            Lights { number: root.number; }
+            Text { text: root.player.gamepad; color: Theme.dim; font-size: 12.5px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+        }
+        HorizontalLayout {
+            spacing: root.tight ? 7px : 10px;
+            alignment: start;
+            for battery in root.player.batteries: Gauge { battery: battery; }
+        }
+    }
+}
+
+/// For when players are next to each other. The rest is below, for the chosen one.
+component Brief inherits HorizontalLayout {
+    in property <Player> player;
+    in property <int> number;
+    padding: 8px;
+    padding-left: 10px;
+    spacing: 10px;
+    Controller { width: 54px; height: 44px; player: root.player; }
+    VerticalLayout {
+        alignment: center;
+        spacing: 6px;
+        Lights { number: root.number; }
+        Text { text: root.player.gamepad; color: Theme.dim; font-size: 12.5px; overflow: elide; }
+    }
+}
+
+/// Only what tells players apart.
+component Tiny inherits VerticalLayout {
+    in property <Player> player;
+    in property <int> number;
+    padding: 7px;
+    spacing: 4px;
+    Controller { height: 38px; player: root.player; }
+    HorizontalLayout { alignment: center; Lights { number: root.number; } }
+}
+
+/// Needs a size. Shows as much as fits.
+export component Card inherits Rectangle {
+    in property <Player> player;
+    in property <int> number;
+    in property <bool> on;
+    in property <bool> hovered;
+    /// Follows the pointer, above the others.
+    in property <bool> lifted;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: root.on || root.lifted ? Theme.blue.with-alpha(0.55) : transparent;
+    background: root.on || root.lifted ? Theme.raised : root.hovered ? Theme.line : transparent;
+    drop-shadow-blur: root.lifted ? 22px : 0;
+    drop-shadow-offset-y: root.lifted ? 8px : 0;
+    drop-shadow-color: root.lifted ? #00000070 : transparent;
+    animate background { duration: Theme.quick; }
+    if root.height >= 90px: Full { width: 100%; height: 100%; player: root.player; number: root.number; tight: root.width < 230px; }
+    if root.height < 90px && root.width >= 120px: Brief { width: 100%; height: 100%; player: root.player; number: root.number; }
+    if root.height < 90px && root.width < 120px: Tiny { width: 100%; height: 100%; player: root.player; number: root.number; }
+}

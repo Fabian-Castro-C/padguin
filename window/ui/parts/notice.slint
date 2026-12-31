@@ -1,0 +1,25 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Button } from "button.slint";
+
+/// Something that went wrong, until the user closes it.
+export component Notice inherits Rectangle {
+    height: 46px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Theme.coral.with-alpha(0.5);
+    background: Theme.panel;
+    drop-shadow-blur: 18px;
+    drop-shadow-offset-y: 4px;
+    drop-shadow-color: #00000060;
+    HorizontalLayout {
+        padding-left: 18px;
+        padding-right: 6px;
+        spacing: 14px;
+        Text { text: State.problem; color: Theme.ink; font-size: 14px; vertical-alignment: center; overflow: elide; }
+        VerticalLayout {
+            alignment: center;
+            Button { icon: @image-url("../icons/close.svg"); name: "Close"; border-width: 0; clicked => { Do.forget-problem(); } }
+        }
+    }
+}

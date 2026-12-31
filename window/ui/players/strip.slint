@@ -1,0 +1,42 @@
+import { Theme } from "../theme.slint";
+import { State } from "../data.slint";
+import { Button } from "../parts/button.slint";
+import { PlayerList } from "list.slint";
+import { Settings, Hint, Logo } from "settings.slint";
+
+/// The players above the page, for narrow windows.
+export component Strip inherits Rectangle {
+    height: 78px;
+    background: Theme.side;
+    if State.players.length == 0: Logo { x: 20px; }
+    if State.players.length > 0: PlayerList {
+        across: true;
+        x: 8px;
+        width: root.width - 68px;
+    }
+    more := Button {
+        x: root.width - self.width - 14px;
+        width: 38px;
+        icon: @image-url("../icons/more.svg");
+        name: "Settings";
+        clicked => { menu.show(); }
+    }
+    menu := PopupWindow {
+        x: root.width - self.width - 14px;
+        y: more.y + more.height + 6px;
+        width: Math.min(270px, root.width - 28px);
+        height: all.preferred-height;
+        close-policy: close-on-click-outside;
+        Rectangle {
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.line;
+            background: Theme.panel;
+            all := VerticalLayout {
+                padding: 6px;
+                Settings { }
+                Hint { }
+            }
+        }
+    }
+}

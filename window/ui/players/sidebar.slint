@@ -1,0 +1,24 @@
+import { Theme } from "../theme.slint";
+import { State } from "../data.slint";
+import { PlayerList } from "list.slint";
+import { Settings, Hint, Logo } from "settings.slint";
+
+/// The players next to the page, for wide windows.
+export component Sidebar inherits Rectangle {
+    background: Theme.side;
+    // In a low window, the wheel shows the rest.
+    Flickable {
+        interactive: false;
+        content-width: self.width;
+        content-height: Math.max(self.height, all.min-height);
+        all := VerticalLayout {
+            padding: 14px;
+            spacing: 6px;
+            HorizontalLayout { height: 44px; padding-left: 10px; Logo { } }
+            if State.players.length > 0: PlayerList { }
+            if State.players.length > 0: Hint { }
+            Rectangle { vertical-stretch: 1; }
+            Settings { }
+        }
+    }
+}

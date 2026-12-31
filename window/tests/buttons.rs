@@ -50,6 +50,17 @@ fn a_joycon_on_its_own_is_sideways() {
 }
 
 #[test]
+fn finds_the_button_to_hold() {
+    let held = |models: &[Model]| behind(&player(models), Buttons::ZL);
+    assert_eq!(held(&[Model::ProController]), Buttons::ZL);
+    assert_eq!(held(&[LEFT, RIGHT]), Buttons::ZL);
+    // Held sideways, the trigger on the left is another button.
+    assert_eq!(held(&[LEFT]), Buttons::L);
+    assert_eq!(held(&[RIGHT]), Buttons::R);
+    assert_eq!(behind(&player(&[LEFT]), Buttons::GL), Buttons::GL);
+}
+
+#[test]
 fn numbers_that_are_no_button() {
     assert_eq!(from_number(-1), None);
     assert_eq!(from_number(COUNT as i32), None);

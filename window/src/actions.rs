@@ -45,6 +45,10 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
         show::choose_player(&app, place);
         None
     });
+    on!(on_move_player, |app, from, to| {
+        let numbers = show::move_player(&app, from as usize, to as usize);
+        numbers.map(|(player, number)| Task::Ask(Request::Move(player, number)))
+    });
     on!(on_find, |_app, player, level| {
         Some(Task::Ask(Request::Find(player as usize, percent(level))))
     });

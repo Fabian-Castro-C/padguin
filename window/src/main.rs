@@ -7,6 +7,7 @@
 mod actions;
 mod buttons;
 mod look;
+mod order;
 mod pictures;
 mod show;
 mod worker;

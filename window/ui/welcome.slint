@@ -1,0 +1,44 @@
+import { Theme } from "theme.slint";
+import { State, Do, Kind } from "data.slint";
+import { Button } from "parts/button.slint";
+import { Controller } from "controller/controller.slint";
+import { Room } from "room.slint";
+
+/// Before anyone connects, or while the service is stopped.
+export component Welcome inherits VerticalLayout {
+    in property <Room> room;
+    private property <length> drawing: Math.clamp(Math.min(root.room.width * 0.8, (root.room.height - 190px) / 0.74), 110px, 420px);
+    alignment: center;
+    padding: 20px;
+    spacing: 14px;
+    if root.room.height >= 300px: Rectangle {
+        height: root.drawing * 0.78;
+        Rectangle {
+            width: root.drawing * 1.33;
+            height: self.width;
+            background: @radial-gradient(circle, Theme.glow 0%, Theme.glow.with-alpha(0) 68%);
+            opacity: 0.8;
+        }
+        Controller { width: root.drawing; height: root.drawing * 0.74; opacity: State.running ? 1 : 0.5; player: { kind: Kind.pro }; }
+    }
+    Text {
+        text: State.running ? "Press any button on your controller" : "sw2pad is stopped";
+        color: Theme.ink;
+        font-size: root.room.width < 560px ? 19px : 24px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    Text {
+        text: State.running ? "If it is new here, hold its Sync button until the lights sweep." : "Start it to use your controllers. It keeps running when you close this window.";
+        color: Theme.dim;
+        font-size: 15px;
+        horizontal-alignment: center;
+        wrap: word-wrap;
+    }
+    if !State.running: HorizontalLayout {
+        alignment: center;
+        padding-top: 6px;
+        Button { text: "Start"; filled: true; clicked => { Do.start(); } }
+    }
+}

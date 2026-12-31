@@ -1,0 +1,74 @@
+import { Picture } from "../../parts/picture.slint";
+import { Choice } from "../../parts/choice.slint";
+import { Theme } from "../../theme.slint";
+import { State, Do, Kind } from "../../data.slint";
+import { Controller } from "../../controller/controller.slint";
+import { Card, Stage, Speed, Heading, Help } from "parts.slint";
+
+/// The controller that has to be turned, as the player holds it.
+component Scene inherits Stage {
+    in property <Kind> kind;
+    private property <bool> sideways: root.kind == Kind.left || root.kind == Kind.right;
+
+    if !root.sideways: Controller {
+        y: 44 * root.unit;
+        x: (parent.width - self.width) / 2 - 24 * root.unit;
+        width: 236 * root.unit;
+        height: 176 * root.unit;
+        // In a pair only the right one aims.
+        player: { kind: root.kind == Kind.pair ? Kind.right : root.kind };
+    }
+    if root.sideways: Picture {
+        x: (parent.width - self.width) / 2 - 24 * root.unit;
+        y: 84 * root.unit;
+        width: 270 * root.unit;
+        height: 108 * root.unit;
+        name: root.kind == Kind.left ? "sideways-left" : "sideways-right";
+    }
+    Image { x: parent.width / 2 - 114 * root.unit; y: 14 * root.unit; width: 180 * root.unit; height: 36 * root.unit; source: @image-url("../../icons/turn.svg"); colorize: Theme.blue; }
+    Image { x: parent.width / 2 + 142 * root.unit; y: 92 * root.unit; width: 44 * root.unit; height: 44 * root.unit; source: @image-url("../../icons/cursor.svg"); colorize: Theme.ink; }
+}
+
+component Settings inherits VerticalLayout {
+    in property <Kind> kind;
+    padding: 20px;
+    padding-top: 6px;
+    spacing: 12px;
+    Heading { text: "Gyroscope as a mouse"; height: 24px; }
+    Help {
+        text: (root.kind == Kind.pro ? "Turn the controller in the air and the pointer follows."
+            : root.kind == Kind.pair ? "Turn the right Joy-Con in the air and the pointer follows."
+            : "Hold it sideways and turn it in the air, and the pointer follows.")
+            + " For aiming in games that only know the mouse.";
+    }
+    HorizontalLayout {
+        alignment: start;
+        Choice { options: ["Off", "While holding " + State.gyro-hold, "Always"]; chosen: State.gyro; pick(i) => { Do.set-gyro(i); } }
+    }
+    Speed { value: State.gyro-speed; opacity: State.gyro > 0 ? 1 : 0.4; changed(value) => { Do.set-gyro-speed(value); } }
+}
+
+/// Moving the pointer by turning a controller in the air. Every controller can.
+export component AimCard inherits Card {
+    in property <Kind> kind;
+    in property <length> unit;
+    /// Puts the settings next to the scene, for when it has the page for itself.
+    in property <bool> wide;
+
+    // Only what is in a layout gives the card its size.
+    VerticalLayout {
+        if !root.wide: VerticalLayout {
+            Scene { kind: root.kind; unit: root.unit; }
+            Settings { kind: root.kind; }
+        }
+        if root.wide: HorizontalLayout {
+            Scene { kind: root.kind; unit: root.unit; beside: true; width: 450 * root.unit; }
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                preferred-width: 100px;
+                Settings { kind: root.kind; }
+            }
+        }
+    }
+}

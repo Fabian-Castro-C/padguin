@@ -1,0 +1,41 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Switch } from "../parts/switch.slint";
+
+component Setting inherits HorizontalLayout {
+    in property <string> text;
+    in property <bool> on;
+    callback toggled(bool);
+    spacing: 10px;
+    Text { text: root.text; color: Theme.ink; font-size: 13.5px; vertical-alignment: center; horizontal-stretch: 1; }
+    VerticalLayout {
+        alignment: center;
+        Switch { on: root.on; name: root.text; toggled(on) => { root.toggled(on); } }
+    }
+}
+
+/// What belongs to the program and not to a player.
+export component Settings inherits VerticalLayout {
+    padding: 10px;
+    spacing: 14px;
+    Setting { text: "Start with my session"; on: State.autostart; toggled(on) => { Do.set-autostart(on); } }
+    Setting { text: "Dark theme"; on: Theme.dark; toggled(on) => { Do.set-dark(on); } }
+}
+
+export component Hint inherits HorizontalLayout {
+    padding: 10px;
+    Text {
+        text: "To add another, press any button on it. If it is new, hold Sync until its lights sweep.";
+        color: Theme.dim;
+        font-size: 13px;
+        wrap: word-wrap;
+    }
+}
+
+export component Logo inherits Text {
+    text: "sw2pad";
+    color: Theme.ink;
+    font-size: 19px;
+    font-weight: 700;
+    vertical-alignment: center;
+}

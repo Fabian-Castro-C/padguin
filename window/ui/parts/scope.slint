@@ -35,15 +35,15 @@ component Entry inherits Rectangle {
 /// Chooses whether changes are for every game or for one.
 export component Scope inherits Rectangle {
     height: 36px;
-    width: 218px;
+    // Needs a width.
     border-radius: 9px;
     border-width: 1px;
     border-color: Theme.line;
     background: touch.has-hover ? Theme.hover : Theme.raised;
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 8px;
-        spacing: 6px;
+        padding-left: root.width < 130px ? 9px : 14px;
+        padding-right: root.width < 130px ? 4px : 8px;
+        spacing: root.width < 130px ? 2px : 6px;
         Text {
             text: State.scopes[State.scope];
             color: Theme.ink;

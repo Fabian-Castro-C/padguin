@@ -46,6 +46,23 @@ pub fn configured(player: &Player, button: Buttons) -> Buttons {
     }
 }
 
+/// The other way around: which of their own buttons count as these. Those that the
+/// player lacks stay as they are.
+pub fn behind(player: &Player, wanted: Buttons) -> Buttons {
+    let all = (0..COUNT).map(|i| Buttons(1 << i));
+    let own = all.filter(|b| of(player).contains(*b));
+    let found = own.filter(|b| {
+        let name = configured(player, *b);
+        name != Buttons::default() && wanted.contains(name)
+    });
+    let found = found.fold(Buttons::default(), |all, b| all | b);
+    if found == Buttons::default() {
+        wanted
+    } else {
+        found
+    }
+}
+
 /// Short names for people.
 pub fn label(name: &str) -> String {
     let one = |name: &str| match name {

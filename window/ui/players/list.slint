@@ -1,0 +1,114 @@
+import { Theme } from "../theme.slint";
+import { State, Do } from "../data.slint";
+import { Card } from "card.slint";
+
+/// Every player, in order. Dragging one gives them another number.
+export component PlayerList inherits Rectangle {
+    /// Next to each other, and not below. The space is then shared.
+    in property <bool> across;
+    private property <int> count: State.players.length;
+    private property <length> gap: 6px;
+    private property <length> card-width: root.across ? Math.min(176px, (root.width + root.gap) / Math.max(1, root.count) - root.gap) : root.width;
+    private property <length> card-height: root.across ? 62px : 100px;
+    /// From one card to the next.
+    private property <length> step: root.gap + (root.across ? root.card-width : root.card-height);
+
+    /// The place of the one that the user drags, or below zero.
+    private property <int> dragged: -1;
+    private property <length> by;
+    /// The user let go, and it glides to its new place.
+    private property <bool> landing;
+    private property <int> target: root.dragged < 0 ? -1 : Math.clamp(root.dragged + Math.round(root.by / root.step), 0, root.count - 1);
+    private property <length> lifted-at: root.landing ? root.target * root.step : Math.clamp(root.dragged * root.step + root.by, 0px, (root.count - 1) * root.step);
+
+    /// Where a card goes while another one looks for its place.
+    pure function place(i: int) -> int {
+        return root.dragged < 0 || i == root.dragged ? i
+            : i > root.dragged && i <= root.target ? i - 1
+            : i < root.dragged && i >= root.target ? i + 1
+            : i;
+    }
+    function forget() {
+        root.dragged = -1;
+        root.landing = false;
+        root.by = 0;
+    }
+    // Someone came or left, so the places are not the same any more.
+    changed count => { root.forget(); }
+
+    height: root.across ? root.card-height : root.count * root.step - root.gap;
+
+    for player[i] in State.players: Rectangle {
+        x: root.across ? i * root.step : 0;
+        y: root.across ? 0 : i * root.step;
+        width: root.card-width;
+        height: root.card-height;
+        private property <length> aside: (root.place(i) - i) * root.step;
+        Card {
+            x: root.across ? parent.aside : 0;
+            y: root.across ? 0 : parent.aside;
+            width: 100%;
+            height: 100%;
+            visible: i != root.dragged;
+            player: player;
+            number: State.players[root.place(i)].number;
+            on: i == State.chosen;
+            hovered: touch.has-hover && root.dragged < 0;
+            // Once it lands, the list itself has the new order.
+            animate x, y { duration: root.dragged < 0 ? 0ms : 160ms; easing: ease-out; }
+        }
+        // Stays in place, so that it can tell how far the pointer went.
+        touch := TouchArea {
+            private property <length> start;
+            private property <bool> was-dragged;
+            private property <length> at: root.across ? self.absolute-position.x + self.mouse-x : self.absolute-position.y + self.mouse-y;
+            enabled: !root.landing;
+            mouse-cursor: root.dragged >= 0 ? grabbing : pointer;
+            pointer-event(event) => {
+                if (event.kind == PointerEventKind.down && event.button == PointerEventButton.left) {
+                    self.start = self.at;
+                    self.was-dragged = false;
+                } else if (event.kind == PointerEventKind.up && root.dragged == i) {
+                    root.landing = true;
+                } else if (event.kind == PointerEventKind.cancel) {
+                    root.forget();
+                }
+            }
+            moved => {
+                if (root.count > 1 && (self.was-dragged || Math.abs((self.at - self.start) / 1px) > 6)) {
+                    self.was-dragged = true;
+                    root.dragged = i;
+                    root.by = self.at - self.start;
+                }
+            }
+            clicked => {
+                if (!self.was-dragged) {
+                    Do.choose-player(i);
+                }
+            }
+        }
+        accessible-role: list-item;
+        accessible-label: player.name;
+        accessible-item-selected: i == State.chosen;
+        accessible-action-default => { Do.choose-player(i); }
+    }
+
+    if root.dragged >= 0: Card {
+        x: root.across ? root.lifted-at : 0;
+        y: root.across ? 0 : root.lifted-at;
+        width: root.card-width;
+        height: root.card-height;
+        lifted: true;
+        player: State.players[root.dragged];
+        number: State.players[root.target].number;
+        animate x, y { duration: root.landing ? 120ms : 0ms; easing: ease-out; }
+    }
+    Timer {
+        interval: 130ms;
+        running: root.landing;
+        triggered => {
+            Do.move-player(root.dragged, root.target);
+            root.forget();
+        }
+    }
+}

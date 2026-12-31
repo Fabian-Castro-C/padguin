@@ -1,0 +1,45 @@
+import { Theme } from "../../theme.slint";
+import { Slider } from "../../parts/slider.slint";
+
+export component Card inherits Rectangle {
+    horizontal-stretch: 1;
+    min-width: 300px;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.panel;
+}
+
+export component Stage inherits Rectangle {
+    in property <length> unit;
+    /// Whether what it shows is next to it, and not below.
+    in property <bool> beside;
+    height: 250 * root.unit;
+    clip: true;
+    border-top-left-radius: 15px;
+    border-top-right-radius: root.beside ? 0 : 15px;
+    border-bottom-left-radius: root.beside ? 15px : 0;
+    background: @linear-gradient(180deg, Theme.raised 0%, Theme.panel 100%);
+}
+
+export component Speed inherits HorizontalLayout {
+    in property <float> value;
+    callback changed(float);
+    spacing: 14px;
+    Text { text: "Speed"; color: Theme.ink; font-size: 14px; vertical-alignment: center; }
+    slider := Slider { name: "Speed"; low: 0.2; high: 4; step: 0.1; value: root.value; changed(value) => { root.changed(value); } }
+    Text { text: Math.round(slider.shown * 10) / 10 + "×"; color: Theme.dim; font-size: 14px; width: 34px; horizontal-alignment: right; vertical-alignment: center; }
+}
+
+export component Heading inherits Text {
+    color: Theme.ink;
+    font-size: 17px;
+    font-weight: 600;
+    vertical-alignment: center;
+}
+
+export component Help inherits Text {
+    color: Theme.dim;
+    font-size: 14px;
+    wrap: word-wrap;
+}

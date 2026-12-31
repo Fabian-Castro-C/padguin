@@ -17,4 +17,7 @@ draw dpad 300
 for gamepad in ps5 ps4 xbox xboxone; do
     draw "$gamepad" 960
 done
-draw resting 1120
+for side in left right; do
+    draw "resting-$side" 1120
+    draw "sideways-$side" 1120
+done

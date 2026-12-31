@@ -98,7 +98,10 @@ export global State {
     in property <float> table-speed: 1;
     /// Never, while a button is held, or always.
     in property <int> gyro;
+    /// As the configuration calls it.
     in property <string> gyro-button: "ZL";
+    /// Which button that is on the chosen controller.
+    in property <string> gyro-hold: "ZL";
     in property <float> gyro-speed: 1;
 }
 
@@ -113,6 +116,8 @@ export global Do {
     callback pair(int);
     callback disconnect(int);
     callback choose-player(int);
+    /// Puts the player in one place of the list in another one.
+    callback move-player(int, int);
     callback choose-scope(int);
     callback add-game(string);
     callback assign(int, string);

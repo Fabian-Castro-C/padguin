@@ -16,7 +16,7 @@ use cache::Cache;
 use shrink::Shrinker;
 
 /// Each one is at least as large as it gets on the screen.
-const PICTURES: [(&str, &[u8]); 10] = [
+const PICTURES: [(&str, &[u8]); 13] = [
     ("pro", include_bytes!("../art/pictures/pro.png")),
     ("left", include_bytes!("../art/pictures/left.png")),
     ("right", include_bytes!("../art/pictures/right.png")),
@@ -26,7 +26,22 @@ const PICTURES: [(&str, &[u8]); 10] = [
     ("ps4", include_bytes!("../art/pictures/ps4.png")),
     ("xbox", include_bytes!("../art/pictures/xbox.png")),
     ("xboxone", include_bytes!("../art/pictures/xboxone.png")),
-    ("resting", include_bytes!("../art/pictures/resting.png")),
+    (
+        "resting-left",
+        include_bytes!("../art/pictures/resting-left.png"),
+    ),
+    (
+        "resting-right",
+        include_bytes!("../art/pictures/resting-right.png"),
+    ),
+    (
+        "sideways-left",
+        include_bytes!("../art/pictures/sideways-left.png"),
+    ),
+    (
+        "sideways-right",
+        include_bytes!("../art/pictures/sideways-right.png"),
+    ),
 ];
 
 /// A name and the space for it, in pixels of the screen.

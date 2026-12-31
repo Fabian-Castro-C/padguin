@@ -1,278 +1,78 @@
 import { Theme, Scheme } from "theme.slint";
 import { State, Do, Player, Kind, Battery, Change } from "data.slint";
-import { Controller } from "controller/controller.slint";
-import { Button } from "parts/button.slint";
 import { Pictures } from "parts/picture.slint";
-import { Switch } from "parts/switch.slint";
-import { Gauge } from "parts/battery.slint";
-import { Scope } from "parts/scope.slint";
+import { Notice } from "parts/notice.slint";
+import { Sidebar } from "players/sidebar.slint";
+import { Strip } from "players/strip.slint";
+import { Header, Tabs } from "header.slint";
+import { Welcome } from "welcome.slint";
+import { Room } from "room.slint";
 import { ButtonsPage } from "pages/buttons.slint";
 import { GamepadPage } from "pages/gamepad.slint";
 import { MotionPage } from "pages/motion.slint";
 
 export { Pictures, Theme, Scheme, State, Do, Player, Kind, Battery, Change }
 
-/// The four lights of a controller, which say who is who.
-component Lights inherits HorizontalLayout {
-    in property <int> number;
-    spacing: 4px;
-    horizontal-stretch: 0;
-    for i in 4: VerticalLayout {
-        alignment: center;
-        Rectangle {
-            width: 7px;
-            height: 7px;
-            border-radius: 1.5px;
-            background: i < root.number ? Theme.green : Theme.hover;
-        }
-    }
-}
-
-component Card inherits Rectangle {
-    in property <bool> tight;
-    in property <Player> player;
-    in property <bool> on;
-    callback clicked <=> touch.clicked;
-    height: 100px;
-    border-radius: 14px;
-    border-width: 1px;
-    border-color: root.on ? Theme.blue.with-alpha(0.55) : transparent;
-    background: root.on ? Theme.raised : touch.has-hover ? Theme.line : transparent;
-    animate background { duration: Theme.quick; }
-    HorizontalLayout {
-        padding: 12px;
-        spacing: 14px;
-        Controller { width: root.tight ? 66px : 88px; height: root.tight ? 60px : 76px; player: root.player; }
-        VerticalLayout {
-            alignment: center;
-            spacing: 5px;
-            Text { text: root.player.name; color: Theme.ink; font-size: 14.5px; font-weight: 600; overflow: elide; }
-            HorizontalLayout {
-                spacing: 8px;
-                Lights { number: root.player.number; }
-                Text { text: root.player.gamepad; color: Theme.dim; font-size: 12.5px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-            }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                for battery in root.player.batteries: Gauge { battery: battery; }
-            }
-        }
-    }
-    touch := TouchArea { mouse-cursor: pointer; }
-    accessible-role: list-item;
-    accessible-label: root.player.name;
-    accessible-item-selected: root.on;
-    accessible-action-default => { touch.clicked(); }
-}
-
-component Tab inherits Rectangle {
-    in property <string> text;
-    in property <bool> on;
-    callback clicked <=> touch.clicked;
-    horizontal-stretch: 0;
-    HorizontalLayout {
-        Text {
-            text: root.text;
-            color: root.on || touch.has-hover ? Theme.ink : Theme.dim;
-            font-size: 15px;
-            font-weight: 600;
-            vertical-alignment: center;
-        }
-    }
-    Rectangle {
-        y: parent.height - self.height;
-        height: 2.5px;
-        border-radius: 1.2px;
-        background: root.on ? Theme.blue : transparent;
-        animate background { duration: Theme.quick; }
-    }
-    touch := TouchArea { mouse-cursor: pointer; }
-    accessible-role: tab;
-    accessible-label: root.text;
-    accessible-item-selected: root.on;
-    accessible-action-default => { touch.clicked(); }
-}
-
-component Setting inherits HorizontalLayout {
-    in property <string> text;
-    in property <bool> on;
-    callback toggled(bool);
-    spacing: 10px;
-    Text { text: root.text; color: Theme.ink; font-size: 13.5px; vertical-alignment: center; horizontal-stretch: 1; }
-    VerticalLayout {
-        alignment: center;
-        Switch { on: root.on; name: root.text; toggled(on) => { root.toggled(on); } }
-    }
-}
-
-component Sidebar inherits Rectangle {
-    in property <bool> tight;
-    background: Theme.side;
-    VerticalLayout {
-        padding: 14px;
-        spacing: 6px;
-        HorizontalLayout {
-            height: 44px;
-            padding-left: 10px;
-            Text { text: "sw2pad"; color: Theme.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; }
-        }
-        for player[i] in State.players: Card {
-            player: player;
-            tight: root.tight;
-            on: i == State.chosen;
-            clicked => { Do.choose-player(i); }
-        }
-        if State.players.length > 0: HorizontalLayout {
-            padding: 10px;
-            Text {
-                text: "To add another, press any button on it. If it is new, hold Sync until its lights sweep.";
-                color: Theme.dim;
-                font-size: 13px;
-                wrap: word-wrap;
-            }
-        }
-        Rectangle { vertical-stretch: 1; }
-        VerticalLayout {
-            padding: 10px;
-            spacing: 14px;
-            Setting { text: "Start with my session"; on: State.autostart; toggled(on) => { Do.set-autostart(on); } }
-            Setting { text: "Dark theme"; on: Theme.dark; toggled(on) => { Do.set-dark(on); } }
-        }
-    }
-}
-
-component Header inherits HorizontalLayout {
-    in property <Player> player;
-    height: 40px;
-    spacing: 8px;
-    Text { text: root.player.name; color: Theme.ink; font-size: 25px; font-weight: 600; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
-    VerticalLayout {
-        alignment: center;
-        HorizontalLayout {
-            spacing: 8px;
-            if !root.player.paired: Button { text: "Pair"; icon: @image-url("icons/pair.svg"); filled: true; clicked => { Do.pair(root.player.number); } }
-            Button { text: "Find"; icon: @image-url("icons/find.svg"); clicked => { Do.find(root.player.number, 100); } }
-            if root.player.kind == Kind.pair: Button { text: "Split"; icon: @image-url("icons/split.svg"); clicked => { Do.split(root.player.number); } }
-            if root.player.can-join: Button { text: "Join"; icon: @image-url("icons/join.svg"); clicked => { Do.join(root.player.number); } }
-            Button { text: "Disconnect"; icon: @image-url("icons/off.svg"); clicked => { Do.disconnect(root.player.number); } }
-        }
-    }
-}
-
-/// Before anyone connects, or while the service is stopped.
-component Welcome inherits VerticalLayout {
-    alignment: center;
-    spacing: 14px;
-    Rectangle {
-        height: 330px;
-        Rectangle {
-            width: 560px;
-            height: 560px;
-            background: @radial-gradient(circle, Theme.glow 0%, Theme.glow.with-alpha(0) 68%);
-            opacity: 0.8;
-        }
-        Controller { width: 420px; height: 311px; opacity: State.running ? 1 : 0.5; player: { kind: Kind.pro }; }
-    }
-    Text {
-        text: State.running ? "Press any button on your controller" : "sw2pad is stopped";
-        color: Theme.ink;
-        font-size: 24px;
-        font-weight: 600;
-        horizontal-alignment: center;
-    }
-    Text {
-        text: State.running ? "If it is new here, hold its Sync button until the lights sweep." : "Start it to use your controllers. It keeps running when you close this window.";
-        color: Theme.dim;
-        font-size: 15px;
-        horizontal-alignment: center;
-    }
-    if !State.running: HorizontalLayout {
-        alignment: center;
-        padding-top: 6px;
-        Button { text: "Start"; filled: true; clicked => { Do.start(); } }
-    }
-}
-
-component Notice inherits Rectangle {
-    height: 46px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: Theme.coral.with-alpha(0.5);
-    background: Theme.panel;
-    drop-shadow-blur: 18px;
-    drop-shadow-offset-y: 4px;
-    drop-shadow-color: #00000060;
-    HorizontalLayout {
-        padding-left: 18px;
-        padding-right: 6px;
-        spacing: 14px;
-        Text { text: State.problem; color: Theme.ink; font-size: 14px; vertical-alignment: center; overflow: elide; }
-        VerticalLayout {
-            alignment: center;
-            Button { icon: @image-url("icons/close.svg"); name: "Close"; border-width: 0; clicked => { Do.forget-problem(); } }
-        }
-    }
-}
-
 export component App inherits Window {
     title: "sw2pad";
     icon: @image-url("icon.svg");
     preferred-width: 1240px;
     preferred-height: 800px;
-    min-width: 940px;
-    min-height: 480px;
+    min-width: 340px;
+    min-height: 300px;
     background: Theme.back;
     default-font-family: Theme.font;
     private property <Player> player: State.players[State.chosen];
-    private property <bool> tight: root.width < 1060px;
-    private property <length> side: root.tight ? 244px : 268px;
-    /// What is left for a page, without asking the layouts.
-    private property <length> room-x: root.width - root.side - 56px;
-    private property <length> room-y: root.height - 170px;
+    /// Too narrow for the players to be next to the page.
+    private property <bool> narrow: root.width < 820px;
+    private property <length> side: root.narrow ? 0px : root.width < 1060px ? 244px : 268px;
+    private property <length> top: root.narrow ? 78px : 0px;
+    private property <length> margin: root.narrow ? 18px : 28px;
+    /// Too low to keep everything in sight. The page scrolls with what is above it.
+    private property <bool> low: root.narrow && root.height < 460px;
+    /// Worked out without asking the layouts, which would ask back.
+    private property <Room> room: {
+        width: root.width - root.side - 2 * root.margin,
+        height: root.height - root.top - (root.narrow ? 138px : 170px),
+    };
 
-    HorizontalLayout {
-        // With a position of its own, the window does not ask it for a size.
-        x: 0;
-        y: 0;
-        width: 100%;
-        height: 100%;
-        Sidebar { width: root.side; tight: root.tight; }
-        if State.players.length == 0 || !State.running: Welcome { horizontal-stretch: 1; }
+    if !root.narrow: Sidebar { x: 0; y: 0; width: root.side; height: root.height; }
+    if root.narrow: Strip { x: 0; y: 0; width: root.width; }
+    Rectangle {
+        x: root.side;
+        y: root.top;
+        width: root.width - root.side;
+        height: root.height - root.top;
+        if State.players.length == 0 || !State.running: Welcome {
+            width: 100%;
+            height: 100%;
+            room: { width: parent.width, height: parent.height };
+        }
         if State.players.length > 0 && State.running: VerticalLayout {
-            horizontal-stretch: 1;
-            padding: 18px;
-            padding-left: 28px;
-            padding-right: 28px;
-            padding-bottom: 24px;
-            spacing: 10px;
-            Header { player: root.player; }
-            HorizontalLayout {
-                height: 46px;
-                spacing: 26px;
-                Tab { text: "Buttons"; on: State.page == 0; clicked => { State.page = 0; } }
-                Tab { text: "Gamepad"; on: State.page == 1; clicked => { State.page = 1; } }
-                Tab { text: "Motion and mouse"; on: State.page == 2; clicked => { State.page = 2; } }
-                HorizontalLayout {
-                    horizontal-stretch: 1;
-                    alignment: end;
-                    spacing: 12px;
-                    Text { text: "Settings for"; color: Theme.dim; font-size: 14px; vertical-alignment: center; }
-                    VerticalLayout { alignment: center; Scope { } }
-                }
-            }
+            width: 100%;
+            height: 100%;
+            padding: root.narrow ? 12px : 18px;
+            padding-left: root.margin;
+            padding-right: root.margin;
+            padding-bottom: 0px;
+            spacing: root.narrow ? 6px : 10px;
+            if !root.low: Header { player: root.player; brief: root.narrow; }
+            Tabs { room: root.room; }
             Rectangle { height: 1px; background: Theme.line; }
-            Rectangle { height: 4px; }
             // In a low window, the wheel shows the rest.
-            view := Flickable {
+            Flickable {
                 vertical-stretch: 1;
                 interactive: false;
                 content-width: self.width;
                 content-height: Math.max(self.height, pages.min-height);
                 pages := VerticalLayout {
-                    if State.page == 0: ButtonsPage { vertical-stretch: 1; player: root.player; narrow: root.room-x < 800px; }
-                    if State.page == 1: GamepadPage { vertical-stretch: 1; room-x: root.room-x; room-y: root.room-y; }
-                    if State.page == 2: MotionPage { vertical-stretch: 1; room-x: root.room-x; room-y: root.room-y; }
+                    padding-top: 12px;
+                    padding-bottom: root.narrow ? 16px : 24px;
+                    spacing: 12px;
+                    if root.low: Header { player: root.player; brief: true; }
+                    if State.page == 0: ButtonsPage { vertical-stretch: 1; player: root.player; room: root.room; }
+                    if State.page == 1: GamepadPage { vertical-stretch: 1; room: root.room; }
+                    if State.page == 2: MotionPage { vertical-stretch: 1; kind: root.player.kind; room: root.room; }
                 }
             }
         }
@@ -280,6 +80,6 @@ export component App inherits Window {
     if State.problem != "": Notice {
         x: root.side + (root.width - root.side - self.width) / 2;
         y: root.height - self.height - 22px;
-        width: Math.min(self.preferred-width, root.width - root.side - 72px);
+        width: Math.min(self.preferred-width, root.width - root.side - 2 * root.margin);
     }
 }

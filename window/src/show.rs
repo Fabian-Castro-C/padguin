@@ -7,9 +7,10 @@ use sw2pad::mouse::Gyro;
 use sw2pad::named::Named;
 use sw2pad::protocol::advertisement;
 use sw2pad::protocol::buttons::Buttons;
-use sw2pad::status;
+use sw2pad::{remap, status};
 
 use crate::buttons;
+use crate::order::{renumber, reorder};
 use crate::ui::{App, Battery, Change, Kind, Player, State};
 use crate::worker::{Seen, partner, playing};
 
@@ -45,10 +46,7 @@ pub fn show(app: &App, seen: &Seen) {
         .iter()
         .position(|p| Some(p.number as i32) == before)
         .unwrap_or(0);
-    let shown = state.get_players();
-    let rows = players.iter().enumerate();
-    let rows = rows.map(|(i, p)| player(p, players, shown.row_data(i)));
-    fill(&shown, rows.collect());
+    show_players(&state, players);
     show_settings(&state, seen);
     SEEN.replace(seen.clone());
     if before == players.get(same).map(|p| p.number as i32) {
@@ -73,6 +71,29 @@ pub fn choose_player(app: &App, place: i32) {
         }
         show_player(&state, seen);
     });
+}
+
+/// Puts a player in another place of the list right away, before sw2pad knows. Returns
+/// their number and the one they should have.
+pub fn move_player(app: &App, from: usize, to: usize) -> Option<(usize, usize)> {
+    let state = app.global::<State>();
+    SEEN.with_borrow_mut(|seen| {
+        let players = &mut seen.status.players;
+        let numbers = (players.get(from)?.number, players.get(to)?.number);
+        if from == to {
+            return None;
+        }
+        // The same controller stays on the screen.
+        let mut order: Vec<_> = (0..players.len()).collect();
+        reorder(&mut order, from, to);
+        let chosen = state.get_chosen() as usize;
+        let chosen = order.iter().position(|&i| i == chosen);
+        renumber(players, from, to);
+        show_players(&state, players);
+        state.set_chosen(chosen.unwrap_or_default() as i32);
+        show_player(&state, seen);
+        Some(numbers)
+    })
 }
 
 /// What the configuration calls a button of the chosen player.
@@ -135,9 +156,19 @@ fn show_player(state: &State, seen: &Seen) {
         to: buttons::label(target(i)).into(),
     });
     fill(&state.get_changes(), changes.collect());
+    let hold = remap::button(&state.get_gyro_button()).unwrap_or(Buttons::ZL);
+    let hold = buttons::behind(player, hold).names().join("+");
+    state.set_gyro_hold(buttons::label(&hold).into());
     // A game without a gamepad of its own uses that of each player.
     let mode = seen.choices.mode.filter(|_| seen.game.is_some());
     state.set_gamepad(mode.unwrap_or(player.mode).name().into());
+}
+
+fn show_players(state: &State, players: &[status::Player]) {
+    let shown = state.get_players();
+    let rows = players.iter().enumerate();
+    let rows = rows.map(|(i, p)| player(p, players, shown.row_data(i)));
+    fill(&shown, rows.collect());
 }
 
 fn show_settings(state: &State, seen: &Seen) {

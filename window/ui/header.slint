@@ -1,0 +1,84 @@
+import { Theme } from "theme.slint";
+import { State, Do, Player, Kind } from "data.slint";
+import { Button } from "parts/button.slint";
+import { Gauge } from "parts/battery.slint";
+import { Scope } from "parts/scope.slint";
+import { Room } from "room.slint";
+
+/// The chosen player and what can be done with their controllers.
+export component Header inherits HorizontalLayout {
+    in property <Player> player;
+    /// Leaves only the icons, and shows the battery that the list has no space for.
+    in property <bool> brief;
+    height: root.brief ? 42px : 40px;
+    spacing: 8px;
+    VerticalLayout {
+        alignment: center;
+        spacing: 3px;
+        horizontal-stretch: 1;
+        Text { text: root.player.name; color: Theme.ink; font-size: root.brief ? 18px : 25px; font-weight: 600; overflow: elide; }
+        if root.brief: HorizontalLayout {
+            alignment: start;
+            spacing: 10px;
+            for battery in root.player.batteries: Gauge { battery: battery; }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        HorizontalLayout {
+            spacing: root.brief ? 6px : 8px;
+            if !root.player.paired: Button { text: "Pair"; icon: @image-url("icons/pair.svg"); filled: true; clicked => { Do.pair(root.player.number); } }
+            Button { text: root.brief ? "" : self.name; name: "Find"; icon: @image-url("icons/find.svg"); clicked => { Do.find(root.player.number, 100); } }
+            if root.player.kind == Kind.pair: Button { text: root.brief ? "" : self.name; name: "Split"; icon: @image-url("icons/split.svg"); clicked => { Do.split(root.player.number); } }
+            if root.player.can-join: Button { text: root.brief ? "" : self.name; name: "Join"; icon: @image-url("icons/join.svg"); clicked => { Do.join(root.player.number); } }
+            Button { text: root.brief ? "" : self.name; name: "Disconnect"; icon: @image-url("icons/off.svg"); clicked => { Do.disconnect(root.player.number); } }
+        }
+    }
+}
+
+component Tab inherits Rectangle {
+    in property <string> text;
+    in property <bool> on;
+    callback clicked <=> touch.clicked;
+    horizontal-stretch: 0;
+    HorizontalLayout {
+        Text {
+            text: root.text;
+            color: root.on || touch.has-hover ? Theme.ink : Theme.dim;
+            font-size: 15px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    Rectangle {
+        y: parent.height - self.height;
+        height: 2.5px;
+        border-radius: 1.2px;
+        background: root.on ? Theme.blue : transparent;
+        animate background { duration: Theme.quick; }
+    }
+    touch := TouchArea { mouse-cursor: pointer; }
+    accessible-role: tab;
+    accessible-label: root.text;
+    accessible-item-selected: root.on;
+    accessible-action-default => { touch.clicked(); }
+}
+
+/// Chooses the page, and for which games it is.
+export component Tabs inherits HorizontalLayout {
+    in property <Room> room;
+    /// Barely enough for the names of the pages.
+    private property <bool> tight: root.room.width < 400px;
+    height: 46px;
+    spacing: root.tight ? 14px : root.room.width < 560px ? 18px : 26px;
+    Tab { text: "Buttons"; on: State.page == 0; clicked => { State.page = 0; } }
+    Tab { text: "Gamepad"; on: State.page == 1; clicked => { State.page = 1; } }
+    Tab { text: root.room.width < 560px ? "Motion" : "Motion and mouse"; on: State.page == 2; clicked => { State.page = 2; } }
+    HorizontalLayout {
+        horizontal-stretch: 1;
+        alignment: end;
+        spacing: 12px;
+        if root.room.width >= 620px: Text { text: "Settings for"; color: Theme.dim; font-size: 14px; vertical-alignment: center; }
+        VerticalLayout { alignment: center; Scope { width: Math.clamp(root.room.width - (root.tight ? 214px : 246px), 84px, 218px); } }
+    }
+}

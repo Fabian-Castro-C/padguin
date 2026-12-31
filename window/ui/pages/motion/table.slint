@@ -1,0 +1,37 @@
+import { Picture } from "../../parts/picture.slint";
+import { Switch } from "../../parts/switch.slint";
+import { Theme } from "../../theme.slint";
+import { State, Do, Kind } from "../../data.slint";
+import { Card, Stage, Speed, Heading, Help } from "parts.slint";
+
+/// Sliding a Joy-Con on a table. Only they have the sensor for it.
+export component TableCard inherits Card {
+    in property <Kind> kind;
+    in property <length> unit;
+
+    VerticalLayout {
+        Stage {
+            unit: root.unit;
+            Rectangle { y: 206 * root.unit; height: 44 * root.unit; background: @linear-gradient(180deg, #00000038 0%, #00000000 100%); }
+            Rectangle { y: 205 * root.unit; height: 1px; background: Theme.line; }
+            Picture { x: (parent.width - self.width) / 2; y: 88 * root.unit; width: 330 * root.unit; height: 132 * root.unit; name: root.kind == Kind.left ? "resting-left" : "resting-right"; }
+            Image { x: parent.width / 2 - 222 * root.unit; y: 136 * root.unit; width: 30 * root.unit; height: 30 * root.unit; source: @image-url("../../icons/arrow-left.svg"); colorize: Theme.blue; }
+            Image { x: parent.width / 2 + 192 * root.unit; y: 136 * root.unit; width: 30 * root.unit; height: 30 * root.unit; source: @image-url("../../icons/arrow-right.svg"); colorize: Theme.blue; }
+        }
+        VerticalLayout {
+            padding: 20px;
+            padding-top: 6px;
+            spacing: 12px;
+            HorizontalLayout {
+                Heading { text: "Joy-Con as a mouse"; horizontal-stretch: 1; }
+                VerticalLayout { alignment: center; Switch { on: State.table; name: "Joy-Con as a mouse"; toggled(on) => { Do.set-table(on); } } }
+            }
+            Help {
+                text: root.kind == Kind.left ? "Stand it on a table, on its rail, and slide it. L clicks, ZL right-clicks, and the stick scrolls."
+                    : root.kind == Kind.right ? "Stand it on a table, on its rail, and slide it. R clicks, ZR right-clicks, and the stick scrolls."
+                    : "Stand either one on a table, on its rail, and slide it. L and R click, ZL and ZR right-click, and the stick scrolls.";
+            }
+            Speed { value: State.table-speed; opacity: State.table ? 1 : 0.4; changed(value) => { Do.set-table-speed(value); } }
+        }
+    }
+}
