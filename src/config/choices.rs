@@ -36,7 +36,7 @@ impl Choices {
         Self::parse(&text.map_err(|e| e.to_string())?, game)
     }
 
-    pub(super) fn parse(text: &str, game: Option<&str>) -> Result<Self, String> {
+    pub(crate) fn parse(text: &str, game: Option<&str>) -> Result<Self, String> {
         let config = Config::parse(text)?;
         let same = |key: &&String| Some(simplify(key)) == game.map(simplify);
         let name = config.games.keys().find(same);

@@ -4,6 +4,7 @@
 
 mod app;
 mod hints;
+mod settings;
 mod view;
 
 use std::io;
@@ -12,6 +13,7 @@ use std::time::Duration;
 use ratatui::DefaultTerminal;
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
+use crate::config::{self, Choices};
 use crate::request::Request;
 use crate::{commands, control, service};
 use app::{Action, App};
@@ -30,6 +32,13 @@ pub fn run() -> io::Result<()> {
 fn drive(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
     loop {
         app.refresh(control::send(&Request::Status));
+        if let Some(open) = &mut app.settings {
+            match Choices::read(open.game()) {
+                Ok(choices) => open.refresh(choices),
+                Err(problem) if app.message.is_none() => app.complain(&problem),
+                Err(_) => {}
+            }
+        }
         terminal.draw(|frame| view::draw(frame, app))?;
         if !event::poll(REFRESH_EVERY)? {
             continue;
@@ -56,6 +65,24 @@ fn drive(terminal: &mut DefaultTerminal, app: &mut App) -> io::Result<()> {
             Some(Action::Ask(request)) => {
                 if let Err(e) = control::send(&request) {
                     app.complain(&e);
+                }
+            }
+            Some(Action::Change(game, change)) => {
+                let path = config::path();
+                let result = path.and_then(|path| config::change(&path, game.as_deref(), &change));
+                if let Err(e) = result {
+                    app.complain(&e);
+                }
+            }
+            Some(Action::EditFile) => {
+                // The editor needs the terminal for itself.
+                ratatui::restore();
+                let result = commands::config::edit();
+                *terminal = ratatui::init();
+                match result {
+                    Ok(true) => {}
+                    Ok(false) => app.complain(&"set $EDITOR to open it from here"),
+                    Err(e) => app.complain(&e),
                 }
             }
             None => {}

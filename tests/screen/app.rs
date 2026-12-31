@@ -116,9 +116,12 @@ fn asks_before_doing_harm() {
 #[test]
 fn keys_do_nothing_without_players() {
     let mut app = app(&[]);
-    for c in ['m', 'M', 's', 'j', 'p'] {
+    for c in ['m', 'M', 's', 'j', 'p', 'f', 'd'] {
         assert_eq!(key(&mut app, c), None);
     }
+    // These are also for whoever comes later.
+    assert_eq!(key(&mut app, 'S'), ask(Request::Split(None)));
+    assert_eq!(key(&mut app, 'J'), ask(Request::Join(None)));
     assert_eq!(key(&mut app, 'a'), Some(Action::SetAutostart(true)));
     assert_eq!(key(&mut app, 'q'), Some(Action::Quit));
 }
@@ -171,4 +174,24 @@ fn e_opens_and_closes_the_port_for_emulators() {
         app.status.emulators = now;
         assert_eq!(key(&mut app, 'e'), ask(Request::Cemuhook(wanted)));
     }
+}
+
+#[test]
+fn finds_and_disconnects_a_player() {
+    let mut app = app(&[&[PRO], &[LEFT, RIGHT]]);
+    app.selected = 2;
+    let find = Request::Find(2, Percent::FULL);
+    assert_eq!(key(&mut app, 'f'), ask(find));
+    assert_eq!(key(&mut app, 'd'), ask(Request::Disconnect(2)));
+}
+
+#[test]
+fn settings_have_keys_of_their_own() {
+    let mut app = app(&[&[PRO]]);
+    key(&mut app, 'c');
+    assert_eq!(key(&mut app, 'x'), None);
+    assert!(app.message.is_none());
+    assert_eq!(app.press(KeyCode::Esc), None);
+    assert!(app.settings.is_none());
+    assert_eq!(app.press(KeyCode::Esc), Some(Action::Quit));
 }

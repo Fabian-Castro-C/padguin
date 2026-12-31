@@ -4,24 +4,32 @@ use std::io;
 
 use ratatui::crossterm::event::KeyCode;
 
+use super::settings::{Around, Outcome, Settings};
+use crate::config::Change;
+use crate::named::Named;
+use crate::percent::Percent;
 use crate::protocol::advertisement::Model;
 use crate::request::Request;
 use crate::status::{Emulators, Player, Status};
 
 /// Something to do outside of the screen.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Action {
     Quit,
     Stop,
     SetAutostart(bool),
     Ask(Request),
+    /// Changes the file, for every game or for one.
+    Change(Option<String>, Change),
+    EditFile,
 }
 
+#[derive(Debug, PartialEq)]
 pub enum Message {
     Info(String),
     Error(String),
     /// Waits for a yes before doing something.
-    Question(&'static str, Action),
+    Question(String, Action),
 }
 
 pub struct App {
@@ -32,6 +40,8 @@ pub struct App {
     pub joining: Option<usize>,
     pub message: Option<Message>,
     pub autostart: bool,
+    /// Open instead of the players.
+    pub settings: Option<Settings>,
 }
 
 const PAIR: &str = "It will stop waking your console until you pair it there again. Pair?";
@@ -48,6 +58,7 @@ impl App {
             joining: None,
             message: None,
             autostart,
+            settings: None,
         }
     }
 
@@ -75,15 +86,23 @@ impl App {
         if let Some(Message::Question(_, action)) = self.message.take() {
             return matches!(key, KeyCode::Char('y' | 'Y')).then_some(action);
         }
+        if self.settings.is_some() {
+            return self.set(key);
+        }
         match key {
             KeyCode::Char('q') => return Some(Action::Quit),
             KeyCode::Char('a') => return Some(Action::SetAutostart(!self.autostart)),
-            KeyCode::Char('x') => self.message = Some(Message::Question(STOP, Action::Stop)),
+            KeyCode::Char('c') => self.settings = Some(Settings::default()),
+            KeyCode::Char('x') => {
+                self.message = Some(Message::Question(STOP.into(), Action::Stop));
+            }
             KeyCode::Left | KeyCode::Right => {
                 let up = key == KeyCode::Right;
                 let level = self.status.vibration.step(up, VIBRATION_STEP);
                 return Some(Action::Ask(Request::Vibration(level)));
             }
+            KeyCode::Char('S') => return Some(Action::Ask(Request::Split(None))),
+            KeyCode::Char('J') => return Some(Action::Ask(Request::Join(None))),
             KeyCode::Char('e') => {
                 let on = self.status.emulators == Emulators::Off;
                 return Some(Action::Ask(Request::Cemuhook(on)));
@@ -100,13 +119,37 @@ impl App {
         None
     }
 
+    /// Handles the keys of the settings.
+    fn set(&mut self, key: KeyCode) -> Option<Action> {
+        let around = Around {
+            status: &self.status,
+            autostart: self.autostart,
+        };
+        match self.settings.as_mut()?.press(key, around) {
+            Outcome::Stay => {}
+            Outcome::Leave => self.settings = None,
+            Outcome::Act(action) => return Some(action),
+            Outcome::Say(message) => self.message = Some(message),
+        }
+        None
+    }
+
+    pub fn around(&self) -> Around<'_> {
+        Around {
+            status: &self.status,
+            autostart: self.autostart,
+        }
+    }
+
     /// Handles the keys that change a player.
     fn change(&mut self, key: KeyCode, player: &Player) -> Option<Action> {
         let number = player.number;
         let request = match key {
-            KeyCode::Char('m') => Request::Mode(player.mode.next(), Some(number)),
-            KeyCode::Char('M') => Request::Mode(player.mode.next(), None),
+            KeyCode::Char('m') => Request::Mode(player.mode.beside(true), Some(number)),
+            KeyCode::Char('M') => Request::Mode(player.mode.beside(true), None),
             KeyCode::Char('s') => Request::Split(Some(number)),
+            KeyCode::Char('f') => Request::Find(number, Percent::FULL),
+            KeyCode::Char('d') => Request::Disconnect(number),
             KeyCode::Char('j') => return self.join(player),
             KeyCode::Char('<') => return self.renumber(number, -1),
             KeyCode::Char('>') => return self.renumber(number, 1),
@@ -116,7 +159,7 @@ impl App {
             }
             KeyCode::Char('p') => {
                 let pair = Action::Ask(Request::Pair(Some(number)));
-                self.message = Some(Message::Question(PAIR, pair));
+                self.message = Some(Message::Question(PAIR.into(), pair));
                 return None;
             }
             _ => return None,

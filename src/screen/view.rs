@@ -8,27 +8,37 @@ use ratatui::widgets::{Block, Padding, Paragraph, Wrap};
 
 use super::app::{App, Message};
 use super::hints::{self, Hint};
+use super::settings::view as settings;
 use crate::protocol::power::{FULL, Power};
 use crate::status::{Controller, Emulators, Player};
 
 const MARGIN: u16 = 1;
-const KEYS: [Hint; 12] = [
+const HINTS: [Hint; 17] = [
     ("↑↓", "choose"),
     ("< >", "reorder"),
     ("m", "gamepad"),
-    ("M", "for all"),
+    ("M", "all"),
     ("j", "join"),
+    ("J", "all"),
     ("s", "split"),
+    ("S", "all"),
     ("p", "pair"),
+    ("f", "find"),
+    ("d", "disconnect"),
     ("←→", "vibration"),
     ("e", "emulators"),
     ("a", "autostart"),
+    ("c", "settings"),
     ("x", "stop"),
     ("q", "close"),
 ];
 
 pub fn draw(frame: &mut Frame, app: &App) {
-    let hints = hints::lines(&KEYS, frame.area().width.saturating_sub(2 * MARGIN));
+    let hints = match app.settings {
+        Some(_) => &settings::HINTS[..],
+        None => &HINTS,
+    };
+    let hints = hints::lines(hints, frame.area().width.saturating_sub(2 * MARGIN));
     let [body, message, keys] = Layout::vertical([
         Constraint::Min(5),
         Constraint::Length(2),
@@ -47,7 +57,10 @@ pub fn draw(frame: &mut Frame, app: &App) {
         .title_bottom(emulators(app.status.emulators))
         .title_bottom(Line::from(format!(" autostart {autostart} ")).right_aligned())
         .padding(Padding::uniform(1));
-    frame.render_widget(players(app).block(block), body);
+    match &app.settings {
+        Some(open) => settings::draw(frame, body, block, open, app.around()),
+        None => frame.render_widget(players(app).block(block), body),
+    }
     frame.render_widget(announcement(app), message);
     frame.render_widget(Paragraph::new(hints), keys);
 }
@@ -100,6 +113,9 @@ fn controller<'a>(controller: &Controller) -> Line<'a> {
     if let Some(power) = controller.power {
         line.extend(battery(power));
     }
+    if let Some(hz) = controller.hz {
+        line.push(format!("  {hz} Hz").dim());
+    }
     if !controller.paired {
         line.push("  not paired".yellow());
     }
@@ -120,17 +136,21 @@ fn battery<'a>(power: Power) -> [Span<'a>; 3] {
     ]
 }
 
+/// What the user is writing, and below it what went wrong with that.
 fn announcement(app: &App) -> Paragraph<'_> {
-    let line = match &app.message {
-        Some(Message::Info(text)) => Line::from(text.as_str()),
-        Some(Message::Error(text)) => Line::from(text.as_str()).red(),
-        Some(Message::Question(text, _)) => Line::from(format!("{text} (y/n)")).yellow(),
+    let open = app.settings.as_ref();
+    let typed = open.and_then(|open| settings::typed(open, app.around()));
+    let message = match &app.message {
+        Some(Message::Info(text)) => Some(Line::from(text.as_str())),
+        Some(Message::Error(text)) => Some(Line::from(text.as_str()).red()),
+        Some(Message::Question(text, _)) => Some(Line::from(format!("{text} (y/n)")).yellow()),
         None if app.joining.is_some() => {
-            Line::from("Choose the other Joy-Con and press j. Esc cancels.").yellow()
+            Some(Line::from("Choose the other Joy-Con and press j. Esc cancels.").yellow())
         }
-        None => Line::default(),
+        None => None,
     };
-    Paragraph::new(line).wrap(Wrap { trim: true })
+    let lines: Vec<Line> = typed.into_iter().chain(message).collect();
+    Paragraph::new(lines).wrap(Wrap { trim: true })
 }
 
 #[cfg(test)]

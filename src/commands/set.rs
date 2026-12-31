@@ -109,11 +109,8 @@ fn list(choices: &Choices, is_game: bool) -> String {
 }
 
 fn row(key: Key, choices: &Choices, is_game: bool) -> String {
-    let note = if is_game && !choices.is_own(key) {
-        "as always"
-    } else {
-        ""
-    };
+    let is_inherited = is_game && !choices.is_own(key) && key.value(choices).is_some();
+    let note = if is_inherited { "as always" } else { "" };
     let row = format!("{:<22}{:<14}{note}", key.name(), text(key, choices));
     row.trim_end().to_string()
 }

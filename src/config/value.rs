@@ -21,10 +21,10 @@ pub fn keys(is_game: bool) -> Vec<Key> {
     let mouse = [Key::Table, Key::TableSpeed, Key::Gyro, Key::GyroSpeed];
     let shared = [Key::Cemuhook, Key::CemuhookPort];
     one.filter(|&key| is_game || key != Key::Mode)
-        .chain(Buttons::ALL.iter().map(button))
         .chain(mouse)
-        .chain(table_buttons().map(Key::TableButton))
         .chain(shared.into_iter().filter(|_| !is_game))
+        .chain(Buttons::ALL.iter().map(button))
+        .chain(table_buttons().map(Key::TableButton))
         .collect()
 }
 

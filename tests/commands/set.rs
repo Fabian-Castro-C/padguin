@@ -41,17 +41,16 @@ fn lists_what_can_be_typed_again() {
         ..Choices::default()
     };
     let text = list(&choices, false);
-    let start =
-        "vibration             100\nbuttons.GL            LStick\nmouse.table           on\n";
+    let start = "vibration             100\nmouse.table           on\n";
     assert!(text.starts_with(start), "{text}");
-    assert!(text.contains("\nmouse.buttons.L       LeftClick\n"));
-    let end = "\ncemuhook.port         26760\n\nGames with their own settings: Fall Guys, Hades";
+    assert!(text.contains("\nbuttons.GL            LStick\nmouse.buttons.R       LeftClick\n"));
+    let end = "RightClick\n\nGames with their own settings: Fall Guys, Hades";
     assert!(text.ends_with(end), "{text}");
 
     let mut hades = choices;
     hades.own = vec![Key::Vibration];
     let text = list(&hades, true);
-    let start = "mode                  default       as always\nvibration             100\n";
+    let start = "mode                  default\nvibration             100\n";
     assert!(text.starts_with(start), "{text}");
     assert!(!text.contains("cemuhook"));
 }
