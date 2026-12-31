@@ -37,7 +37,7 @@ fn shows_players_and_batteries() {
  │     Joy-Con 2 (L)     ━━━━━━━━━ 100%                                 │
  │     Joy-Con 2 (R)     ━━━━━━━━━ 11%, charging  not paired            │
  │                                                                      │
- │   Player 2  Xbox gamepad                                             │
+ │   Player 2  Xbox 360 gamepad                                         │
  │     Pro Controller 2                                                 │
  │                                                                      │
  │                                                                      │

@@ -1,4 +1,4 @@
-//! An Xbox 360 gamepad, laid out exactly like the kernel's `xpad` driver.
+//! Xbox gamepads, laid out exactly like the kernel's `xpad` driver does.
 
 use std::io;
 
@@ -51,29 +51,56 @@ const EFFECTS: [FFEffectCode; 6] = [
 ];
 const MAX_EFFECTS: u32 = 16;
 
-const TRIGGER_MAX: i32 = 255;
 const EVENTS: usize = KEYS.len() + STICKS.len() + TRIGGERS.len() + DPAD.len();
 
 /// Kind, code and value of an input event.
 type Event = (EventType, u16, i32);
 
+/// What sets one Xbox gamepad apart from another.
+pub struct Kind {
+    name: &'static str,
+    product: u16,
+    version: u16,
+    trigger_max: i32,
+}
+
+pub const XBOX_360: Kind = Kind {
+    name: "Microsoft X-Box 360 pad",
+    product: 0x028E,
+    version: 0x0110,
+    trigger_max: 255,
+};
+pub const XBOX_ONE: Kind = Kind {
+    name: "Microsoft X-Box One S pad",
+    product: 0x02EA,
+    version: 0x0408,
+    trigger_max: 1023,
+};
+
 pub struct XboxPad {
     feedback: Feedback,
+    trigger_max: i32,
     last: [Event; EVENTS],
 }
 
 impl XboxPad {
     /// Calls `on_rumble` whenever a game changes the vibration.
-    pub fn new(on_rumble: impl Fn(Rumble) + Send + 'static) -> io::Result<Self> {
+    pub fn new(kind: &Kind, on_rumble: impl Fn(Rumble) + Send + 'static) -> io::Result<Self> {
+        let trigger_max = kind.trigger_max;
         let keys: AttributeSet<KeyCode> = KEYS.iter().map(|&(key, _)| key).collect();
         let mut builder = VirtualDevice::builder()?
-            .name("Microsoft X-Box 360 pad")
-            .input_id(InputId::new(BusType::BUS_USB, 0x045E, 0x028E, 0x0110))
+            .name(kind.name)
+            .input_id(InputId::new(
+                BusType::BUS_USB,
+                0x045E,
+                kind.product,
+                kind.version,
+            ))
             .with_keys(&keys)?
             .with_ff(&EFFECTS.iter().copied().collect::<AttributeSet<_>>())?
             .with_ff_effects_max(MAX_EFFECTS);
         let stick = AbsInfo::new(0, i16::MIN.into(), i16::MAX.into(), 16, 128, 0);
-        let trigger = AbsInfo::new(0, 0, TRIGGER_MAX, 0, 0, 0);
+        let trigger = AbsInfo::new(0, 0, trigger_max, 0, 0, 0);
         let dpad = AbsInfo::new(0, -1, 1, 0, 0, 0);
         for (axes, info) in [(&STICKS[..], stick), (&TRIGGERS, trigger), (&DPAD, dpad)] {
             for &axis in axes {
@@ -82,7 +109,8 @@ impl XboxPad {
         }
         Ok(Self {
             feedback: Feedback::new(builder.build()?, on_rumble)?,
-            last: translate(&State::default()),
+            trigger_max,
+            last: translate(&State::default(), trigger_max),
         })
     }
 }
@@ -90,7 +118,7 @@ impl XboxPad {
 impl Gamepad for XboxPad {
     /// Sends what changed since the last update, as a single event packet.
     fn update(&mut self, state: &State) -> io::Result<()> {
-        let events = translate(state);
+        let events = translate(state, self.trigger_max);
         let changed: Vec<InputEvent> = events
             .iter()
             .zip(&self.last)
@@ -105,7 +133,7 @@ impl Gamepad for XboxPad {
     }
 }
 
-fn translate(state: &State) -> [Event; EVENTS] {
+fn translate(state: &State, trigger_max: i32) -> [Event; EVENTS] {
     let held = |button| i32::from(state.buttons.contains(button));
     let axes = [
         // Linux counts down as positive.
@@ -113,8 +141,8 @@ fn translate(state: &State) -> [Event; EVENTS] {
         stick(-state.left_stick.y),
         stick(state.right_stick.x),
         stick(-state.right_stick.y),
-        held(Buttons::ZL) * TRIGGER_MAX,
-        held(Buttons::ZR) * TRIGGER_MAX,
+        held(Buttons::ZL) * trigger_max,
+        held(Buttons::ZR) * trigger_max,
         held(Buttons::RIGHT) - held(Buttons::LEFT),
         held(Buttons::DOWN) - held(Buttons::UP),
     ];

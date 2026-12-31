@@ -196,7 +196,7 @@ fn usable(mode: Mode) -> Mode {
         Ok(()) => mode,
         Err(e) => {
             println!("No {} gamepads: {e}. {INSTALL}\n", mode.label());
-            Mode::Xbox
+            Mode::Xbox360
         }
     }
 }

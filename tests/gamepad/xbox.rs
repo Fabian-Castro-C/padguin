@@ -16,7 +16,7 @@ fn pressing(buttons: &[Buttons]) -> State {
 }
 
 fn value(state: &State, kind: EventType, code: u16) -> i32 {
-    let events = translate(state);
+    let events = translate(state, 255);
     events
         .iter()
         .find(|e| e.0 == kind && e.1 == code)
@@ -90,7 +90,7 @@ fn open(pad: &XboxPad) -> Device {
 #[test]
 #[ignore = "needs access to /dev/uinput"]
 fn a_game_sees_the_events() {
-    let mut pad = XboxPad::new(|_| {}).unwrap();
+    let mut pad = XboxPad::new(&XBOX_360, |_| {}).unwrap();
     let mut game = open(&pad);
     pad.update(&pressing(&[Buttons::B, Buttons::ZR])).unwrap();
     let seen: Vec<(EventType, u16, i32)> = game
@@ -110,7 +110,10 @@ fn a_game_sees_the_events() {
 #[ignore = "needs access to /dev/uinput"]
 fn a_game_can_make_it_rumble() {
     let (sender, rumbles) = channel();
-    let pad = XboxPad::new(move |rumble| sender.send(rumble).unwrap_or_default()).unwrap();
+    let pad = XboxPad::new(&XBOX_360, move |rumble| {
+        sender.send(rumble).unwrap_or_default()
+    })
+    .unwrap();
     let mut game = open(&pad);
     let effect = |strong, weak, length| FFEffectData {
         direction: 0,

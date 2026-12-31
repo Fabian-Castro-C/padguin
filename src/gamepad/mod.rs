@@ -1,8 +1,9 @@
 //! Virtual gamepads that games see instead of the real controller.
 
-mod dualsense;
 mod effects;
 mod feedback;
+mod playstation;
+mod switch;
 mod uhid;
 mod watch;
 mod xbox;
@@ -13,6 +14,9 @@ use crate::controller::State;
 use crate::named::Named;
 use crate::protocol::vibration::Rumble;
 use crate::settings::Setting;
+use playstation::{DualSense, DualShock4, PlayStation};
+use switch::SwitchPro;
+use xbox::XboxPad;
 
 pub trait Gamepad {
     fn update(&mut self, state: &State) -> io::Result<()>;
@@ -24,22 +28,29 @@ impl Gamepad for Box<dyn Gamepad> {
     }
 }
 
-/// Which gamepad games see.
+/// Which gamepad games see. The numbers are part of the address of each gamepad,
+/// so they must not change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Mode {
     /// Has a gyroscope.
     #[default]
-    Ps5,
+    Ps5 = 0,
+    /// Has a gyroscope. For games that do not know the PS5 one.
+    Ps4 = 2,
     /// The most compatible one.
-    Xbox,
+    Xbox360 = 1,
+    XboxOne = 3,
+    /// The Pro Controller of the first Switch. Has a gyroscope, and buttons keep
+    /// their letters instead of their positions.
+    Switch = 4,
 }
 
 impl Mode {
     /// Fails if this user may not create that kind of gamepad.
     pub fn check(self) -> io::Result<()> {
         match self {
-            Self::Ps5 => uhid::open().map(drop),
-            Self::Xbox => Ok(()),
+            Self::Ps5 | Self::Ps4 | Self::Switch => uhid::open().map(drop),
+            Self::Xbox360 | Self::XboxOne => Ok(()),
         }
     }
 
@@ -53,13 +64,22 @@ impl Mode {
     pub fn label(self) -> &'static str {
         match self {
             Self::Ps5 => "PS5",
-            Self::Xbox => "Xbox",
+            Self::Ps4 => "PS4",
+            Self::Xbox360 => "Xbox 360",
+            Self::XboxOne => "Xbox One",
+            Self::Switch => "Switch",
         }
     }
 }
 
 impl Named for Mode {
-    const VALUES: &[(Self, &str)] = &[(Self::Ps5, "ps5"), (Self::Xbox, "xbox")];
+    const VALUES: &[(Self, &str)] = &[
+        (Self::Ps5, "ps5"),
+        (Self::Ps4, "ps4"),
+        (Self::Xbox360, "xbox"),
+        (Self::XboxOne, "xboxone"),
+        (Self::Switch, "switch"),
+    ];
 }
 
 impl Setting for Mode {
@@ -73,7 +93,10 @@ pub fn create(
     on_rumble: impl Fn(Rumble) + Send + 'static,
 ) -> io::Result<Box<dyn Gamepad>> {
     Ok(match mode {
-        Mode::Ps5 => Box::new(dualsense::DualSense::new(player, on_rumble)?),
-        Mode::Xbox => Box::new(xbox::XboxPad::new(on_rumble)?),
+        Mode::Ps5 => Box::new(PlayStation::<DualSense>::new(player, on_rumble)?),
+        Mode::Ps4 => Box::new(PlayStation::<DualShock4>::new(player, on_rumble)?),
+        Mode::Xbox360 => Box::new(XboxPad::new(&xbox::XBOX_360, on_rumble)?),
+        Mode::XboxOne => Box::new(XboxPad::new(&xbox::XBOX_ONE, on_rumble)?),
+        Mode::Switch => Box::new(SwitchPro::new(player, on_rumble)?),
     })
 }

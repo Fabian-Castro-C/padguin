@@ -34,7 +34,7 @@ fn a_game_changes_only_what_it_says() {
     assert_eq!(usual.buttons.apply(Buttons::GL), Buttons::LEFT_STICK);
 
     let game = config.profile(&[program("/usr/bin/bash"), steam("Fall Guys")]);
-    assert_eq!((game.vibration.get(), game.mode), (80, Some(Mode::Xbox)));
+    assert_eq!((game.vibration.get(), game.mode), (80, Some(Mode::Xbox360)));
     assert_eq!(game.buttons.apply(Buttons::GL), Buttons::A);
     assert_eq!(game.buttons.apply(Buttons::GR), Buttons::RIGHT_STICK);
     let expected = Game {
@@ -76,7 +76,11 @@ fn says_where_the_mistake_is() {
         ("vibracion = 3", 1, "vibracion"),
         ("[buttons]\nGL = 'L4'", 2, "`L4`"),
         ("[buttons]\nA = 'B'\nQ = 'A'", 3, "`Q`"),
-        ("[games.x]\nmode = 'wii'", 2, "ps5, xbox"),
+        (
+            "[games.x]\nmode = 'wii'",
+            2,
+            "ps5, ps4, xbox, xboxone, switch",
+        ),
         ("[games.x]\n\nmood = 'ps5'", 3, "mood"),
         ("vibration = ", 1, ""),
     ] {

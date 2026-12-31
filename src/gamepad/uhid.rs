@@ -6,6 +6,7 @@ use std::os::fd::AsFd;
 use std::sync::Arc;
 use std::thread;
 
+use super::Mode;
 use super::watch::{Owner, Wake, Watch};
 
 const PATH: &str = "/dev/uhid";
@@ -36,14 +37,22 @@ pub struct Identity<'a> {
 pub trait Firmware: Send + 'static {
     /// The feature report with this ID, which must be its first byte.
     fn feature(&self, id: u8) -> Option<Vec<u8>>;
-    /// Receives an output report. Its first byte is the ID.
-    fn output(&mut self, report: &[u8]);
+    /// Receives an output report. Its first byte is the ID. May answer with an
+    /// input report.
+    fn output(&mut self, report: &[u8]) -> Option<Vec<u8>>;
 }
 
 /// A device that exists until dropped.
 pub struct VirtualHid {
     file: Arc<File>,
     _owner: Owner,
+}
+
+/// An address by which the system tells gamepads apart. It stays the same for each
+/// player and kind of gamepad, so that Steam remembers their settings.
+pub fn address(mode: Mode, player: usize) -> [u8; 6] {
+    // The 2 marks it as made up rather than assigned.
+    [0x02, 0x53, 0x57, 0x32, mode as u8, player as u8]
 }
 
 /// Opens the way to create devices. Fails if this user may not.
@@ -71,10 +80,7 @@ impl VirtualHid {
 
     /// Sends an input report. Its first byte is the ID.
     pub fn send(&self, report: &[u8]) -> io::Result<()> {
-        let mut event = INPUT2.to_ne_bytes().to_vec();
-        event.extend((report.len() as u16).to_ne_bytes());
-        event.extend(report);
-        (&*self.file).write_all(&event)
+        (&*self.file).write_all(&input_event(report))
     }
 }
 
@@ -90,35 +96,52 @@ fn serve(mut file: &File, watch: &Watch, mut firmware: impl Firmware) -> io::Res
     let mut event = vec![0; EVENT_SIZE];
     while let Wake::Ready = watch.wait(None)? {
         let size = file.read(&mut event)?;
-        if let Some(reply) = answer(&event[..size], &mut firmware) {
+        for reply in answer(&event[..size], &mut firmware) {
             file.write_all(&reply)?;
         }
     }
     Ok(())
 }
 
-/// Handles one event from the kernel and returns the reply it needs, if any.
-fn answer(event: &[u8], firmware: &mut impl Firmware) -> Option<Vec<u8>> {
+/// Handles one event from the kernel and returns the events to reply with.
+fn answer(event: &[u8], firmware: &mut impl Firmware) -> Vec<Vec<u8>> {
+    try_answer(event, firmware).unwrap_or_default()
+}
+
+/// Returns `None` if the event is cut short.
+fn try_answer(event: &[u8], firmware: &mut impl Firmware) -> Option<Vec<Vec<u8>>> {
     let (kind, data) = event.split_first_chunk::<4>()?;
+    let input = |report: Vec<u8>| input_event(&report);
     match u32::from_ne_bytes(*kind) {
         OUTPUT => {
             let size = data.get(DATA_MAX..DATA_MAX + 2)?;
             let size = usize::from(u16::from_ne_bytes([size[0], size[1]]));
-            firmware.output(data.get(..size)?);
-            None
+            let report = firmware.output(data.get(..size)?);
+            Some(report.map(input).into_iter().collect())
         }
         GET_REPORT => {
             let [id @ .., number, _kind] = *data.first_chunk::<6>()?;
-            Some(feature_reply(id, firmware.feature(number)))
+            Some(vec![feature_reply(id, firmware.feature(number))])
         }
         SET_REPORT => {
             let [id @ .., _number, _kind, lo, hi] = *data.first_chunk::<8>()?;
             let size = usize::from(u16::from_ne_bytes([lo, hi]));
-            firmware.output(data.get(8..8 + size)?);
-            Some([&SET_REPORT_REPLY.to_ne_bytes()[..], &id, &[0; 2]].concat())
+            let report = firmware.output(data.get(8..8 + size)?);
+            let done = [&SET_REPORT_REPLY.to_ne_bytes()[..], &id, &[0; 2]].concat();
+            Some(
+                [Some(done), report.map(input)]
+                    .into_iter()
+                    .flatten()
+                    .collect(),
+            )
         }
         _ => None,
     }
+}
+
+fn input_event(report: &[u8]) -> Vec<u8> {
+    let size = (report.len() as u16).to_ne_bytes();
+    [&INPUT2.to_ne_bytes()[..], &size, report].concat()
 }
 
 fn feature_reply(id: [u8; 4], report: Option<Vec<u8>>) -> Vec<u8> {

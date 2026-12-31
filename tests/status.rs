@@ -22,7 +22,7 @@ fn sample() -> Status {
             },
             Player {
                 number: 3,
-                mode: Mode::Xbox,
+                mode: Mode::Xbox360,
                 joined: false,
                 controllers: vec![controller(Model::ProController, true, "unknown")],
             },
@@ -78,7 +78,7 @@ fn reads_well() {
          \x20 Playing Fall Guys with its own settings\n\
          \x20 Vibration at 80%\n\
          \x20 Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 44%, charging\n\
-         \x20 Player 3 (Xbox): Pro Controller 2"
+         \x20 Player 3 (Xbox 360): Pro Controller 2"
     );
     assert_eq!(Status::default().to_string(), "  No controllers connected");
 }

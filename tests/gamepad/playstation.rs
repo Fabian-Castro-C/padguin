@@ -5,19 +5,57 @@ use std::time::{Duration, Instant};
 use evdev::{AbsoluteAxisCode, Device, FFEffectData, FFEffectKind, FFReplay, FFTrigger, KeyCode};
 
 use super::*;
-use crate::protocol::buttons::Buttons;
-use crate::protocol::motion::Motion;
+use crate::protocol::calibration::Stick;
 
 /// Nobody has this many controllers, so it cannot be mistaken for a real one.
 const PLAYER: usize = 0xFE;
-const ADDRESS: &str = "02:53:57:32:00:fe";
+
+#[test]
+fn the_dpad_goes_clockwise() {
+    assert_eq!(buttons(Buttons::default()), 8);
+    assert_eq!(buttons(Buttons::UP), 0);
+    assert_eq!(buttons(Buttons::UP | Buttons::RIGHT), 1);
+    assert_eq!(buttons(Buttons::DOWN), 4);
+    assert_eq!(buttons(Buttons::LEFT), 6);
+    assert_eq!(buttons(Buttons::LEFT | Buttons::RIGHT), 8);
+}
+
+#[test]
+fn sticks_reach_both_ends() {
+    let state = State {
+        left_stick: Stick { x: 1.0, y: 1.0 },
+        right_stick: Stick { x: -1.0, y: -1.0 },
+        ..State::default()
+    };
+    assert_eq!(sticks(&state), [255, 0, 0, 255]);
+}
+
+#[test]
+fn motion_matches_the_calibration() {
+    let bytes = motion(&Motion {
+        gyro: [540.0, 0.0, -9999.0],
+        accel: [0.0, 1.0, 0.0],
+        clock: 0,
+    });
+    let (words, _) = bytes.as_chunks();
+    let words: Vec<i16> = words.iter().map(|&w| i16::from_le_bytes(w)).collect();
+    let g = ACCEL_PER_G;
+    assert_eq!(words, [GYRO_AT_TEST_SPEED, 0, i16::MIN, 0, g, 0]);
+}
+
+#[test]
+fn the_address_goes_backwards() {
+    let report = pairing(9, [1, 2, 3, 4, 5, 6], 16);
+    assert_eq!(report[..8], [9, 6, 5, 4, 3, 2, 1, 0]);
+    assert_eq!(report.len(), 16);
+}
 
 /// The driver creates several devices. Waits until `wanted` accepts one of ours.
-fn open(wanted: impl Fn(&Device) -> bool) -> Option<Device> {
+fn open(address: &str, wanted: impl Fn(&Device) -> bool) -> Option<Device> {
     let deadline = Instant::now() + Duration::from_secs(3);
     while Instant::now() < deadline {
         let mut ours = evdev::enumerate().map(|(_, d)| d);
-        if let Some(device) = ours.find(|d| d.unique_name() == Some(ADDRESS) && wanted(d)) {
+        if let Some(device) = ours.find(|d| d.unique_name() == Some(address) && wanted(d)) {
             return Some(device);
         }
         sleep(Duration::from_millis(50));
@@ -31,15 +69,25 @@ fn axis(device: &Device, axis: AbsoluteAxisCode) -> i32 {
 
 #[test]
 #[ignore = "needs access to /dev/uhid"]
-fn the_kernel_driver_accepts_it() {
+fn the_kernel_driver_accepts_the_ps5_one() {
+    the_kernel_driver_accepts::<DualSense>("02:53:57:32:00:fe");
+}
+
+#[test]
+#[ignore = "needs access to /dev/uhid"]
+fn the_kernel_driver_accepts_the_ps4_one() {
+    the_kernel_driver_accepts::<DualShock4>("02:53:57:32:02:fe");
+}
+
+fn the_kernel_driver_accepts<K: Kind>(address: &str) {
     let (sender, rumbles) = channel();
     let on_rumble = move |rumble| sender.send(rumble).unwrap_or_default();
-    let mut pad = DualSense::new(PLAYER, on_rumble).unwrap();
+    let mut pad = PlayStation::<K>::new(PLAYER, on_rumble).unwrap();
     let is_gamepad = |d: &Device| {
         d.supported_keys()
             .is_some_and(|keys| keys.contains(KeyCode::BTN_SOUTH))
     };
-    let mut game = open(is_gamepad).expect("the driver did not create a gamepad");
+    let mut game = open(address, is_gamepad).expect("the driver did not create a gamepad");
 
     pad.update(&State {
         buttons: Buttons::B | Buttons::ZR,
@@ -58,7 +106,7 @@ fn the_kernel_driver_accepts_it() {
 
     // Desktops may keep the sensors to themselves, so this part is optional.
     let is_sensor = |d: &Device| d.name().is_some_and(|n| n.ends_with("Motion Sensors"));
-    match open(is_sensor) {
+    match open(address, is_sensor) {
         Some(sensors) => {
             // The driver uses 1024 units per degree per second and 8192 per g.
             let pitch = axis(&sensors, AbsoluteAxisCode::ABS_RX);

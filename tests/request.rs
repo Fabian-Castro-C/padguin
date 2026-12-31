@@ -8,7 +8,7 @@ fn survives_the_trip() {
         Request::Join(Some((1, 2))),
         Request::Split(None),
         Request::Split(Some(3)),
-        Request::Mode(Mode::Xbox, None),
+        Request::Mode(Mode::Xbox360, None),
         Request::Mode(Mode::Ps5, Some(2)),
         Request::Vibration(Percent::new(70).unwrap()),
         Request::Pair(None),

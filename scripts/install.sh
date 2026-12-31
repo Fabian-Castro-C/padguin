@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Gives sw2pad the two permissions it needs, only for your user:
 #  - A small helper with CAP_NET_RAW, which opens links to controllers.
-#  - Access to /dev/uhid, to create virtual PS5 gamepads.
+#  - Access to /dev/uhid, to create virtual PlayStation and Switch gamepads.
 # Usage: sudo scripts/install.sh [--remove]
 set -euo pipefail
 

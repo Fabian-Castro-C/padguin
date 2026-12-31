@@ -179,20 +179,26 @@ fn each_player_can_have_another_gamepad() {
     let before = pads(&players);
     press(&mut players, 2, Buttons::A);
     players.rumble(before[1], Rumble { strong: 9, weak: 1 });
-    players.set_mode(Mode::Xbox, Some(2)).unwrap();
+    players.set_mode(Mode::Xbox360, Some(2)).unwrap();
     let after = pads(&players);
     assert_eq!(after[0], before[0]);
     assert_ne!(after[1], before[1]);
     // The new gamepad knows what is held, and nobody makes it vibrate yet.
     assert_eq!(held(&players, 2), Buttons::A);
     assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
-    assert!(players.set_mode(Mode::Xbox, Some(3)).is_err());
+    assert!(players.set_mode(Mode::Xbox360, Some(3)).is_err());
 
     // For everyone, including those who come later.
-    players.set_mode(Mode::Xbox, None).unwrap();
+    players.set_mode(Mode::Xbox360, None).unwrap();
     assert_eq!(pads(&players)[1], after[1]);
     let _inbox = connect(&mut players, 3, PRO);
-    assert!(players.seats.iter().flatten().all(|s| s.mode == Mode::Xbox));
+    assert!(
+        players
+            .seats
+            .iter()
+            .flatten()
+            .all(|s| s.mode == Mode::Xbox360)
+    );
 }
 
 #[test]
@@ -254,21 +260,21 @@ fn modes(players: &Players<FakePad>) -> Vec<Mode> {
 #[test]
 fn a_game_borrows_the_gamepad() {
     let (mut players, _inboxes) = with(Grip::Joined, &[PRO, PRO]);
-    players.set_mode(Mode::Xbox, Some(2)).unwrap();
-    let game = profile(Some("Game"), Some(Mode::Xbox));
+    players.set_mode(Mode::Xbox360, Some(2)).unwrap();
+    let game = profile(Some("Game"), Some(Mode::Xbox360));
     players.set_profile(game).unwrap();
     // It also applies to who arrives later.
     let _inbox = connect(&mut players, 3, PRO);
-    assert_eq!(modes(&players), [Mode::Xbox; 3]);
+    assert_eq!(modes(&players), [Mode::Xbox360; 3]);
 
     players.set_profile(Profile::default()).unwrap();
-    assert_eq!(modes(&players), [Mode::Ps5, Mode::Xbox, Mode::Ps5]);
+    assert_eq!(modes(&players), [Mode::Ps5, Mode::Xbox360, Mode::Ps5]);
 }
 
 #[test]
 fn a_player_has_the_last_word_during_a_game() {
     let (mut players, _inboxes) = with(Grip::Joined, &[PRO]);
-    let mut game = profile(Some("Game"), Some(Mode::Xbox));
+    let mut game = profile(Some("Game"), Some(Mode::Xbox360));
     players.set_profile(game.clone()).unwrap();
     players.set_mode(Mode::Ps5, Some(1)).unwrap();
     // Other changes during the same game do not take it back.
