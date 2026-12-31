@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.fabian_castro_c.sw2pad</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>sw2pad</name>
+  <summary>Use Switch 2 controllers as gamepads</summary>
+  <summary xml:lang="es">Usa los controles de Switch 2 como mandos</summary>
+  <developer id="io.github.fabian_castro_c">
+    <name>Fabian-Castro-C</name>
+  </developer>
+  <description>
+    <p>sw2pad connects Nintendo Switch 2 controllers over Bluetooth and shows games a gamepad that they already know, with vibration and motion.</p>
+    <p xml:lang="es">sw2pad conecta los controles de Nintendo Switch 2 por Bluetooth y les muestra a los juegos un mando que ya conocen, con vibración y movimiento.</p>
+    <ul>
+      <li>Works with the Pro Controller 2 and with Joy-Con 2, together or one for each player</li>
+      <li xml:lang="es">Funciona con el Pro Controller 2 y con los Joy-Con 2, juntos o uno para cada jugador</li>
+      <li>Shows a PS5, PS4, Xbox 360, Xbox One, Switch or Switch 2 gamepad</li>
+      <li xml:lang="es">Muestra un mando de PS5, PS4, Xbox 360, Xbox One, Switch o Switch 2</li>
+      <li>Changes what buttons do, for every game or for a single one</li>
+      <li xml:lang="es">Cambia lo que hacen los botones, para todos los juegos o para uno solo</li>
+      <li>Uses a Joy-Con 2 as a mouse, and sends motion to emulators</li>
+      <li xml:lang="es">Usa un Joy-Con 2 como mouse y envía el movimiento a los emuladores</li>
+    </ul>
+    <p>It is not affiliated with Nintendo, Sony, Microsoft or Valve.</p>
+    <p xml:lang="es">No tiene relación con Nintendo, Sony, Microsoft ni Valve.</p>
+  </description>
+  <launchable type="desktop-id">sw2pad.desktop</launchable>
+  <provides>
+    <binary>sw2pad</binary>
+  </provides>
+  <url type="homepage">https://fabian-castro-c.github.io/sw2pad/</url>
+  <url type="help">https://fabian-castro-c.github.io/sw2pad/docs/</url>
+  <url type="bugtracker">https://github.com/Fabian-Castro-C/sw2pad/issues</url>
+  <url type="vcs-browser">https://github.com/Fabian-Castro-C/sw2pad</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The buttons of a Pro Controller 2 and what they do</caption>
+      <caption xml:lang="es">Los botones de un Pro Controller 2 y lo que hacen</caption>
+      <image>https://fabian-castro-c.github.io/sw2pad/img/window-buttons-dark.webp</image>
+    </screenshot>
+    <screenshot>
+      <caption>The gamepad that games see</caption>
+      <caption xml:lang="es">El mando que ven los juegos</caption>
+      <image>https://fabian-castro-c.github.io/sw2pad/img/window-gamepad-dark.webp</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-31">
+      <url type="details">https://github.com/Fabian-Castro-C/sw2pad/releases/tag/v0.1.0</url>
+    </release>
+  </releases>
+</component>

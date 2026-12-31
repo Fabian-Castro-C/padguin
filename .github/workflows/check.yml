@@ -1,0 +1,44 @@
+# Checks the code on every change.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [web/**, "**.md"]
+  pull_request:
+    paths-ignore: [web/**, "**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Format
+            run: cargo fmt --all --check
+          - name: Lints
+            run: cargo clippy --locked --workspace --all-targets -- -D warnings
+          - name: Tests
+            run: cargo test --locked --workspace
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust and fontconfig
+        run: |
+          rustup toolchain install 1.101 --profile minimal --component clippy,rustfmt
+          rustup default 1.101
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends libfontconfig-dev
+      - run: ${{ matrix.run }}

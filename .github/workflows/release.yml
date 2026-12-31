@@ -1,0 +1,102 @@
+# Publishes a version: push a tag such as v0.1.0, with the same number in
+# Cargo.toml and its changes in CHANGELOG.md. Run by hand, it only makes the
+# packages and tries them.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  NFPM: 2.49.2
+  NFPM_SHA256: 494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
+
+jobs:
+  build:
+    name: Make the packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # An old Debian, so that the programs start on every newer distribution.
+    container: rust:1.101-bookworm@sha256:2c873f08f668851095c2df73442a1a3097ba696d5a3ad46b05b52b69cf6b2e19
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          grep -qx "version = \"$version\"" Cargo.toml
+          grep -q "<release version=\"$version\"" packaging/metainfo.xml
+          packaging/notes.sh "$version"
+      - name: Install fontconfig and nfpm
+        run: |
+          apt-get update -q
+          apt-get install -qy --no-install-recommends libfontconfig-dev
+          curl -sSfLo /tmp/nfpm.tar.gz "https://github.com/goreleaser/nfpm/releases/download/v$NFPM/nfpm_${NFPM}_Linux_x86_64.tar.gz"
+          echo "$NFPM_SHA256  /tmp/nfpm.tar.gz" | sha256sum --check
+          tar -xzf /tmp/nfpm.tar.gz -C /usr/local/bin nfpm
+      - run: cargo test --release --locked --workspace
+      - run: packaging/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: dist/
+          if-no-files-found: error
+
+  try:
+    name: Install it on ${{ matrix.system }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["archlinux:base", "debian:12", "debian:13", "ubuntu:24.04", "fedora:latest"]
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist/
+      - run: docker run --rm -v "$PWD:/sw2pad:ro" "$SYSTEM" sh /sw2pad/packaging/try.sh
+        env:
+          SYSTEM: ${{ matrix.system }}
+
+  publish:
+    name: Publish it
+    needs: try
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist/
+      # Lets anyone check that the packages come from this code.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packaging/notes.sh "${GITHUB_REF_NAME#v}" > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md
