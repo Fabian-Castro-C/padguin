@@ -158,3 +158,16 @@ fn the_selection_goes_along_when_players_change_places() {
     assert_eq!(key(&mut app, '<'), ask(Request::Move(2, 1)));
     assert_eq!(app.selected, 1);
 }
+
+#[test]
+fn e_opens_and_closes_the_port_for_emulators() {
+    let mut app = app(&[]);
+    for (now, wanted) in [
+        (Emulators::Off, true),
+        (Emulators::Ready(26760), false),
+        (Emulators::Blocked(26760), false),
+    ] {
+        app.status.emulators = now;
+        assert_eq!(key(&mut app, 'e'), ask(Request::Cemuhook(wanted)));
+    }
+}

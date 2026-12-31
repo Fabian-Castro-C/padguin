@@ -42,12 +42,17 @@ fn sample() -> Status {
             key: Some("fall guys".into()),
         }),
         vibration: Percent::new(80).unwrap(),
+        emulators: Emulators::Blocked(26760),
     }
 }
 
 #[test]
 fn survives_the_trip() {
-    for status in [sample(), Status::default()] {
+    let ready = Status {
+        emulators: Emulators::Ready(1024),
+        ..Status::default()
+    };
+    for status in [sample(), ready, Status::default()] {
         assert_eq!(Status::parse(&status.encode()), Some(status));
     }
     // A problem must not be able to add lines of its own.
@@ -70,6 +75,9 @@ fn rejects_nonsense() {
         "controller pro paired 9",
         "rules x",
         "vibration 101",
+        "emulators maybe",
+        "emulators ready",
+        "emulators ready 65536",
         "input 0 0 0 0 0",
         "player 1 ps5 single\ninput 0 0 0 0",
         "player 1 ps5 single\ninput 0 0 0 0 200",
@@ -86,8 +94,13 @@ fn reads_well() {
          \x20 Problem: config.toml, line 3: oops\n\
          \x20 Playing Fall Guys with its own settings\n\
          \x20 Vibration at 80%\n\
+         \x20 Emulators cannot read motion: something else is using port 26760\n\
          \x20 Player 1 (PS5): Joy-Con 2 (L) 100% + Joy-Con 2 (R) 44%, charging\n\
          \x20 Player 3 (Xbox 360): Pro Controller 2"
     );
-    assert_eq!(Status::default().to_string(), "  No controllers connected");
+    let nobody = Status {
+        emulators: Emulators::Ready(26760),
+        ..Status::default()
+    };
+    assert_eq!(nobody.to_string(), "  No controllers connected");
 }

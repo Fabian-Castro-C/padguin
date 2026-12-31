@@ -18,6 +18,36 @@ pub struct Status {
     pub problems: Vec<String>,
     pub game: Option<Game>,
     pub vibration: Percent,
+    pub emulators: Emulators,
+}
+
+/// Whether emulators can read what players do, and at which port of this computer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Emulators {
+    #[default]
+    Off,
+    Ready(u16),
+    /// Something else is using the port.
+    Blocked(u16),
+}
+
+impl Emulators {
+    fn encode(self) -> String {
+        match self {
+            Self::Off => "off".into(),
+            Self::Ready(port) => format!("ready {port}"),
+            Self::Blocked(port) => format!("blocked {port}"),
+        }
+    }
+
+    fn parse(words: &[&str]) -> Option<Self> {
+        Some(match words {
+            ["off"] => Self::Off,
+            ["ready", port] => Self::Ready(port.parse().ok()?),
+            ["blocked", port] => Self::Blocked(port.parse().ok()?),
+            _ => return None,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,7 +101,10 @@ impl Status {
     /// One line per item. The controllers follow their player.
     pub fn encode(&self) -> String {
         let one_line = |text: &str| text.replace('\n', " ");
-        let mut lines = vec![format!("vibration {}", self.vibration.get())];
+        let mut lines = vec![
+            format!("vibration {}", self.vibration.get()),
+            format!("emulators {}", self.emulators.encode()),
+        ];
         let problems = self.problems.iter().map(|p| one_line(p));
         lines.extend(problems.map(|p| format!("problem {p}")));
         if let Some(Game { label, key }) = &self.game {
@@ -108,6 +141,7 @@ impl Status {
             let words: Vec<&str> = rest.split(' ').collect();
             match (kind, &words[..]) {
                 ("vibration", [level]) => status.vibration = Percent::parse(level)?,
+                ("emulators", words) => status.emulators = Emulators::parse(words)?,
                 ("problem", _) => status.problems.push(rest.to_string()),
                 ("game", _) => {
                     status.game = Some(Game {
@@ -158,6 +192,13 @@ impl fmt::Display for Status {
         lines.extend(self.game.iter().map(|g| format!("  Playing {g}")));
         if self.vibration != Percent::FULL {
             lines.push(format!("  Vibration at {}", self.vibration));
+        }
+        match self.emulators {
+            Emulators::Ready(_) => {}
+            Emulators::Off => lines.push("  Emulators cannot read motion".into()),
+            Emulators::Blocked(port) => lines.push(format!(
+                "  Emulators cannot read motion: something else is using port {port}"
+            )),
         }
         for player in &self.players {
             let controllers: Vec<_> = player.controllers.iter().map(|c| c.to_string()).collect();

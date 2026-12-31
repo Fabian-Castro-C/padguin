@@ -1,6 +1,7 @@
 //! What the file says, for a program that shows it.
 
 use super::{Config, file};
+use crate::cemuhook;
 use crate::gamepad::Mode;
 use crate::games::simplify;
 use crate::mouse;
@@ -17,6 +18,8 @@ pub struct Choices {
     pub mouse: mouse::Settings,
     /// What some buttons do instead of their own job. For a game, only what it adds.
     pub buttons: Vec<(Buttons, String)>,
+    /// The same for every game.
+    pub cemuhook: cemuhook::Settings,
 }
 
 impl Choices {
@@ -40,6 +43,7 @@ impl Choices {
                 Some(_) => rules.map(|r| r.buttons.entries()).unwrap_or_default(),
                 None => config.buttons.entries(),
             },
+            cemuhook: config.cemuhook,
         })
     }
 }

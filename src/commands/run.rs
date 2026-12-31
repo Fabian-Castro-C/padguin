@@ -7,6 +7,7 @@ use std::sync::mpsc::{Sender, channel};
 use super::{INSTALL, Result};
 use crate::bluetooth::link;
 use crate::cemuhook::{self, Cemuhook};
+use crate::config::Change;
 use crate::event::Event;
 use crate::gamepad::{self, Gamepad, Mode};
 use crate::mouse::VirtualMouse;
@@ -14,7 +15,7 @@ use crate::players::{Device, Grip, Mouse, NewPad, Players};
 use crate::profile::Profile;
 use crate::request::Request;
 use crate::settings::{self, Setting};
-use crate::status::Status;
+use crate::status::{Emulators, Status};
 use crate::{config, control, radio};
 
 pub fn run() -> Result<Infallible> {
@@ -33,6 +34,7 @@ pub fn run() -> Result<Infallible> {
         players: Players::new(create, mouse, settings::load(), mode),
         mode,
         cemuhook,
+        cemuhook_settings: cemuhook::Settings::default(),
         cemuhook_problem: None,
         radio_problem: None,
         config_problem: None,
@@ -70,6 +72,7 @@ struct Server {
     /// What the user wants for new players.
     mode: Mode,
     cemuhook: Cemuhook,
+    cemuhook_settings: cemuhook::Settings,
     cemuhook_problem: Option<String>,
     radio_problem: Option<String>,
     config_problem: Option<String>,
@@ -162,6 +165,14 @@ impl Server {
                 config::set_vibration(&config::path()?, key, level)?;
                 players.set_vibration(level)
             }
+            Request::Cemuhook(enabled) => {
+                config::change(&config::path()?, None, &Change::Cemuhook(enabled))?;
+                self.configure_cemuhook(cemuhook::Settings {
+                    enabled,
+                    ..self.cemuhook_settings
+                });
+                Ok(())
+            }
             // Without the helper, a paired controller may ignore this computer and
             // would no longer wake its console either.
             Request::Pair(_) if !link::helper_is_installed() => Err(io::Error::other(format!(
@@ -203,7 +214,17 @@ impl Server {
         {
             println!("{problem}");
         }
+        self.cemuhook_settings = settings;
         self.cemuhook_problem = problem;
+    }
+
+    fn emulators(&self) -> Emulators {
+        let cemuhook::Settings { enabled, port } = self.cemuhook_settings;
+        match self.cemuhook_problem {
+            _ if !enabled => Emulators::Off,
+            Some(_) => Emulators::Blocked(port.get()),
+            None => Emulators::Ready(port.get()),
+        }
     }
 
     fn status(&self) -> Status {
@@ -216,6 +237,7 @@ impl Server {
                 .collect(),
             game: self.players.profile().game.clone(),
             vibration: self.players.profile().vibration,
+            emulators: self.emulators(),
         }
     }
 

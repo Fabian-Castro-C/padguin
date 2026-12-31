@@ -8,17 +8,18 @@ use ratatui::widgets::{Block, Padding, Paragraph, Wrap};
 
 use super::app::{App, Message};
 use crate::protocol::power::{FULL, Power};
-use crate::status::{Controller, Player};
+use crate::status::{Controller, Emulators, Player};
 
-const KEYS: [(&str, &str); 11] = [
+const KEYS: [(&str, &str); 12] = [
     ("↑↓", "choose"),
     ("< >", "reorder"),
     ("m", "gamepad"),
-    ("M", "gamepad for all"),
+    ("M", "for all"),
     ("j", "join"),
     ("s", "split"),
     ("p", "pair"),
     ("←→", "vibration"),
+    ("e", "emulators"),
     ("a", "autostart"),
     ("x", "stop"),
     ("q", "close"),
@@ -40,11 +41,20 @@ pub fn draw(frame: &mut Frame, app: &App) {
         .title(" sw2pad ".bold())
         .title(Line::from(game.collect::<String>()).right_aligned())
         .title_bottom(format!(" vibration {} ", app.status.vibration))
+        .title_bottom(emulators(app.status.emulators))
         .title_bottom(Line::from(format!(" autostart {autostart} ")).right_aligned())
         .padding(Padding::uniform(1));
     frame.render_widget(players(app).block(block), body);
     frame.render_widget(announcement(app), message);
     draw_keys(frame, keys);
+}
+
+fn emulators<'a>(emulators: Emulators) -> Line<'a> {
+    match emulators {
+        Emulators::Off => " emulators off ".into(),
+        Emulators::Ready(_) => " emulators on ".into(),
+        Emulators::Blocked(port) => Line::from(format!(" emulators: port {port} in use ")).red(),
+    }
 }
 
 fn players(app: &App) -> Paragraph<'_> {

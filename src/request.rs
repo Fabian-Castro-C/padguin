@@ -15,6 +15,8 @@ pub enum Request {
     Move(usize, usize),
     Mode(Mode, Option<usize>),
     Vibration(Percent),
+    /// Whether emulators can read what players do.
+    Cemuhook(bool),
     /// Makes controllers call this computer when a button wakes them.
     Pair(Option<usize>),
     /// Makes the controllers of a player vibrate for a moment, this hard.
@@ -35,6 +37,8 @@ impl Request {
             ["mode", mode] => Self::Mode(Mode::parse(mode)?, None),
             ["mode", mode, player] => Self::Mode(Mode::parse(mode)?, Some(number(player)?)),
             ["vibration", level] => Self::Vibration(Percent::parse(level)?),
+            ["cemuhook", "on"] => Self::Cemuhook(true),
+            ["cemuhook", "off"] => Self::Cemuhook(false),
             ["pair"] => Self::Pair(None),
             ["pair", player] => Self::Pair(Some(number(player)?)),
             ["find", player] => Self::Find(number(player)?, Percent::FULL),
@@ -58,6 +62,8 @@ impl Request {
             Self::Move(player, number) => format!("move {player} {number}"),
             Self::Mode(mode, player) => with(&format!("mode {}", mode.name()), player),
             Self::Vibration(level) => format!("vibration {}", level.get()),
+            Self::Cemuhook(true) => "cemuhook on".into(),
+            Self::Cemuhook(false) => "cemuhook off".into(),
             Self::Pair(player) => with("pair", player),
             Self::Find(player, level) => format!("find {player} {}", level.get()),
             Self::Disconnect(player) => format!("disconnect {player}"),

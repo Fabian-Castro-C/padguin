@@ -3,6 +3,7 @@
 use toml_edit::{DocumentMut, Item, Table, TableLike, Value, value};
 
 use super::Config;
+use crate::cemuhook::Port;
 use crate::gamepad::Mode;
 use crate::games::simplify;
 use crate::named::Named;
@@ -13,6 +14,7 @@ const VIBRATION: &str = "vibration";
 const MODE: &str = "mode";
 const BUTTONS: &str = "buttons";
 const MOUSE: &str = "mouse";
+const CEMUHOOK: &str = "cemuhook";
 const GAMES: &str = "games";
 
 #[derive(Debug, Clone, PartialEq)]
@@ -28,6 +30,9 @@ pub enum Change {
     /// When turning a controller moves the pointer: "off", "always" or a button.
     Gyro(String),
     GyroSpeed(f32),
+    /// Whether emulators can read what players do. Always for every game.
+    Cemuhook(bool),
+    CemuhookPort(Port),
 }
 
 impl Change {
@@ -37,7 +42,8 @@ impl Change {
         let mut document: DocumentMut = text
             .parse()
             .map_err(|_| "config.toml has a mistake. Fix it first")?;
-        let rules: &mut dyn TableLike = match game {
+        let is_shared = matches!(self, Self::Cemuhook(_) | Self::CemuhookPort(_));
+        let rules: &mut dyn TableLike = match game.filter(|_| !is_shared) {
             Some(game) => {
                 let games = table(document.as_table_mut(), GAMES, true)?;
                 let key = games.iter().map(|(key, _)| key.to_string());
@@ -81,6 +87,12 @@ impl Change {
             }
             Self::Gyro(when) => put(table(rules, MOUSE, false)?, "gyro", when.as_str()),
             Self::GyroSpeed(speed) => put(table(rules, MOUSE, false)?, "gyro_speed", short(*speed)),
+            Self::Cemuhook(on) => put(table(rules, CEMUHOOK, false)?, "enabled", *on),
+            Self::CemuhookPort(port) => put(
+                table(rules, CEMUHOOK, false)?,
+                "port",
+                i64::from(port.get()),
+            ),
         }
         Ok(())
     }

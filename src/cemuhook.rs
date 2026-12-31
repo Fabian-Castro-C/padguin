@@ -26,7 +26,7 @@ use crate::gamepad::Gamepad;
 use crate::players::NewPad;
 use desk::Desk;
 use server::Server;
-pub use settings::Settings;
+pub use settings::{Port, Settings};
 use shared::Shared;
 
 /// How many players the protocol has room for.

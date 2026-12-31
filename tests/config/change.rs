@@ -63,6 +63,19 @@ fn finds_a_game_by_any_spelling() {
 }
 
 #[test]
+fn emulators_are_never_for_one_game() {
+    let port = "26761".parse().unwrap();
+    for game in [None, Some("Fall Guys")] {
+        let off = apply(Change::Cemuhook(false), game);
+        let both = Change::CemuhookPort(port).apply(&off, game).unwrap();
+        let config = Config::parse(&both).unwrap();
+        assert!(!config.cemuhook.enabled);
+        assert_eq!(config.cemuhook.port, port);
+        assert!(both.starts_with(FILE), "{both}");
+    }
+}
+
+#[test]
 fn never_writes_a_file_that_does_not_work() {
     assert!(
         Change::Table(true)

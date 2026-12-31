@@ -14,6 +14,14 @@ fn works_unless_told_otherwise() {
 }
 
 #[test]
+fn reads_what_someone_types() {
+    assert_eq!(" 26761 ".parse::<Port>().unwrap().get(), 26761);
+    for bad in ["", "abc", "80", "65536", "99999999999999999999"] {
+        assert!(bad.parse::<Port>().is_err(), "{bad}");
+    }
+}
+
+#[test]
 fn explains_mistakes() {
     for (text, expected) in [
         ("port = 80", "from 1024 to 65535"),

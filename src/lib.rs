@@ -5,7 +5,7 @@
 #![deny(unsafe_code)]
 
 mod bluetooth;
-mod cemuhook;
+pub mod cemuhook;
 pub mod commands;
 pub mod config;
 pub mod control;

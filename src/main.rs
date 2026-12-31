@@ -25,6 +25,7 @@ Without a command, opens a screen in the terminal to see and change everything.
   find PLAYER           Make its controllers vibrate, to know which ones they are
   disconnect PLAYER     Turn its controllers off
   vibration PERCENT     Choose how strong controllers vibrate
+  cemuhook on|off       Choose whether emulators can read the motion of controllers
   config                Change what buttons do, also for each game
   run                   Like start, but in this terminal
   probe [SECONDS]       Show what a controller sends and measure its pace
@@ -50,7 +51,8 @@ fn main() -> ExitCode {
         },
         ["config"] => commands::config::run(),
         [
-            "status" | "join" | "split" | "move" | "mode" | "vibration" | "find" | "disconnect",
+            "status" | "join" | "split" | "move" | "mode" | "vibration" | "cemuhook" | "find"
+            | "disconnect",
             ..,
         ] => match Request::parse(&args) {
             Some(request) => commands::ask::run(&request),

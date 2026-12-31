@@ -4,6 +4,7 @@ const FILE: &str = "\
 vibration = 80
 mouse.gyro = 'ZL'
 buttons.GL = 'L3'
+cemuhook.enabled = false
 [games.'Fall Guys']
 mode = 'xbox'
 mouse.table = false
@@ -23,6 +24,7 @@ fn reads_what_is_for_every_game() {
     assert_eq!((all.mode, all.vibration.get()), (None, 80));
     assert_eq!(all.buttons, [(Buttons::GL, "LStick".to_string())]);
     assert!(all.mouse.table);
+    assert!(!all.cemuhook.enabled);
 }
 
 #[test]
@@ -32,6 +34,7 @@ fn a_game_changes_only_what_it_says() {
     assert_eq!(fall_guys.vibration.get(), 80);
     assert_eq!(fall_guys.buttons, [(Buttons::GR, "none".to_string())]);
     assert!(!fall_guys.mouse.table);
+    assert!(!fall_guys.cemuhook.enabled);
     assert_eq!(fall_guys.mouse.gyro, mouse::Gyro::While(Buttons::ZL));
     assert_eq!(parse(Some("Hades")).vibration.get(), 30);
     // One that is not there yet behaves as usual.

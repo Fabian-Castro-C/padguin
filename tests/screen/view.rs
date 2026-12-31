@@ -22,6 +22,7 @@ fn app(status: &str) -> App {
 #[test]
 fn shows_players_and_batteries() {
     let mut app = app("vibration 80\n\
+                       emulators ready 26760\n\
                        game Fall Guys\n\
                        rules fallguys\n\
                        player 1 ps5 joined\n\
@@ -41,11 +42,11 @@ fn shows_players_and_batteries() {
  │     Pro Controller 2                                                 │
  │                                                                      │
  │                                                                      │
- └ vibration 80% ───────────────────────────────────────── autostart on ┘
+ └ vibration 80% ─ emulators on ────────────────────────── autostart on ┘
  Every controller will disconnect. Stop sw2pad? (y/n)
 
- ↑↓ choose   < > reorder   m gamepad   M gamepad for all   j join
- s split   p pair   ←→ vibration   a autostart   x stop   q close";
+ ↑↓ choose   < > reorder   m gamepad   M for all   j join   s split
+ p pair   ←→ vibration   e emulators   a autostart   x stop   q close";
     assert_eq!(drawn(&app, 74, 15), expected.trim_start_matches('\n'));
 }
 
@@ -54,6 +55,12 @@ fn helps_when_nobody_is_here() {
     let text = drawn(&app("problem no powered Bluetooth adapter found"), 74, 15);
     assert!(text.contains("no powered Bluetooth adapter found"));
     assert!(text.contains("hold Sync on a new one"));
+}
+
+#[test]
+fn warns_when_the_port_for_emulators_is_taken() {
+    let text = drawn(&app("emulators blocked 26760"), 74, 15);
+    assert!(text.contains("emulators: port 26760 in use"), "{text}");
 }
 
 #[test]

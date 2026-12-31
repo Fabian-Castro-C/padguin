@@ -6,7 +6,7 @@ use ratatui::crossterm::event::KeyCode;
 
 use crate::protocol::advertisement::Model;
 use crate::request::Request;
-use crate::status::{Player, Status};
+use crate::status::{Emulators, Player, Status};
 
 /// Something to do outside of the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +83,10 @@ impl App {
                 let up = key == KeyCode::Right;
                 let level = self.status.vibration.step(up, VIBRATION_STEP);
                 return Some(Action::Ask(Request::Vibration(level)));
+            }
+            KeyCode::Char('e') => {
+                let on = self.status.emulators == Emulators::Off;
+                return Some(Action::Ask(Request::Cemuhook(on)));
             }
             KeyCode::Up => self.step(-1),
             KeyCode::Down => self.step(1),
