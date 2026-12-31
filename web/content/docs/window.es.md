@@ -12,7 +12,7 @@ group = "use"
 padguin window
 ```
 
-También puedes elegir **Padguin** en tu menú de aplicaciones, si [lo agregaste ahí](@/docs/install.es.md#instala-el-paquete).
+También puedes elegir **Padguin** en tu menú de aplicaciones, si [lo agregaste ahí](@/docs/install.es.md#instalalo).
 
 Si dice que Padguin está detenido (*Padguin is stopped*), aprieta **Start**. Después [conecta un control](@/docs/connect.es.md): los ajustes aparecen apenas hay uno.
 

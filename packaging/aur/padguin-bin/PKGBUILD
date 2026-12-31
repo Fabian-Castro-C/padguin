@@ -1,0 +1,20 @@
+# Maintainer: Fabian-Castro-C <80862685+Fabian-Castro-C@users.noreply.github.com>
+pkgname=padguin-bin
+pkgver=0.0.0 # update.sh sets it, and the checksum
+pkgrel=1
+pkgdesc="Nintendo Switch 2 controllers on Linux, as PS5, Xbox or Switch gamepads"
+arch=(x86_64)
+url="https://fabian-castro-c.github.io/padguin/"
+license=(GPL-3.0-or-later)
+depends=(bluez fontconfig gcc-libs glibc libcap libxkbcommon systemd wayland)
+provides=("padguin=$pkgver")
+conflicts=(padguin)
+install=padguin.install
+options=(!strip !debug)
+source=("https://github.com/Fabian-Castro-C/padguin/releases/download/v$pkgver/padguin-$pkgver-1-x86_64.pkg.tar.zst")
+sha256sums=(SKIP)
+
+package() {
+  cp -r --preserve=mode usr "$pkgdir/"
+  mv "$pkgdir/usr/share/licenses/padguin" "$pkgdir/usr/share/licenses/$pkgname"
+}

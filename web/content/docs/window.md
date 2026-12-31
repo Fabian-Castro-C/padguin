@@ -12,7 +12,7 @@ group = "use"
 padguin window
 ```
 
-You can also choose **Padguin** in your menu of applications, if you [added it there](@/docs/install.md#install-the-package).
+You can also choose **Padguin** in your menu of applications, if you [added it there](@/docs/install.md#install-it).
 
 If it says that Padguin is stopped, press **Start**. Then [connect a controller](@/docs/connect.md): the settings appear as soon as there is one.
 

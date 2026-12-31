@@ -100,3 +100,40 @@ jobs:
         run: |
           packaging/notes.sh "${GITHUB_REF_NAME#v}" > /tmp/notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md
+
+  repository:
+    name: Update the repositories of apt and dnf
+    needs: [try, publish]
+    # Run by hand, there is nothing to publish, but it checks that they can be made.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Has the key that signs them. Only main and the tags of versions can use it.
+    environment: packages
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: dist/
+      - name: Make them
+        env:
+          KEY: ${{ secrets.PACKAGES_KEY }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends apt-utils createrepo-c gnupg rpm
+          printf '%s\n' "$KEY" | gpg --batch --import
+          packaging/repository.sh dist packages
+      # The branch only has the last version, so that the repository does not grow.
+      - name: Publish them
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          packaging/push-repository.sh packages "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          gh workflow run pages.yml

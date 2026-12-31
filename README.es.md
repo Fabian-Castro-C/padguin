@@ -35,12 +35,19 @@ Usa los controles de Nintendo Switch 2 en Linux. Padguin los conecta por Bluetoo
 
 ## Para empezar
 
-Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/padguin/releases/latest) e instálalo:
+En Debian, Ubuntu y Fedora, Padguin se actualiza con el resto del sistema. En Arch, descarga [el último paquete](https://github.com/Fabian-Castro-C/padguin/releases/latest):
 
 ```sh
-sudo pacman -U padguin-*.pkg.tar.zst    # Arch
-sudo apt install ./padguin_*_amd64.deb  # Debian, Ubuntu
-sudo dnf install ./padguin-*.x86_64.rpm # Fedora
+# Debian, Ubuntu
+sudo wget -P /etc/apt/sources.list.d https://fabian-castro-c.github.io/padguin/packages/padguin.sources
+sudo apt update && sudo apt install padguin
+
+# Fedora
+sudo curl -o /etc/yum.repos.d/padguin.repo https://fabian-castro-c.github.io/padguin/packages/padguin.repo
+sudo dnf install padguin
+
+# Arch, con el paquete ya descargado
+sudo pacman -U padguin-*.pkg.tar.zst
 ```
 
 Necesitas systemd, BlueZ, un adaptador Bluetooth con Low Energy y un procesador Intel o AMD. [Más sobre cómo instalarlo, y cómo compilarlo](https://fabian-castro-c.github.io/padguin/es/docs/install/).

@@ -1,6 +1,6 @@
 +++
 title = "Instalar"
-description = "Descarga el paquete para tu distribución, o compílalo."
+description = "Instala Padguin en Debian, Ubuntu, Fedora o Arch, o compílalo."
 weight = 1
 [extra]
 group = "start"
@@ -8,15 +8,30 @@ group = "start"
 
 Necesitas **Linux con systemd y BlueZ**, que es lo que usa la mayoría de las distribuciones, un procesador Intel o AMD, y **un adaptador Bluetooth con Low Energy**, que tienen casi todos desde la versión 4.0.
 
-## Instala el paquete
+## Instálalo
 
-Descarga el de tu distribución desde [la última versión](https://github.com/Fabian-Castro-C/padguin/releases/latest), abre una terminal en esa carpeta e instálalo:
+En **Debian 12, Ubuntu 24.04 o más nuevas**, y en las distribuciones basadas en ellas:
 
-| Distribución | Comando |
-|---|---|
-| Arch, Manjaro, Omarchy | `sudo pacman -U padguin-*.pkg.tar.zst` |
-| Debian 12, Ubuntu 24.04 o más nuevas | `sudo apt install ./padguin_*_amd64.deb` |
-| Fedora | `sudo dnf install ./padguin-*.x86_64.rpm` |
+```sh
+sudo wget -P /etc/apt/sources.list.d https://fabian-castro-c.github.io/padguin/packages/padguin.sources
+sudo apt update
+sudo apt install padguin
+```
+
+En **Fedora**:
+
+```sh
+sudo curl -o /etc/yum.repos.d/padguin.repo https://fabian-castro-c.github.io/padguin/packages/padguin.repo
+sudo dnf install padguin
+```
+
+La primera vez, `dnf` pregunta si confías en la clave de Padguin. Tiene que ser `2224 2893 A6F2 8F3E 22E9 E2EF 625A 4563 5A3B 00D1`.
+
+En **Arch, Manjaro y Omarchy**, descarga el archivo que termina en `.pkg.tar.zst` desde [la última versión](https://github.com/Fabian-Castro-C/padguin/releases/latest) y abre una terminal en esa carpeta:
+
+```sh
+sudo pacman -U padguin-*.pkg.tar.zst
+```
 
 Después abre **Padguin** desde tu menú de aplicaciones, o escribe `padguin` en una terminal, y [conecta un control](@/docs/connect.es.md). No hay que configurar nada más, ni reiniciar.
 
@@ -27,9 +42,11 @@ Padguin nunca corre como root. [Mira qué permisos da el paquete, y a quién](@/
 
 ## Actualízalo
 
-Instala el paquete nuevo de la misma forma y ejecuta `padguin stop`. La próxima vez que abras Padguin, será la versión nueva. [Qué cambia en cada una](https://github.com/Fabian-Castro-C/padguin/blob/main/CHANGELOG.md), en inglés.
+En Debian, Ubuntu y Fedora, Padguin se actualiza con el resto del sistema. En Arch, descarga el paquete nuevo e instálalo de la misma forma.
 
-Los paquetes descargados así no se actualizan solos.
+Después de actualizar, ejecuta `padguin stop`. La próxima vez que abras Padguin, será la versión nueva. [Qué cambia en cada una](https://github.com/Fabian-Castro-C/padguin/blob/main/CHANGELOG.md), en inglés.
+
+Si instalaste un `.deb` o un `.rpm` descargado, sigue una vez los pasos de arriba y desde ahí también se actualizará.
 
 > [!NOTE]
 > La versión 0.1.0 pedía unirse al grupo `padguin` para usar dos mandos. Ya no hace falta, así que puedes salir de él: `sudo gpasswd -d $USER padguin`.
@@ -41,11 +58,13 @@ padguin stop
 padguin autostart off
 ```
 
-Después quita el paquete `padguin` con `sudo pacman -R`, `sudo apt remove` o `sudo dnf remove`. Tus ajustes quedan en `~/.config/padguin` y `~/.local/state/padguin`, y el servicio en `~/.config/systemd/user/padguin.service`. También puedes borrarlos.
+Después quita el paquete `padguin` con `sudo pacman -R`, `sudo apt remove` o `sudo dnf remove`, y el archivo que agregaste, `/etc/apt/sources.list.d/padguin.sources` o `/etc/yum.repos.d/padguin.repo`. Tus ajustes quedan en `~/.config/padguin` y `~/.local/state/padguin`, y el servicio en `~/.config/systemd/user/padguin.service`. También puedes borrarlos.
 
 ## Comprueba de dónde viene un paquete
 
-GitHub arma los paquetes a partir del código público, y firma que lo hizo. Con [su programa](https://cli.github.com) puedes comprobarlo:
+`apt` y `dnf` comprueban solos que nadie haya cambiado el paquete.
+
+GitHub arma los paquetes a partir del código público, y firma que lo hizo. Con [su programa](https://cli.github.com) puedes comprobar uno que hayas descargado:
 
 ```sh
 gh attestation verify ARCHIVO --repo Fabian-Castro-C/padguin

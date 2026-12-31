@@ -70,10 +70,17 @@ You can use several controllers at the same time, each with its own kind of game
 
 ## Try it
 
-Download [the package for your distribution](https://github.com/Fabian-Castro-C/padguin/releases/latest) and install it. You can also [compile it](@/docs/install.md#compile-it).
+On Debian, Ubuntu and Fedora, Padguin updates with the rest of your system. On Arch, download [the latest package](https://github.com/Fabian-Castro-C/padguin/releases/latest). You can also [compile it](@/docs/install.md#compile-it).
 
 ```sh
-sudo pacman -U padguin-*.pkg.tar.zst    # Arch
-sudo apt install ./padguin_*_amd64.deb  # Debian, Ubuntu
-sudo dnf install ./padguin-*.x86_64.rpm # Fedora
+# Debian, Ubuntu
+sudo wget -P /etc/apt/sources.list.d https://fabian-castro-c.github.io/padguin/packages/padguin.sources
+sudo apt update && sudo apt install padguin
+
+# Fedora
+sudo curl -o /etc/yum.repos.d/padguin.repo https://fabian-castro-c.github.io/padguin/packages/padguin.repo
+sudo dnf install padguin
+
+# Arch, with the package already downloaded
+sudo pacman -U padguin-*.pkg.tar.zst
 ```
