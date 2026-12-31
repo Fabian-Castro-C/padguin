@@ -14,7 +14,7 @@ use crate::pace::Pace;
 
 const MEASURED_REPORTS: usize = 100;
 const SLOW_HZ: f64 = 100.0;
-const POWER_EVERY: Duration = Duration::from_secs(60);
+const POWER_EVERY: Duration = Duration::from_secs(5 * 60);
 const RETRY_AFTER: Duration = Duration::from_secs(3);
 /// How long the scan must hold to say that the adapter works again.
 const RECOVERED_AFTER: Duration = Duration::from_secs(1);
@@ -121,11 +121,18 @@ fn read(
 ) -> io::Result<()> {
     // The main loop outlives this thread, so nobody misses a failed send.
     let tell = |event| drop(events.send(event));
+    let mut power_due = Instant::now();
     let mut state = State::default();
     let mut last = controller.next_sample()?.at;
     let mut gaps = Vec::with_capacity(MEASURED_REPORTS);
-    let mut power_due = Instant::now();
     loop {
+        if state.is_idle() && Instant::now() >= power_due {
+            power_due = Instant::now() + POWER_EVERY;
+            if let Some(power) = controller.power()? {
+                tell(Event::Powered { id, power });
+            }
+            last = Instant::now();
+        }
         loop {
             match inbox.try_recv() {
                 Ok(Order::ShowPlayer(number)) => controller.show_player(number)?,
@@ -152,12 +159,6 @@ fn read(
                 && hz < SLOW_HZ
             {
                 tell(Event::Slow { id, hz });
-            }
-        }
-        if Instant::now() >= power_due {
-            power_due = Instant::now() + POWER_EVERY;
-            if let Some(power) = controller.power()? {
-                tell(Event::Powered { id, power });
             }
         }
     }

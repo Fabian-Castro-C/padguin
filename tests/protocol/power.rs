@@ -36,3 +36,11 @@ fn survives_the_trip() {
         assert_eq!(Power::decode(bad), None);
     }
 }
+
+#[test]
+fn reads_real_reports() {
+    let pro = [0x87, 0x14, 0, 0, 0, 0xa1, 0x07, 0x84];
+    let left = [0x86, 0x18, 0, 0, 0x07, 0xe4, 0x67, 0x84];
+    let levels = [&pro, &left].map(|report| Power::parse(report).unwrap().level);
+    assert_eq!(levels, [5, 6]);
+}

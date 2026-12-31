@@ -15,7 +15,7 @@ pub struct Power {
 }
 
 /// The report that only this model has. Unlike the common one, it includes the
-/// battery level. It can be read at any time, without subscribing.
+/// battery level.
 pub fn characteristic(model: Model) -> [u8; 16] {
     uuid(match model {
         Model::JoyConLeft => 0xcc1bbbb5_7354_4d32_a716_a81cb241a32a,

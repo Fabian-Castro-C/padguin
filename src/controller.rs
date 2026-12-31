@@ -4,7 +4,7 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::time::{Duration, Instant};
 
-use crate::bluetooth::att::{Client, find, invalid};
+use crate::bluetooth::att::{Client, Switch, find, invalid};
 use crate::bluetooth::link;
 use crate::bluetooth::scan::Found;
 use crate::protocol::advertisement::Model;
@@ -21,6 +21,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
 /// Reports never stop on a healthy link, so this much silence means it is gone.
 const SILENCE_TIMEOUT: Duration = Duration::from_secs(3);
+const POWER_TIMEOUT: Duration = Duration::from_millis(200);
 
 /// What the player is doing, already calibrated.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -29,6 +30,19 @@ pub struct State {
     pub left_stick: Stick,
     pub right_stick: Stick,
     pub motion: Motion,
+}
+
+impl State {
+    /// True if no button or stick is in use.
+    pub fn is_idle(&self) -> bool {
+        let Self {
+            buttons,
+            left_stick,
+            right_stick,
+            ..
+        } = *self;
+        buttons == Buttons::default() && [left_stick, right_stick] == [Stick::default(); 2]
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -43,13 +57,20 @@ pub struct Controller {
     command: u16,
     response: u16,
     vibration: u16,
-    power: u16,
+    own_report: OwnReport,
     host: [u8; 6],
     vibrator: Vibrator,
     /// `None` for a stick the controller does not have.
     left_stick: Option<StickCalibration>,
     right_stick: Option<StickCalibration>,
     gyroscope: Gyroscope,
+}
+
+/// The report that only this model has, normally off.
+#[derive(Clone, Copy)]
+struct OwnReport {
+    handle: u16,
+    switch: Switch,
 }
 
 impl Controller {
@@ -63,7 +84,11 @@ impl Controller {
         let command = find(&all, &UUID_COMMAND)?;
         let response = find(&all, &UUID_RESPONSE)?;
         let vibration = find(&all, &vibration::characteristic(model))?;
-        client.subscribe(&all, response)?;
+        let handle = find(&all, &power::characteristic(model))?;
+        let switch = client.switch(&all, handle)?;
+        let own_report = OwnReport { handle, switch };
+        let responses = client.switch(&all, response)?;
+        client.turn(responses, true)?;
 
         let mut controller = Self {
             client,
@@ -71,7 +96,7 @@ impl Controller {
             command,
             response,
             vibration,
-            power: find(&all, &power::characteristic(model))?,
+            own_report,
             host: found.adapter.address.bytes,
             vibrator: Vibrator::new(model),
             left_stick: None,
@@ -86,7 +111,8 @@ impl Controller {
         controller.execute(&Command::init_features(FEATURES))?;
         controller.execute(&Command::enable_features(FEATURES))?;
         controller.execute(&Command::play_vibration(VIBRATION_CONNECTED))?;
-        controller.client.subscribe(&all, input)?;
+        let inputs = controller.client.switch(&all, input)?;
+        controller.client.turn(inputs, true)?;
         Ok(controller)
     }
 
@@ -105,9 +131,27 @@ impl Controller {
     }
 
     /// Returns `None` if the controller does not say.
+    ///
+    /// Only its own report has the battery level, and it takes the place of the
+    /// normal one. This loses a few reports, so call it when nothing is happening.
     pub fn power(&mut self) -> io::Result<Option<Power>> {
-        let report = self.client.read(self.power)?;
-        Ok(report.and_then(|r| Power::parse(&r)))
+        let OwnReport { handle, switch } = self.own_report;
+        match self.client.turn(switch, true) {
+            // Not worth losing the controller.
+            Err(e) if e.kind() == io::ErrorKind::PermissionDenied => return Ok(None),
+            result => result?,
+        }
+        let deadline = Instant::now() + POWER_TIMEOUT;
+        let power = loop {
+            match self.client.next_notification(deadline) {
+                Ok(packet) if packet.handle == handle => break Power::parse(&packet.data),
+                Ok(_) => {}
+                Err(e) if e.kind() == io::ErrorKind::TimedOut => break None,
+                Err(e) => return Err(e),
+            }
+        };
+        self.client.turn(switch, false)?;
+        Ok(power)
     }
 
     pub fn set_rumble(&mut self, rumble: Rumble) {

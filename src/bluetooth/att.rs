@@ -14,8 +14,6 @@ const FIND_INFO_REQ: u8 = 0x04;
 const FIND_INFO_RSP: u8 = 0x05;
 const READ_BY_TYPE_REQ: u8 = 0x08;
 const READ_BY_TYPE_RSP: u8 = 0x09;
-const READ_REQ: u8 = 0x0A;
-const READ_RSP: u8 = 0x0B;
 const WRITE_REQ: u8 = 0x12;
 const WRITE_RSP: u8 = 0x13;
 const NOTIFICATION: u8 = 0x1B;
@@ -26,7 +24,6 @@ const COMMAND_FLAG: u8 = 0x40;
 
 const CHARACTERISTIC: u16 = 0x2803;
 const CCCD: u16 = 0x2902;
-const READ_NOT_PERMITTED: u8 = 0x02;
 const ATTRIBUTE_NOT_FOUND: u8 = 0x0A;
 const REQUEST_NOT_SUPPORTED: u8 = 0x06;
 
@@ -38,6 +35,10 @@ pub struct Characteristic {
     pub value: u16,
     uuid: Vec<u8>,
 }
+
+/// Turns the notifications of one characteristic on and off.
+#[derive(Debug, Clone, Copy)]
+pub struct Switch(u16);
 
 pub struct Notification {
     pub handle: u16,
@@ -84,8 +85,8 @@ impl Client {
         Ok(found)
     }
 
-    /// Turns on notifications for a characteristic.
-    pub fn subscribe(&mut self, all: &[Characteristic], value: u16) -> io::Result<()> {
+    /// Finds what turns the notifications of a characteristic on and off.
+    pub fn switch(&mut self, all: &[Characteristic], value: u16) -> io::Result<Switch> {
         let end = all
             .iter()
             .map(|c| c.declaration)
@@ -95,8 +96,12 @@ impl Client {
         let cccd = self
             .find_cccd(value, end)?
             .ok_or_else(|| invalid("characteristic cannot notify"))?;
-        let [lo, hi] = cccd.to_le_bytes();
-        self.request(&[WRITE_REQ, lo, hi, 1, 0], WRITE_RSP)?;
+        Ok(Switch(cccd))
+    }
+
+    pub fn turn(&mut self, switch: Switch, on: bool) -> io::Result<()> {
+        let [lo, hi] = switch.0.to_le_bytes();
+        self.request(&[WRITE_REQ, lo, hi, on.into(), 0], WRITE_RSP)?;
         Ok(())
     }
 
@@ -123,13 +128,6 @@ impl Client {
         Ok(None)
     }
 
-    /// Returns `None` if the peer refuses. An error means the link is gone.
-    pub fn read(&mut self, handle: u16) -> io::Result<Option<Vec<u8>>> {
-        let [lo, hi] = handle.to_le_bytes();
-        let rsp = self.request(&[READ_REQ, lo, hi], READ_RSP)?;
-        Ok(rsp.map(|r| r[1..].to_vec()))
-    }
-
     pub fn write_command(&self, handle: u16, data: &[u8]) -> io::Result<()> {
         let mut pdu = vec![WRITE_CMD];
         pdu.extend(handle.to_le_bytes());
@@ -146,8 +144,8 @@ impl Client {
         }
     }
 
-    /// Sends a request. Returns `None` if there is no such attribute, or if the
-    /// peer does not let us read it.
+    /// Sends a request. Returns `None` if the peer says "attribute not found", and
+    /// fails with `PermissionDenied` if it refuses for any other reason.
     fn request(&mut self, pdu: &[u8], expected: u8) -> io::Result<Option<Vec<u8>>> {
         self.socket.send(pdu)?;
         let deadline = Instant::now() + REQUEST_TIMEOUT;
@@ -160,11 +158,11 @@ impl Client {
             }
             if rsp[0] == ERROR_RSP && rsp.get(1) == Some(&pdu[0]) {
                 return match rsp.get(4) {
-                    Some(&(ATTRIBUTE_NOT_FOUND | READ_NOT_PERMITTED)) => Ok(None),
-                    code => Err(invalid(&format!(
-                        "ATT request {:#04x} failed: {code:?}",
-                        pdu[0]
-                    ))),
+                    Some(&ATTRIBUTE_NOT_FOUND) => Ok(None),
+                    code => Err(io::Error::new(
+                        io::ErrorKind::PermissionDenied,
+                        format!("ATT request {:#04x} refused: {code:?}", pdu[0]),
+                    )),
                 };
             }
         }

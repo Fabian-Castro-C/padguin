@@ -41,18 +41,13 @@ fn client(answers: Vec<Vec<Vec<u8>>>) -> (Client, JoinHandle<UnixDatagram>) {
 #[test]
 fn a_refusal_does_not_break_the_link() {
     let report = |n| vec![NOTIFICATION, 0x0A, 0, n];
-    let refusal = vec![ERROR_RSP, READ_REQ, 0x0E, 0, READ_NOT_PERMITTED];
+    let refusal = vec![ERROR_RSP, WRITE_REQ, 0x0F, 0, 0x02];
     let (mut client, _controller) = client(vec![vec![report(1), refusal, report(2)]]);
-    assert_eq!(client.read(0x0E).unwrap(), None);
+    let refused = client.turn(Switch(0x0F), true).unwrap_err();
+    assert_eq!(refused.kind(), io::ErrorKind::PermissionDenied);
     // Reports that came meanwhile are not lost.
     for n in [1, 2] {
         let deadline = Instant::now() + Duration::from_secs(1);
         assert_eq!(client.next_notification(deadline).unwrap().data, [n]);
     }
-}
-
-#[test]
-fn reads_what_the_peer_allows() {
-    let (mut client, _controller) = client(vec![vec![vec![READ_RSP, 7, 8]]]);
-    assert_eq!(client.read(0x0E).unwrap(), Some(vec![7, 8]));
 }
