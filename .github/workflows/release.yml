@@ -102,7 +102,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --notes-file /tmp/notes.md
 
   repository:
-    name: Update the repositories of apt and dnf
+    name: Update the repositories of apt, dnf and pacman
     needs: [try, publish]
     # Run by hand, there is nothing to publish, but it checks that they can be made.
     if: ${{ !failure() && !cancelled() }}
@@ -126,7 +126,8 @@ jobs:
           KEY: ${{ secrets.PACKAGES_KEY }}
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy --no-install-recommends apt-utils createrepo-c gnupg rpm
+          sudo apt-get install -qy --no-install-recommends \
+            apt-utils createrepo-c gnupg libarchive-tools makepkg pacman-package-manager rpm zstd
           printf '%s\n' "$KEY" | gpg --batch --import
           packaging/repository.sh dist packages
       # The branch only has the last version, so that the repository does not grow.

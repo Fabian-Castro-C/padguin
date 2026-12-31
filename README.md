@@ -35,7 +35,7 @@ Use Nintendo Switch 2 controllers on Linux. Padguin connects them over Bluetooth
 
 ## Quick start
 
-On Debian, Ubuntu and Fedora, Padguin updates with the rest of your system. On Arch, download [the latest package](https://github.com/Fabian-Castro-C/padguin/releases/latest):
+Once installed, Padguin updates with the rest of your system.
 
 ```sh
 # Debian, Ubuntu
@@ -46,8 +46,13 @@ sudo apt update && sudo apt install padguin
 sudo curl -o /etc/yum.repos.d/padguin.repo https://fabian-castro-c.github.io/padguin/packages/padguin.repo
 sudo dnf install padguin
 
-# Arch, with the package already downloaded
-sudo pacman -U padguin-*.pkg.tar.zst
+# Arch, Manjaro, Omarchy
+curl -O https://fabian-castro-c.github.io/padguin/packages/key.asc
+sudo pacman-key --add key.asc
+sudo pacman-key --lsign-key 22242893A6F28F3E22E9E2EF625A45635A3B00D1
+sudo curl -o /etc/pacman.d/padguin.conf https://fabian-castro-c.github.io/padguin/packages/padguin.conf
+echo 'Include = /etc/pacman.d/padguin.conf' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu padguin
 ```
 
 You need systemd, BlueZ, a Bluetooth adapter with Low Energy and an Intel or AMD processor. [More about installing it, and how to compile it](https://fabian-castro-c.github.io/padguin/docs/install/).

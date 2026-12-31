@@ -34,7 +34,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/zola.tar.gz" -C "$RUNNER_TEMP" zola
       - name: Build
         run: '"$RUNNER_TEMP/zola" --root web build'
-      # The repositories of apt and dnf, which release.yml makes and signs.
+      # The repositories of apt, dnf and pacman, which release.yml makes and signs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: packages
