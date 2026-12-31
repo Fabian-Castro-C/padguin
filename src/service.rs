@@ -29,7 +29,7 @@ pub fn has_autostart() -> bool {
 
 /// Writes the unit file, unless it is already there and up to date.
 fn install() -> io::Result<()> {
-    let unit = unit(&env::current_exe()?)?;
+    let unit = unit(&sibling("sw2pad")?)?;
     let path = path()?;
     if fs::read_to_string(&path).is_ok_and(|old| old == unit) {
         return Ok(());
@@ -39,6 +39,11 @@ fn install() -> io::Result<()> {
     }
     fs::write(path, unit)?;
     systemctl(&["daemon-reload"])
+}
+
+/// A program of sw2pad, which lives in the same folder as this one.
+pub fn sibling(name: &str) -> io::Result<PathBuf> {
+    Ok(env::current_exe()?.with_file_name(name))
 }
 
 fn path() -> io::Result<PathBuf> {

@@ -7,6 +7,8 @@ use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::Game;
 use crate::protocol::advertisement::Model;
+use crate::protocol::buttons::Buttons;
+use crate::protocol::calibration::Stick;
 use crate::protocol::power::Power;
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -25,6 +27,32 @@ pub struct Player {
     /// Uses two Joy-Con as one, even if one of them is away.
     pub joined: bool,
     pub controllers: Vec<Controller>,
+    pub input: Input,
+}
+
+/// What a player holds, by the names on the controllers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Input {
+    pub buttons: Buttons,
+    pub left: Lean,
+    pub right: Lean,
+}
+
+/// How far a stick is to the right and up, from -100 to 100.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Lean {
+    pub x: i8,
+    pub y: i8,
+}
+
+impl From<Stick> for Lean {
+    fn from(stick: Stick) -> Self {
+        let percent = |v: f32| (v * 100.0).round() as i8;
+        Self {
+            x: percent(stick.x),
+            y: percent(stick.y),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -59,6 +87,15 @@ impl Status {
                 let power = c.power.map_or("unknown".into(), Power::encode);
                 lines.push(format!("controller {} {paired} {power}", c.model.name()));
             }
+            let Input {
+                buttons,
+                left,
+                right,
+            } = player.input;
+            lines.push(format!(
+                "input {} {} {} {} {}",
+                buttons.0, left.x, left.y, right.x, right.y
+            ));
         }
         lines.join("\n")
     }
@@ -84,7 +121,22 @@ impl Status {
                     mode: Mode::parse(mode)?,
                     joined: *joined == "joined",
                     controllers: Vec::new(),
+                    input: Input::default(),
                 }),
+                ("input", [buttons, sticks @ ..]) => {
+                    let sticks: Vec<i8> = sticks.iter().flat_map(|s| s.parse()).collect();
+                    let [x, y, right_x, right_y] = sticks[..] else {
+                        return None;
+                    };
+                    status.players.last_mut()?.input = Input {
+                        buttons: Buttons(buttons.parse().ok()?),
+                        left: Lean { x, y },
+                        right: Lean {
+                            x: right_x,
+                            y: right_y,
+                        },
+                    };
+                }
                 ("controller", [model, paired, power]) => {
                     status.players.last_mut()?.controllers.push(Controller {
                         model: Model::parse(model)?,

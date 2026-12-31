@@ -28,6 +28,11 @@ impl Clicks {
         found.map(|&(click, _)| click)
     }
 
+    pub fn names(self) -> Vec<&'static str> {
+        let held = Self::NAMES.iter().filter(|(c, _)| self.contains(*c));
+        held.map(|&(_, name)| name).collect()
+    }
+
     pub fn contains(self, other: Self) -> bool {
         self.0 & other.0 == other.0
     }

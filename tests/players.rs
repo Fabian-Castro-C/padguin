@@ -391,3 +391,34 @@ fn any_button_can_click() {
     players.set_profile(Profile::default()).unwrap();
     assert_eq!(mouse.0.get(), Some(Pointing::default()));
 }
+
+#[test]
+fn tells_what_a_player_holds_by_the_names_on_the_controllers() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[LEFT, RIGHT]);
+    press(&mut players, 1, Buttons::LEFT);
+    press(&mut players, 2, Buttons::A);
+    let input = players.status()[0].input;
+    assert_eq!(input.buttons, Buttons::LEFT | Buttons::A);
+    // Sideways, games get another button.
+    let (mut players, _inboxes) = with(Grip::Separate, &[LEFT]);
+    press(&mut players, 1, Buttons::LEFT);
+    assert_eq!(held(&players, 1), Buttons::B);
+    assert_eq!(players.status()[0].input.buttons, Buttons::LEFT);
+}
+
+#[test]
+fn finds_and_lets_go_of_the_controllers_of_a_player() {
+    let (mut players, inboxes) = with(Grip::Joined, &[LEFT, RIGHT, PRO]);
+    let shaken = |inbox: &Receiver<Order>| inbox.try_iter().any(|o| matches!(o, Order::Shake(_)));
+    players.find(1, Percent::FULL).unwrap();
+    let all: Vec<bool> = inboxes.iter().map(shaken).collect();
+    assert_eq!(all, [true, true, false]);
+    players.dismiss(1).unwrap();
+    // Hanging up is what disconnects them.
+    let gone = |inbox: &Receiver<Order>| inbox.try_iter().count() == 0 && inbox.recv().is_err();
+    assert!(gone(&inboxes[0]) && gone(&inboxes[1]));
+    assert_eq!(seating(&players), [vec![], vec![PRO]]);
+    assert!(players.disconnect(1).unwrap().is_none());
+    assert!(players.find(1, Percent::FULL).is_err());
+    assert!(players.dismiss(7).is_err());
+}

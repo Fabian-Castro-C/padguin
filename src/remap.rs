@@ -41,6 +41,21 @@ impl Remap {
         used.fold(Clicks::default(), |all, (_, to)| all | to.clicks)
     }
 
+    /// Every button that does something else, and what, by name.
+    pub fn entries(&self) -> Vec<(Buttons, String)> {
+        let name = |to: &Target| {
+            let names = to.buttons.names().into_iter().chain(to.clicks.names());
+            let names: Vec<_> = names.collect();
+            if names.is_empty() {
+                NOTHING.to_string()
+            } else {
+                names.join("+")
+            }
+        };
+        let entries = self.0.iter();
+        entries.map(|(from, to)| (from.0, name(to))).collect()
+    }
+
     /// Whether any button can click.
     pub fn has_clicks(&self) -> bool {
         self.0.values().any(|to| !to.clicks.is_empty())

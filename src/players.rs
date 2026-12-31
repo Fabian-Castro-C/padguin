@@ -7,13 +7,14 @@ use std::io;
 use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
+use crate::layout;
 use crate::mouse::Aim;
 use crate::named::Named;
 use crate::percent::Percent;
 use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
-use crate::protocol::vibration::Vibration;
+use crate::protocol::vibration::{Rumble, Vibration};
 use crate::settings::Setting;
 use crate::status;
 
@@ -37,6 +38,12 @@ impl Named for Grip {
 impl Setting for Grip {
     const KEY: &str = "grip";
 }
+
+/// Strong enough to feel it on a table.
+const FIND: Rumble = Rumble {
+    strong: u16::MAX,
+    weak: u16::MAX / 2,
+};
 
 /// Everyone who is playing. A player keeps their number until they leave.
 pub struct Players<G> {
@@ -162,6 +169,23 @@ impl<G: Gamepad> Players<G> {
         Ok(())
     }
 
+    /// Shakes the controllers of a player, so that people know which ones they are.
+    pub fn find(&self, player: usize, level: Percent) -> io::Result<()> {
+        let seat = self.seat(player).ok_or_else(nobody)?;
+        let shake = Vibration::from(FIND).scaled(level);
+        seat.devices
+            .iter()
+            .for_each(|d| d.order(Order::Shake(shake)));
+        Ok(())
+    }
+
+    /// Lets go of the controllers of a player.
+    pub fn dismiss(&mut self, player: usize) -> io::Result<()> {
+        self.seat(player).ok_or_else(nobody)?;
+        self.seats[player - 1] = None;
+        Ok(())
+    }
+
     pub fn status(&self) -> Vec<status::Player> {
         let controller = |d: &Device| status::Controller {
             model: d.model,
@@ -170,11 +194,18 @@ impl<G: Gamepad> Players<G> {
         };
         let player = |(number, seat): (usize, &Option<Seat<G>>)| {
             let seat = seat.as_ref()?;
+            let states = seat.devices.iter().map(|d| &d.state);
+            let all = states.fold(State::default(), |a, b| layout::together(&a, b));
             Some(status::Player {
                 number,
                 mode: seat.mode,
                 joined: seat.joined,
                 controllers: seat.devices.iter().map(controller).collect(),
+                input: status::Input {
+                    buttons: all.buttons,
+                    left: all.left_stick.into(),
+                    right: all.right_stick.into(),
+                },
             })
         };
         (1..).zip(&self.seats).filter_map(player).collect()
@@ -212,7 +243,7 @@ impl<G: Gamepad> Players<G> {
     pub fn set_mode(&mut self, mode: Mode, player: Option<usize>) -> io::Result<()> {
         let players = match player {
             Some(player) if self.seat(player).is_some() => player..=player,
-            Some(_) => return Err(refuse("there is no such player")),
+            Some(_) => return Err(nobody()),
             None => {
                 self.mode = mode;
                 1..=self.seats.len()
@@ -357,6 +388,10 @@ impl<G: Gamepad> Players<G> {
         }
         Ok(())
     }
+}
+
+fn nobody() -> io::Error {
+    refuse("there is no such player")
 }
 
 fn refuse(message: &str) -> io::Error {

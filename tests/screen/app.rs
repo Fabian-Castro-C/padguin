@@ -18,6 +18,7 @@ fn player(number: usize, models: &[Model]) -> Player {
         mode: Mode::Ps5,
         joined: models.len() > 1,
         controllers: models.iter().map(controller).collect(),
+        input: crate::status::Input::default(),
     }
 }
 

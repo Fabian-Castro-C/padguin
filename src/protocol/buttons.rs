@@ -7,7 +7,7 @@ macro_rules! buttons {
     ($($name:ident = $bit:literal, $label:literal;)*) => {
         impl Buttons {
             $(pub const $name: Self = Self(1 << $bit);)*
-            const ALL: &'static [(Self, &'static str)] = &[$((Self::$name, $label)),*];
+            pub const ALL: &'static [(Self, &'static str)] = &[$((Self::$name, $label)),*];
         }
     };
 }

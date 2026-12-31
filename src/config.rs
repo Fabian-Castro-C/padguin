@@ -1,5 +1,7 @@
 //! The file where the user says how controllers should behave.
 
+mod change;
+mod choices;
 mod file;
 mod watch;
 
@@ -15,7 +17,9 @@ use crate::percent::Percent;
 use crate::profile::{Game, Profile};
 use crate::remap::Remap;
 
-pub use file::{create, path, set_vibration};
+pub use change::Change;
+pub use choices::Choices;
+pub use file::{change, create, path, set_vibration};
 pub use watch::watch;
 
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]

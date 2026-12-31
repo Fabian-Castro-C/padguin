@@ -89,7 +89,8 @@ fn is_steam_tool(folder: &str) -> bool {
         .any(|tool| folder.starts_with(tool))
 }
 
-fn simplify(name: &str) -> String {
+/// What stays of a name without case, spaces and punctuation.
+pub fn simplify(name: &str) -> String {
     let letters = name.chars().filter(|c| c.is_alphanumeric());
     letters.flat_map(char::to_lowercase).collect()
 }

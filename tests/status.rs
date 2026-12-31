@@ -19,12 +19,18 @@ fn sample() -> Status {
                     controller(Model::JoyConLeft, true, "9"),
                     controller(Model::JoyConRight, false, "4+"),
                 ],
+                input: Input {
+                    buttons: Buttons::ZL | Buttons::GR,
+                    left: Lean { x: -100, y: 7 },
+                    right: Lean { x: 0, y: 100 },
+                },
             },
             Player {
                 number: 3,
                 mode: Mode::Xbox360,
                 joined: false,
                 controllers: vec![controller(Model::ProController, true, "unknown")],
+                input: Input::default(),
             },
         ],
         problems: vec![
@@ -64,6 +70,9 @@ fn rejects_nonsense() {
         "controller pro paired 9",
         "rules x",
         "vibration 101",
+        "input 0 0 0 0 0",
+        "player 1 ps5 single\ninput 0 0 0 0",
+        "player 1 ps5 single\ninput 0 0 0 0 200",
     ] {
         assert_eq!(Status::parse(bad), None);
     }

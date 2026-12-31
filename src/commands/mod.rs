@@ -7,6 +7,7 @@ pub mod probe;
 pub mod run;
 pub mod screen;
 pub mod service;
+pub mod window;
 
 use std::error::Error;
 use std::time::Duration;

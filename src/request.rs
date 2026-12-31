@@ -15,6 +15,9 @@ pub enum Request {
     Vibration(Percent),
     /// Makes controllers call this computer when a button wakes them.
     Pair(Option<usize>),
+    /// Makes the controllers of a player vibrate for a moment, this hard.
+    Find(usize, Percent),
+    Disconnect(usize),
 }
 
 impl Request {
@@ -31,6 +34,9 @@ impl Request {
             ["vibration", level] => Self::Vibration(Percent::parse(level)?),
             ["pair"] => Self::Pair(None),
             ["pair", player] => Self::Pair(Some(number(player)?)),
+            ["find", player] => Self::Find(number(player)?, Percent::FULL),
+            ["find", player, level] => Self::Find(number(player)?, Percent::parse(level)?),
+            ["disconnect", player] => Self::Disconnect(number(player)?),
             _ => return None,
         })
     }
@@ -49,6 +55,8 @@ impl Request {
             Self::Mode(mode, player) => with(&format!("mode {}", mode.name()), player),
             Self::Vibration(level) => format!("vibration {}", level.get()),
             Self::Pair(player) => with("pair", player),
+            Self::Find(player, level) => format!("find {player} {}", level.get()),
+            Self::Disconnect(player) => format!("disconnect {player}"),
         }
     }
 }

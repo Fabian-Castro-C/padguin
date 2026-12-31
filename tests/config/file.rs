@@ -1,12 +1,6 @@
 use super::*;
 use crate::config::Config;
 
-const HALF: i64 = 50;
-
-fn edited(text: &str, game: Option<&str>) -> String {
-    edit(text, game, Percent::try_from(HALF).unwrap()).unwrap()
-}
-
 fn folder(name: &str) -> PathBuf {
     let folder = env::temp_dir().join(format!("sw2pad-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
@@ -30,26 +24,25 @@ fn the_template_works() {
 }
 
 #[test]
-fn edits_only_the_number() {
-    let text = "# Mine\nvibration = 80  # not too strong\n\n[buttons]\nGL = 'A' # jump\n";
-    assert_eq!(edited(text, None), text.replace("80", "50"));
-    assert_eq!(edited("", None), "vibration = 50\n");
-    // It must not end up inside of the table.
-    let config = Config::parse(&edited("[buttons]\nGL = 'A'\n", None)).unwrap();
-    assert_eq!(i64::from(config.vibration.get()), HALF);
-}
-
-#[test]
-fn edits_the_game_that_has_its_own() {
+fn vibration_goes_to_the_game_that_has_its_own() {
+    let folder = folder("vibration");
+    let path = folder.join("config.toml");
     let text = "vibration = 80\n[games.a]\nvibration = 70\n[games.b]\nmode = 'ps5'\n";
-    assert_eq!(edited(text, Some("a")), text.replace("70", "50"));
-    assert_eq!(edited(text, Some("b")), text.replace("80", "50"));
-    assert_eq!(edited(text, Some("c")), text.replace("80", "50"));
-}
-
-#[test]
-fn does_not_touch_a_broken_file() {
-    assert!(edit("vibration = ", None, Percent::FULL).is_err());
+    let half = Percent::new(50).unwrap();
+    for (game, old) in [
+        (Some("a"), "70"),
+        (Some("b"), "80"),
+        (Some("c"), "80"),
+        (None, "80"),
+    ] {
+        fs::write(&path, text).unwrap();
+        set_vibration(&path, game, half).unwrap();
+        assert_eq!(read(&path).unwrap(), text.replace(old, "50"), "{game:?}");
+    }
+    fs::write(&path, "vibration = ").unwrap();
+    assert!(set_vibration(&path, None, half).is_err());
+    assert_eq!(read(&path).unwrap(), "vibration = ");
+    fs::remove_dir_all(folder).unwrap();
 }
 
 #[test]

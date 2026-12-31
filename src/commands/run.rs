@@ -156,6 +156,8 @@ impl Server {
                 "pairing needs the link helper. {INSTALL}"
             ))),
             Request::Pair(player) => players.pair(player),
+            Request::Find(player, level) => players.find(player, level),
+            Request::Disconnect(player) => players.dismiss(player),
         }
     }
 

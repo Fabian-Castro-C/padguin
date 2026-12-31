@@ -64,6 +64,15 @@ pub fn alone(model: Model, state: &State) -> State {
     }
 }
 
+/// What a button counts as when its controller is used on its own.
+pub fn name_alone(model: Model, button: Buttons) -> Buttons {
+    match model {
+        Model::ProController => button,
+        Model::JoyConLeft => rename(button, &SIDEWAYS_LEFT),
+        Model::JoyConRight => rename(button, &SIDEWAYS_RIGHT),
+    }
+}
+
 /// A left and a right Joy-Con used as one controller. The movement is that of the
 /// second one: like on the console, games aim with the right hand.
 pub fn together(a: &State, b: &State) -> State {

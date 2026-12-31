@@ -1,41 +1,17 @@
 #![deny(unsafe_code)]
 
-mod bluetooth;
-mod commands;
-mod config;
-mod control;
-mod controller;
-mod event;
-mod gamepad;
-mod games;
-mod layout;
-mod mouse;
-mod named;
-mod pace;
-mod percent;
-mod players;
-mod profile;
-mod protocol;
-mod radio;
-mod remap;
-mod request;
-mod screen;
-mod service;
-mod settings;
-mod status;
-mod usb;
-mod watch;
-
 use std::process::ExitCode;
 use std::time::Duration;
 
-use request::Request;
+use sw2pad::commands;
+use sw2pad::request::Request;
 
 const USAGE: &str = "\
 Usage: sw2pad [COMMAND]
 
-Without a command, opens a screen to see and change everything.
+Without a command, opens a screen in the terminal to see and change everything.
 
+  window                Open the window instead
   start                 Use controllers as gamepads, in the background
   stop                  Disconnect every controller and stop
   autostart on|off      Choose whether it starts when you log in
@@ -45,6 +21,8 @@ Without a command, opens a screen to see and change everything.
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
   mode MODE [PLAYER]    Choose what games see: ps5, ps5haptics, ps4, xbox,
                         xboxone, switch or switch2
+  find PLAYER           Make its controllers vibrate, to know which ones they are
+  disconnect PLAYER     Turn its controllers off
   vibration PERCENT     Choose how strong controllers vibrate
   config                Change what buttons do, also for each game
   run                   Like start, but in this terminal
@@ -57,6 +35,7 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     let result = match args[..] {
         [] => commands::screen::run(),
+        ["window"] => commands::window::run(),
         ["start"] => commands::service::start(),
         ["stop"] => commands::service::stop(),
         ["autostart", "on"] => commands::service::autostart(true),
@@ -69,7 +48,10 @@ fn main() -> ExitCode {
             _ => return usage(),
         },
         ["config"] => commands::config::run(),
-        ["status" | "join" | "split" | "mode" | "vibration", ..] => match Request::parse(&args) {
+        [
+            "status" | "join" | "split" | "mode" | "vibration" | "find" | "disconnect",
+            ..,
+        ] => match Request::parse(&args) {
             Some(request) => commands::ask::run(&request),
             None => return usage(),
         },

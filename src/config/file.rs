@@ -5,12 +5,12 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use toml_edit::{DocumentMut, Item, value};
+use toml_edit::DocumentMut;
 
+use super::Change;
 use crate::percent::Percent;
 
 const TEMPLATE: &str = include_str!("template.toml");
-const VIBRATION: &str = "vibration";
 
 pub fn path() -> io::Result<PathBuf> {
     let folder = env::var_os("XDG_CONFIG_HOME")
@@ -40,35 +40,20 @@ pub fn create(path: &Path) -> io::Result<()> {
 /// Saves how strong vibration is: for the game with this key if it has a strength
 /// of its own, or else for everything.
 pub fn set_vibration(path: &Path, game: Option<&str>, level: Percent) -> io::Result<()> {
+    let has_own = |game: &&str| {
+        let document = read(path).ok()?.parse::<DocumentMut>().ok()?;
+        let rules = document.get("games")?.get(*game)?;
+        rules.get("vibration").map(|_| ())
+    };
+    let game = game.filter(|game| has_own(game).is_some());
+    change(path, game, &Change::Vibration(level))
+}
+
+/// Saves a change for every game, or for one.
+pub fn change(path: &Path, game: Option<&str>, change: &Change) -> io::Result<()> {
     create(path)?;
-    let text = edit(&read(path)?, game, level).map_err(io::Error::other)?;
+    let text = change.apply(&read(path)?, game).map_err(io::Error::other)?;
     replace(path, &text)
-}
-
-fn edit(text: &str, game: Option<&str>, level: Percent) -> Result<String, String> {
-    let mut document: DocumentMut = text
-        .parse()
-        .map_err(|_| "config.toml has a mistake. Fix it first")?;
-    let own = game.and_then(|key| {
-        let games = document.get_mut("games")?.as_table_like_mut()?;
-        let rules = games.get_mut(key)?.as_table_like_mut()?;
-        rules.get_mut(VIBRATION)
-    });
-    let level = i64::from(level.get());
-    match own {
-        Some(item) => put(item, level),
-        None => put(&mut document[VIBRATION], level),
-    }
-    Ok(document.to_string())
-}
-
-/// Changes a number but not the comment after it.
-fn put(item: &mut Item, number: i64) {
-    let decor = item.as_value().map(|old| old.decor().clone());
-    *item = value(number);
-    if let (Some(new), Some(decor)) = (item.as_value_mut(), decor) {
-        *new.decor_mut() = decor;
-    }
 }
 
 /// Writes the whole file at once, so that nobody reads half of it. Follows links,

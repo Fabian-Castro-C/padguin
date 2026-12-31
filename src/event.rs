@@ -73,5 +73,7 @@ pub enum Event {
 pub enum Order {
     ShowPlayer(usize),
     Vibrate(Vibration),
+    /// Vibrates like this for a moment, whatever the game wants.
+    Shake(Vibration),
     Pair,
 }

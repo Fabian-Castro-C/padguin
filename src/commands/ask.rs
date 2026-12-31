@@ -1,4 +1,4 @@
-//! `sw2pad status`, `join`, `split`, `mode` and `vibration`: talk to the running sw2pad.
+//! `sw2pad status`, `join`, `split`, `mode` and others: talk to the running sw2pad.
 
 use super::Result;
 use crate::control;
