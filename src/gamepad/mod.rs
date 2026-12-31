@@ -5,16 +5,16 @@ mod feedback;
 mod playstation;
 mod switch;
 mod uhid;
-mod watch;
 mod xbox;
 
 use std::io;
 
 use crate::controller::State;
 use crate::named::Named;
-use crate::protocol::vibration::Rumble;
+use crate::protocol::vibration::{Rumble, Vibration};
 use crate::settings::Setting;
-use playstation::{DualSense, DualShock4, PlayStation};
+use crate::usb::port;
+use playstation::{DualSense, DualShock4, PlayStation, WiredDualSense};
 use switch::SwitchPro;
 use xbox::XboxPad;
 
@@ -35,6 +35,9 @@ pub enum Mode {
     /// Has a gyroscope.
     #[default]
     Ps5 = 0,
+    /// The same one with its sound card, which some games use for detailed
+    /// vibration.
+    Ps5Haptics = 5,
     /// Has a gyroscope. For games that do not know the PS5 one.
     Ps4 = 2,
     /// The most compatible one.
@@ -50,6 +53,7 @@ impl Mode {
     pub fn check(self) -> io::Result<()> {
         match self {
             Self::Ps5 | Self::Ps4 | Self::Switch => uhid::open().map(drop),
+            Self::Ps5Haptics => port::open().map(drop),
             Self::Xbox360 | Self::XboxOne => Ok(()),
         }
     }
@@ -64,6 +68,7 @@ impl Mode {
     pub fn label(self) -> &'static str {
         match self {
             Self::Ps5 => "PS5",
+            Self::Ps5Haptics => "PS5 with haptics",
             Self::Ps4 => "PS4",
             Self::Xbox360 => "Xbox 360",
             Self::XboxOne => "Xbox One",
@@ -75,6 +80,7 @@ impl Mode {
 impl Named for Mode {
     const VALUES: &[(Self, &str)] = &[
         (Self::Ps5, "ps5"),
+        (Self::Ps5Haptics, "ps5haptics"),
         (Self::Ps4, "ps4"),
         (Self::Xbox360, "xbox"),
         (Self::XboxOne, "xboxone"),
@@ -86,14 +92,19 @@ impl Setting for Mode {
     const KEY: &str = "mode";
 }
 
-/// Creates a gamepad that calls `on_rumble` when a game changes the vibration.
+/// Creates a gamepad that calls `on_vibration` when a game changes the vibration.
 pub fn create(
     mode: Mode,
     player: usize,
-    on_rumble: impl Fn(Rumble) + Send + 'static,
+    on_vibration: impl Fn(Vibration) + Send + 'static,
 ) -> io::Result<Box<dyn Gamepad>> {
+    if mode == Mode::Ps5Haptics {
+        return Ok(Box::new(WiredDualSense::new(player, on_vibration)?));
+    }
+    // The rest do not tell one side from the other.
+    let on_rumble = move |rumble: Rumble| on_vibration(rumble.into());
     Ok(match mode {
-        Mode::Ps5 => Box::new(PlayStation::<DualSense>::new(player, on_rumble)?),
+        Mode::Ps5 | Mode::Ps5Haptics => Box::new(PlayStation::<DualSense>::new(player, on_rumble)?),
         Mode::Ps4 => Box::new(PlayStation::<DualShock4>::new(player, on_rumble)?),
         Mode::Xbox360 => Box::new(XboxPad::new(&xbox::XBOX_360, on_rumble)?),
         Mode::XboxOne => Box::new(XboxPad::new(&xbox::XBOX_ONE, on_rumble)?),

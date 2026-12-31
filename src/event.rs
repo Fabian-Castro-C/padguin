@@ -6,7 +6,7 @@ use crate::controller::State;
 use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
-use crate::protocol::vibration::Rumble;
+use crate::protocol::vibration::Vibration;
 use crate::request::Request;
 use crate::status::Status;
 
@@ -49,9 +49,9 @@ pub enum Event {
         reason: String,
     },
     /// A game changed the vibration of a gamepad.
-    Rumbled {
+    Vibrated {
         pad: PadId,
-        rumble: Rumble,
+        vibration: Vibration,
     },
     /// The configuration changed, or a game started or ended.
     Configured {
@@ -72,6 +72,6 @@ pub enum Event {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Order {
     ShowPlayer(usize),
-    Rumble(Rumble),
+    Vibrate(Vibration),
     Pair,
 }

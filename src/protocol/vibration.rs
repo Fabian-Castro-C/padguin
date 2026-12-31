@@ -24,6 +24,56 @@ impl Rumble {
             weak: level.of(self.weak),
         }
     }
+
+    fn max(self, other: Self) -> Self {
+        Self {
+            strong: self.strong.max(other.strong),
+            weak: self.weak.max(other.weak),
+        }
+    }
+}
+
+/// How each side of a controller should shake.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Vibration {
+    pub left: Rumble,
+    pub right: Rumble,
+}
+
+impl From<Rumble> for Vibration {
+    fn from(rumble: Rumble) -> Self {
+        Self {
+            left: rumble,
+            right: rumble,
+        }
+    }
+}
+
+impl Vibration {
+    const NONE: Self = Self {
+        left: Rumble::NONE,
+        right: Rumble::NONE,
+    };
+
+    pub fn scaled(self, level: Percent) -> Self {
+        Self {
+            left: self.left.scaled(level),
+            right: self.right.scaled(level),
+        }
+    }
+
+    /// The strongest of both, for each side.
+    pub fn max(self, other: Self) -> Self {
+        Self {
+            left: self.left.max(other.left),
+            right: self.right.max(other.right),
+        }
+    }
+
+    /// Both sides at once, for a controller that stands for both.
+    pub fn merged(self) -> Self {
+        self.left.max(self.right).into()
+    }
 }
 
 /// Full strength could harm the controller. SDL uses the same limit.
@@ -48,40 +98,51 @@ pub fn characteristic(model: Model) -> [u8; 16] {
 
 /// Decides which packets to send, and when.
 pub struct Vibrator {
-    actuators: usize,
-    rumble: Rumble,
+    model: Model,
+    vibration: Vibration,
     /// What the last packet said, and when it was sent.
-    sent: (Rumble, Option<Instant>),
+    sent: (Vibration, Option<Instant>),
     sequence: u8,
 }
 
 impl Vibrator {
     pub fn new(model: Model) -> Self {
         Self {
-            actuators: if model.is_joycon() { 1 } else { 2 },
-            rumble: Rumble::NONE,
-            sent: (Rumble::NONE, None),
+            model,
+            vibration: Vibration::NONE,
+            sent: (Vibration::NONE, None),
             sequence: 0,
         }
     }
 
-    pub fn set(&mut self, rumble: Rumble) {
-        self.rumble = rumble;
+    pub fn set(&mut self, vibration: Vibration) {
+        // A Joy-Con has nothing to do when only the other side shakes.
+        self.vibration = match self.model {
+            Model::ProController => vibration,
+            Model::JoyConLeft => vibration.left.into(),
+            Model::JoyConRight => vibration.right.into(),
+        };
     }
 
     /// The packet to send now, if any. Call it often.
     pub fn next_packet(&mut self, now: Instant) -> Option<Vec<u8>> {
         let (last, at) = self.sent;
         let expired = at.is_none_or(|at| now.duration_since(at) >= REPEAT_EVERY);
-        if self.rumble == last && (last == Rumble::NONE || !expired) {
+        if self.vibration == last && (last == Vibration::NONE || !expired) {
             return None;
         }
-        self.sent = (self.rumble, Some(now));
+        self.sent = (self.vibration, Some(now));
 
         let mut packet = vec![0];
-        for _ in 0..self.actuators {
+        let Vibration { left, right } = self.vibration;
+        let actuators: &[Rumble] = if self.model.is_joycon() {
+            &[left]
+        } else {
+            &[left, right]
+        };
+        for &rumble in actuators {
             packet.push(HEADER | self.sequence);
-            packet.extend([sample(self.rumble); SAMPLES].as_flattened());
+            packet.extend([sample(rumble); SAMPLES].as_flattened());
         }
         packet.resize(PACKET_SIZE, 0);
         self.sequence = (self.sequence + 1) & 0x0F;

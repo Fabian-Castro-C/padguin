@@ -12,7 +12,7 @@ use crate::percent::Percent;
 use crate::profile::Profile;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
-use crate::protocol::vibration::Rumble;
+use crate::protocol::vibration::Vibration;
 use crate::settings::Setting;
 use crate::status;
 
@@ -112,12 +112,10 @@ impl<G: Gamepad> Players<G> {
     }
 
     /// Shakes every controller behind a gamepad.
-    pub fn rumble(&mut self, pad: PadId, rumble: Rumble) {
+    pub fn vibrate(&mut self, pad: PadId, vibration: Vibration) {
         if let Some(seat) = self.seats.iter_mut().flatten().find(|s| s.pad == pad) {
-            seat.rumble = rumble;
-            for device in &seat.devices {
-                device.order(Order::Rumble(rumble.scaled(self.profile.vibration)));
-            }
+            seat.vibration = vibration;
+            seat.vibrate(self.profile.vibration);
         }
     }
 
@@ -257,7 +255,7 @@ impl<G: Gamepad> Players<G> {
         let (pad, gamepad) = self.new_pad(player, mode)?;
         if let Some(seat) = &mut self.seats[player - 1] {
             (seat.pad, seat.gamepad, seat.mode) = (pad, gamepad, mode);
-            seat.rumble = Rumble::default();
+            seat.vibration = Vibration::default();
         }
         Ok(())
     }
@@ -328,7 +326,7 @@ impl<G: Gamepad> Players<G> {
             gamepad,
             mode,
             usual_mode: self.mode,
-            rumble: Rumble::default(),
+            vibration: Vibration::default(),
             devices: vec![device],
             joined: false,
         });
@@ -347,8 +345,8 @@ impl<G: Gamepad> Players<G> {
             let Some(seat) = seat else { continue };
             for device in &seat.devices {
                 device.order(Order::ShowPlayer(i + 1));
-                device.order(Order::Rumble(seat.rumble.scaled(self.profile.vibration)));
             }
+            seat.vibrate(self.profile.vibration);
             seat.update(&self.profile.buttons)?;
         }
         Ok(())

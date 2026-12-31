@@ -22,6 +22,8 @@ mod screen;
 mod service;
 mod settings;
 mod status;
+mod usb;
+mod watch;
 
 use std::process::ExitCode;
 use std::time::Duration;
@@ -40,7 +42,8 @@ Without a command, opens a screen to see and change everything.
   pair                  Pair a controller, so any button connects it
   split [PLAYER]        Use the Joy-Con of a pair as two gamepads
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
-  mode MODE [PLAYER]    Choose what games see: ps5, ps4, xbox, xboxone or switch
+  mode MODE [PLAYER]    Choose what games see: ps5, ps5haptics, ps4, xbox,
+                        xboxone or switch
   vibration PERCENT     Choose how strong controllers vibrate
   config                Change what buttons do, also for each game
   run                   Like start, but in this terminal

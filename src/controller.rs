@@ -14,7 +14,7 @@ use crate::protocol::command::{Command, FEATURES, VIBRATION_CONNECTED, memory_co
 use crate::protocol::motion::{Gyroscope, Motion};
 use crate::protocol::power::{self, Power};
 use crate::protocol::report::InputReport;
-use crate::protocol::vibration::{self, Rumble, Vibrator};
+use crate::protocol::vibration::{self, Vibration, Vibrator};
 use crate::protocol::{UUID_COMMAND, UUID_INPUT, UUID_RESPONSE};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -154,8 +154,8 @@ impl Controller {
         Ok(power)
     }
 
-    pub fn set_rumble(&mut self, rumble: Rumble) {
-        self.vibrator.set(rumble);
+    pub fn set_vibration(&mut self, vibration: Vibration) {
+        self.vibrator.set(vibration);
     }
 
     /// Keeps the vibration going. Call it after every report.

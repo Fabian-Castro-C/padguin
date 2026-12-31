@@ -44,9 +44,9 @@ type Pad = Box<dyn Gamepad>;
 fn gamepads(events: Sender<Event>) -> impl FnMut(NewPad) -> io::Result<Pad> {
     move |NewPad { id, player, mode }| {
         let events = events.clone();
-        gamepad::create(mode, player, move |rumble| {
+        gamepad::create(mode, player, move |vibration| {
             // Fails only if the program is ending.
-            let _ = events.send(Event::Rumbled { pad: id, rumble });
+            let _ = events.send(Event::Vibrated { pad: id, vibration });
         })
     }
 }
@@ -64,7 +64,7 @@ impl Server {
         let players = &mut self.players;
         match event {
             Event::Moved { id, state } => players.moved(id, state)?,
-            Event::Rumbled { pad, rumble } => players.rumble(pad, rumble),
+            Event::Vibrated { pad, vibration } => players.vibrate(pad, vibration),
             Event::Powered { id, power } => players.set_power(id, power),
             Event::Paired { id } => {
                 players.set_paired(id);

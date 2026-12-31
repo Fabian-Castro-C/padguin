@@ -136,7 +136,7 @@ fn read(
         loop {
             match inbox.try_recv() {
                 Ok(Order::ShowPlayer(number)) => controller.show_player(number)?,
-                Ok(Order::Rumble(rumble)) => controller.set_rumble(rumble),
+                Ok(Order::Vibrate(vibration)) => controller.set_vibration(vibration),
                 Ok(Order::Pair) => {
                     controller.pair()?;
                     tell(Event::Paired { id });

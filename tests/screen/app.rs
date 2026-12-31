@@ -52,8 +52,14 @@ fn arrows_choose_a_player() {
     app.press(KeyCode::Down);
     assert_eq!(app.selected, 2);
     assert_eq!(key(&mut app, 's'), ask(Request::Split(Some(2))));
-    assert_eq!(key(&mut app, 'm'), ask(Request::Mode(Mode::Ps4, Some(2))));
-    assert_eq!(key(&mut app, 'M'), ask(Request::Mode(Mode::Ps4, None)));
+    assert_eq!(
+        key(&mut app, 'm'),
+        ask(Request::Mode(Mode::Ps5Haptics, Some(2)))
+    );
+    assert_eq!(
+        key(&mut app, 'M'),
+        ask(Request::Mode(Mode::Ps5Haptics, None))
+    );
 }
 
 #[test]

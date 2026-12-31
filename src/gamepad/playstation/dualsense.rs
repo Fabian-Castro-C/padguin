@@ -20,7 +20,7 @@ const VERSION: u8 = 0x20;
 
 /// Describes the reports above to the HID layer.
 #[rustfmt::skip]
-const DESCRIPTOR: &[u8] = &[
+pub const DESCRIPTOR: &[u8] = &[
     0x05, 0x01, 0x09, 0x05, 0xA1, 0x01, // Gamepad
     0x85, INPUT,
     // Sticks, then triggers: X, Y, Z, Rz, Rx, Ry

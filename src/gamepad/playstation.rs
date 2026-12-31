@@ -3,6 +3,8 @@
 
 mod dualsense;
 mod dualshock4;
+mod haptics;
+mod wired;
 
 use std::io;
 use std::marker::PhantomData;
@@ -16,6 +18,7 @@ use crate::protocol::vibration::Rumble;
 
 pub use dualsense::DualSense;
 pub use dualshock4::DualShock4;
+pub use wired::WiredDualSense;
 
 const SONY: u32 = 0x054C;
 const REPORT_SIZE: usize = 64;
@@ -35,10 +38,26 @@ pub trait Kind: 'static {
 
 pub struct PlayStation<K> {
     device: VirtualHid,
+    reports: Reports<K>,
+}
+
+/// Makes the reports of a gamepad, one after the other.
+struct Reports<K> {
     sequence: u8,
     micros: u32,
     last: Option<State>,
     kind: PhantomData<K>,
+}
+
+impl<K> Default for Reports<K> {
+    fn default() -> Self {
+        Self {
+            sequence: 0,
+            micros: 0,
+            last: None,
+            kind: PhantomData,
+        }
+    }
 }
 
 /// Games multiply speed by time, so a long gap would make them turn too far. It
@@ -61,27 +80,33 @@ impl<K: Kind> PlayStation<K> {
         };
         Ok(Self {
             device: VirtualHid::new(&K::IDENTITY, firmware)?,
-            sequence: 0,
-            micros: 0,
-            last: None,
-            kind: PhantomData,
+            reports: Reports::default(),
         })
     }
 }
 
 impl<K: Kind> Gamepad for PlayStation<K> {
     fn update(&mut self, state: &State) -> io::Result<()> {
+        match self.reports.next(state) {
+            Some(report) => self.device.send(&report),
+            None => Ok(()),
+        }
+    }
+}
+
+impl<K: Kind> Reports<K> {
+    /// Returns `None` if nothing changed.
+    fn next(&mut self, state: &State) -> Option<Report> {
         if self.last.as_ref() == Some(state) {
-            return Ok(());
+            return None;
         }
         let clock = state.motion.clock;
         let gap = self.last.map_or(0, |l| clock.wrapping_sub(l.motion.clock));
         self.micros = self.micros.wrapping_add(gap.min(LONGEST_GAP_MS) * 1000);
-        self.device
-            .send(&K::input(state, self.sequence, self.micros))?;
+        let report = K::input(state, self.sequence, self.micros);
         self.sequence = self.sequence.wrapping_add(1);
         self.last = Some(*state);
-        Ok(())
+        Some(report)
     }
 }
 

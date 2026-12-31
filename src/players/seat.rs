@@ -7,9 +7,10 @@ use crate::controller::State;
 use crate::event::{Id, Order, PadId};
 use crate::gamepad::{Gamepad, Mode};
 use crate::layout;
+use crate::percent::Percent;
 use crate::protocol::advertisement::Model;
 use crate::protocol::power::Power;
-use crate::protocol::vibration::Rumble;
+use crate::protocol::vibration::Vibration;
 use crate::remap::Remap;
 
 pub struct Device {
@@ -46,7 +47,7 @@ pub(super) struct Seat<G> {
     /// What the player goes back to after a game that needs another one.
     pub(super) usual_mode: Mode,
     /// As the game wants it.
-    pub(super) rumble: Rumble,
+    pub(super) vibration: Vibration,
     /// Never empty. Has two only if joined, with the left Joy-Con first.
     pub(super) devices: Vec<Device>,
     /// Stays true while one half is missing, so that a short dropout does not
@@ -55,6 +56,19 @@ pub(super) struct Seat<G> {
 }
 
 impl<G: Gamepad> Seat<G> {
+    /// Shakes every controller of this player.
+    pub(super) fn vibrate(&self, level: Percent) {
+        let vibration = self.vibration.scaled(level);
+        // A Joy-Con on its own shakes for the side that is missing too.
+        let vibration = match &self.devices[..] {
+            [device] if device.model.is_joycon() => vibration.merged(),
+            _ => vibration,
+        };
+        for device in &self.devices {
+            device.order(Order::Vibrate(vibration));
+        }
+    }
+
     pub(super) fn update(&mut self, remap: &Remap) -> io::Result<()> {
         let mut state = match &self.devices[..] {
             [device] if !self.joined => layout::alone(device.model, &device.state),

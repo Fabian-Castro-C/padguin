@@ -7,7 +7,7 @@ use std::sync::Arc;
 use std::thread;
 
 use super::Mode;
-use super::watch::{Owner, Wake, Watch};
+use crate::watch::{Owner, Wake, Watch};
 
 const PATH: &str = "/dev/uhid";
 

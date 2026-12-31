@@ -4,6 +4,7 @@ use super::*;
 use crate::controller::State;
 use crate::profile::Game;
 use crate::protocol::buttons::Buttons;
+use crate::protocol::vibration::Rumble;
 
 #[derive(Default)]
 struct FakePad(State);
@@ -77,12 +78,12 @@ fn player_shown(inbox: &Receiver<Order>) -> Option<usize> {
 }
 
 /// The last vibration it was told to make.
-fn shaking(inbox: &Receiver<Order>) -> Option<Rumble> {
-    let rumble = |order| match order {
-        Order::Rumble(rumble) => Some(rumble),
+fn shaking(inbox: &Receiver<Order>) -> Option<Vibration> {
+    let vibration = |order| match order {
+        Order::Vibrate(vibration) => Some(vibration),
         _ => None,
     };
-    inbox.try_iter().filter_map(rumble).last()
+    inbox.try_iter().filter_map(vibration).last()
 }
 
 #[test]
@@ -178,14 +179,14 @@ fn each_player_can_have_another_gamepad() {
     let pads = |players: &Players<FakePad>| [1, 2].map(|p| players.seat(p).unwrap().pad);
     let before = pads(&players);
     press(&mut players, 2, Buttons::A);
-    players.rumble(before[1], Rumble { strong: 9, weak: 1 });
+    players.vibrate(before[1], Rumble { strong: 9, weak: 1 }.into());
     players.set_mode(Mode::Xbox360, Some(2)).unwrap();
     let after = pads(&players);
     assert_eq!(after[0], before[0]);
     assert_ne!(after[1], before[1]);
     // The new gamepad knows what is held, and nobody makes it vibrate yet.
     assert_eq!(held(&players, 2), Buttons::A);
-    assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
+    assert_eq!(shaking(&inboxes[1]), Some(Vibration::default()));
     assert!(players.set_mode(Mode::Xbox360, Some(3)).is_err());
 
     // For everyone, including those who come later.
@@ -204,15 +205,20 @@ fn each_player_can_have_another_gamepad() {
 #[test]
 fn vibration_follows_the_gamepad() {
     let (mut players, inboxes) = with(Grip::Joined, &[LEFT, RIGHT]);
-    let rumble = Rumble { strong: 9, weak: 1 };
+    let vibration = Vibration {
+        left: Rumble { strong: 9, weak: 1 },
+        right: Rumble { strong: 2, weak: 7 },
+    };
     let pad = players.seat(1).unwrap().pad;
-    players.rumble(pad, rumble);
-    assert_eq!(shaking(&inboxes[0]), Some(rumble));
-    assert_eq!(shaking(&inboxes[1]), Some(rumble));
+    players.vibrate(pad, vibration);
+    assert_eq!(shaking(&inboxes[0]), Some(vibration));
+    assert_eq!(shaking(&inboxes[1]), Some(vibration));
     // The right one gets a new gamepad, and nobody makes that one vibrate.
     players.split(1).unwrap();
-    assert_eq!(shaking(&inboxes[0]), Some(rumble));
-    assert_eq!(shaking(&inboxes[1]), Some(Rumble::default()));
+    // The left one now stands for both sides.
+    let both = Rumble { strong: 9, weak: 7 }.into();
+    assert_eq!(shaking(&inboxes[0]), Some(both));
+    assert_eq!(shaking(&inboxes[1]), Some(Vibration::default()));
 }
 
 #[test]
@@ -306,10 +312,10 @@ fn the_vibration_level_applies_to_what_is_already_shaking() {
         strong: 1000,
         weak: 500,
     };
-    players.rumble(pad, full);
-    assert_eq!(shaking(&inboxes[0]), Some(full));
+    players.vibrate(pad, full.into());
+    assert_eq!(shaking(&inboxes[0]), Some(full.into()));
     for (level, strong, weak) in [(50, 500, 250), (0, 0, 0), (100, 1000, 500)] {
         players.set_vibration(Percent::new(level).unwrap()).unwrap();
-        assert_eq!(shaking(&inboxes[0]), Some(Rumble { strong, weak }));
+        assert_eq!(shaking(&inboxes[0]), Some(Rumble { strong, weak }.into()));
     }
 }

@@ -13,8 +13,8 @@ use evdev::uinput::VirtualDevice;
 use evdev::{EventSummary, FFEffectCode, InputEvent, UInputCode};
 
 use super::effects::Effects;
-use super::watch::{Owner, Wake, Watch};
 use crate::protocol::vibration::Rumble;
+use crate::watch::{Owner, Wake, Watch};
 
 /// A virtual device whose force feedback is taken care of.
 ///
