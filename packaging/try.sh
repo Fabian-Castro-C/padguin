@@ -44,5 +44,7 @@ fi
 echo "== Removing it"
 $remove
 test ! -e /usr/bin/padguin
-test ! -e /usr/lib/padguin
+for folder in /usr/lib/padguin /usr/share/doc/padguin /usr/share/licenses/padguin; do
+    test ! -e $folder || { echo "it left $folder" >&2; exit 1; }
+done
 echo "It works."

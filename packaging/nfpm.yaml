@@ -12,6 +12,10 @@ section: games
 priority: optional
 
 contents:
+  # Fedora only removes the folders that the package says are its own.
+  - { dst: /usr/lib/padguin, type: dir }
+  - { dst: /usr/share/doc/padguin, type: dir }
+  - { dst: /usr/share/licenses/padguin, type: dir }
   - { src: target/release/padguin, dst: /usr/bin/padguin, file_info: { mode: 0755 } }
   - { src: target/release/padguin-window, dst: /usr/bin/padguin-window, file_info: { mode: 0755 } }
   - { src: target/release/padguin-link, dst: /usr/lib/padguin/padguin-link, file_info: { mode: 0755 } }
