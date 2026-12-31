@@ -11,7 +11,7 @@ use crate::protocol::advertisement::Model;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::calibration::{Stick, StickCalibration, StickMemory};
 use crate::protocol::command::{Command, FEATURES, VIBRATION_CONNECTED, memory_contents};
-use crate::protocol::motion::{GyroBias, Motion};
+use crate::protocol::motion::{Gyroscope, Motion};
 use crate::protocol::report::InputReport;
 use crate::protocol::vibration::{self, Rumble, Vibrator};
 use crate::protocol::{UUID_COMMAND, UUID_INPUT, UUID_RESPONSE};
@@ -46,7 +46,7 @@ pub struct Controller {
     /// `None` for a stick the controller does not have.
     left_stick: Option<StickCalibration>,
     right_stick: Option<StickCalibration>,
-    gyro_bias: GyroBias,
+    gyroscope: Gyroscope,
 }
 
 impl Controller {
@@ -71,13 +71,13 @@ impl Controller {
             vibrator: Vibrator::new(model),
             left_stick: None,
             right_stick: None,
-            gyro_bias: GyroBias::default(),
+            gyroscope: Gyroscope::new(model, &[]),
         };
         let (left, right) = sticks(model);
         controller.left_stick = left.map(|m| controller.read_calibration(m)).transpose()?;
         controller.right_stick = right.map(|m| controller.read_calibration(m)).transpose()?;
-        let bias = controller.read_memory(GyroBias::ADDRESS, GyroBias::SIZE)?;
-        controller.gyro_bias = GyroBias::parse(&bias).unwrap_or_default();
+        let bias = controller.read_memory(Gyroscope::BIAS_ADDRESS, Gyroscope::BIAS_SIZE)?;
+        controller.gyroscope = Gyroscope::new(model, &bias);
         controller.execute(&Command::init_features(FEATURES))?;
         controller.execute(&Command::enable_features(FEATURES))?;
         controller.execute(&Command::play_vibration(VIBRATION_CONNECTED))?;
@@ -126,7 +126,7 @@ impl Controller {
                 buttons: report.buttons,
                 left_stick: position(self.left_stick, report.left_stick),
                 right_stick: position(self.right_stick, report.right_stick),
-                motion: report.motion.calibrated(self.gyro_bias, report.clock),
+                motion: report.motion.calibrated(&self.gyroscope, report.clock),
             };
             return Ok(Sample {
                 at: packet.at,
