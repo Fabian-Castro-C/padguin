@@ -7,6 +7,8 @@ export component Slider inherits Rectangle {
     in property <float> high: 100;
     in property <float> step: 5;
     in property <string> name;
+    /// Whether each part of the way multiplies the value, and does not add to it.
+    in property <bool> by-times;
     /// Follows the finger.
     out property <float> shown: touch.pressed ? root.dragged : root.value;
     private property <float> dragged;
@@ -16,12 +18,18 @@ export component Slider inherits Rectangle {
     height: 28px;
     min-width: 120px;
     pure function pick(at: length) -> float {
-        return root.fit(root.low + (at - root.knob / 2) / (root.width - root.knob) * (root.high - root.low));
+        return root.fit(root.value-at((at - root.knob / 2) / (root.width - root.knob)));
+    }
+    pure function value-at(part: float) -> float {
+        return root.by-times ? root.low * Math.pow(root.high / root.low, part) : root.low + part * (root.high - root.low);
+    }
+    pure function part-of(value: float) -> float {
+        return root.by-times ? Math.log(value / root.low, root.high / root.low) : (value - root.low) / (root.high - root.low);
     }
     pure function fit(value: float) -> float {
         return Math.clamp(Math.round(value / root.step) * root.step, root.low, root.high);
     }
-    private property <length> at: (root.shown - root.low) / (root.high - root.low) * (root.width - root.knob);
+    private property <length> at: root.part-of(Math.clamp(root.shown, root.low, root.high)) * (root.width - root.knob);
 
     Rectangle {
         height: 4px;

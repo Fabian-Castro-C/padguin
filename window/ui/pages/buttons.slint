@@ -4,6 +4,7 @@ import { Names, Target } from "../names.slint";
 import { Controller } from "../controller/controller.slint";
 import { Button } from "../parts/button.slint";
 import { Choice } from "../parts/choice.slint";
+import { Switch } from "../parts/switch.slint";
 import { SharedNote } from "../parts/note.slint";
 import { Room } from "../room.slint";
 
@@ -39,7 +40,6 @@ component Grid inherits Rectangle {
     in property <[Target]> targets;
     in property <string> current;
     out property <string> pointed;
-    callback pick(string);
     private property <length> gap: 6px;
     private property <length> cell: (self.width - 6 * self.gap) / 7;
     private property <length> cell-height: Math.min(root.cell, 42px);
@@ -50,8 +50,14 @@ component Grid inherits Rectangle {
         width: root.cell;
         height: root.cell-height;
         target: target;
-        on: target.id == root.current;
-        clicked => { root.pick(target.id); }
+        on: Do.includes(root.current, target.id);
+        clicked => {
+            if (State.several) {
+                Do.toggle(State.button, target.id);
+            } else {
+                Do.assign(State.button, target.id);
+            }
+        }
         changed hovered => {
             if (self.hovered) {
                 root.pointed = target.name;
@@ -107,7 +113,7 @@ component Jobs inherits VerticalLayout {
     }
     Rectangle { height: 2px; }
     Title { text: "The mouse"; }
-    clicks := Grid { targets: Names.clicks; current: root.current; pick(id) => { Do.assign(State.button, id); } }
+    clicks := Grid { targets: Names.clicks; current: root.current; }
 }
 
 component Others inherits VerticalLayout {
@@ -115,8 +121,13 @@ component Others inherits VerticalLayout {
     out property <string> pointed: buttons.pointed;
     spacing: 10px;
     alignment: start;
-    Title { text: "Another button"; }
-    buttons := Grid { targets: Names.targets; current: root.current; pick(id) => { Do.assign(State.button, id); } }
+    HorizontalLayout {
+        spacing: 9px;
+        Title { text: "Another button"; horizontal-stretch: 1; vertical-alignment: center; }
+        Text { text: "Several at once"; color: Theme.dim; font-size: 13px; vertical-alignment: center; }
+        Switch { name: "Several at once"; on: State.several; toggled(on) => { State.several = on; } }
+    }
+    buttons := Grid { targets: Names.targets; current: root.current; }
 }
 
 component Panel inherits Rectangle {
@@ -131,7 +142,7 @@ component Heading inherits VerticalLayout {
     spacing: 10px;
     Text { text: Names.buttons[State.button]; color: Theme.ink; font-size: 20px; font-weight: 600; }
     Text {
-        text: root.pointed != "" ? "Make it act as " + root.pointed : "Choose what it does, or click another one";
+        text: root.pointed != "" ? (State.several ? "Add or remove " : "Make it act as ") + root.pointed : "Choose what it does, or click another one";
         color: Theme.dim;
         font-size: 14px;
         overflow: elide;

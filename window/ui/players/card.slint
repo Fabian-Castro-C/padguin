@@ -11,7 +11,9 @@ component Full inherits HorizontalLayout {
     in property <bool> tight;
     padding: 12px;
     spacing: root.tight ? 10px : 14px;
-    Controller { width: root.tight ? 60px : 88px; height: root.tight ? 58px : 76px; player: root.player; }
+    /// Leaves room for "100%" twice.
+    private property <bool> pair: root.player.batteries.length > 1;
+    Controller { width: root.tight ? 56px : root.pair ? 72px : 88px; height: root.tight ? 58px : 76px; player: root.player; }
     VerticalLayout {
         alignment: center;
         spacing: 5px;
@@ -22,9 +24,9 @@ component Full inherits HorizontalLayout {
             Text { text: root.player.gamepad; color: Theme.dim; font-size: 12.5px; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
         }
         HorizontalLayout {
-            spacing: root.tight ? 7px : 10px;
+            spacing: root.tight ? 6px : 9px;
             alignment: start;
-            for battery in root.player.batteries: Gauge { battery: battery; }
+            for battery in root.player.batteries: Gauge { battery: battery; brief: root.pair; }
         }
     }
 }

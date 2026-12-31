@@ -90,6 +90,8 @@ export global State {
     in-out property <int> button: 25;
     /// Shows the settings of the program instead of a player.
     in-out property <bool> settings;
+    /// Whether a button is about to act like several at once.
+    in-out property <bool> several;
     /// Whether the page with buttons is about a Joy-Con that slides on a table.
     in-out property <bool> on-table;
     /// Follows the desktop, dark or light.
@@ -156,6 +158,10 @@ export global Do {
     callback choose-scope(int);
     callback add-game(string);
     callback assign(int, string);
+    /// Makes a button act also like another one, or no longer.
+    callback toggle(int, string);
+    /// Whether what a button acts like includes this one.
+    pure callback includes(string, string) -> bool;
     callback reset(int);
     callback reset-all();
     callback set-gamepad(string);

@@ -76,7 +76,7 @@ El dibujo sigue a tu control: los botones se iluminan y las palancas se mueven. 
 
 Tus cambios aparecen debajo del dibujo. Haz clic en uno para ir a su botón, o en su **✕** para deshacerlo. Si hay dos o más, también está **Undo all**, que los deshace todos, incluso los de botones que solo tienen tus otros controles.
 
-Para que un botón actúe como varios a la vez, usa [la terminal o un comando](@/docs/buttons.es.md#en-la-terminal).
+Para que un botón actúe como varios, activa **Several at once**, *varios a la vez*. Desde entonces cada opción, también las del mouse, se agrega, o se quita si ya estaba.
 
 Si el jugador tiene un Joy-Con, hay dos grupos de funciones. **In your hands** (en tus manos) es el de siempre, y **On a table** (en la mesa) es para [cuando lo deslizas como mouse](@/docs/mouse.es.md#cambia-sus-botones).
 
@@ -110,7 +110,7 @@ Si hay un juego elegido en **Settings for**, aparece un interruptor llamado **It
 
 - **Change its buttons** te lleva a la página **Buttons**, para elegir qué hacen sus botones en la mesa.
 - **El giroscopio** puede estar apagado (**Off**), funcionar mientras mantienes un botón (**While holding**) o siempre (**Always**). El botón es ZL, o el que cumple su función en el control elegido. Para usar otro, haz clic en **Hold another button**.
-- **Speed**, la velocidad, va de 0,2× a 4×.
+- **Speed**, la velocidad, va de 0,1× a 10×, con la de siempre al medio.
 
 ## Settings: los ajustes
 

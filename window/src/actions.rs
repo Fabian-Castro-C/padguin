@@ -16,7 +16,7 @@ use slint::{ComponentHandle, Model};
 
 use crate::ui::{App, Do, State};
 use crate::worker::Task;
-use crate::{buttons, file, look, show};
+use crate::{buttons, file, look, several, show};
 
 pub fn connect(app: &App, tasks: &Sender<Task>) {
     let does = app.global::<Do>();
@@ -98,6 +98,7 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
     on!(on_assign, |app, button, target| {
         assign(&app, button, Some(target.to_string()))
     });
+    on!(on_toggle, |app, button, one| toggle(&app, button, &one));
     on!(on_reset, |app, button| assign(&app, button, None));
     on!(on_reset_all, |app| {
         let is_on_table = app.global::<State>().get_on_table();
@@ -170,6 +171,12 @@ fn assign(app: &App, button: i32, target: Option<String>) -> Option<Task> {
         Some(target) => Task::Change(Change::Button(button, target)),
         None => Task::Forget(vec![Key::Button(button)]),
     })
+}
+
+fn toggle(app: &App, button: i32, one: &str) -> Option<Task> {
+    let all = app.global::<State>().get_tags();
+    let all = all.row_data(button as usize)?;
+    assign(app, button, several::toggle(&all, one))
 }
 
 /// A game remembers its gamepad in its settings, and a player theirs until they leave.

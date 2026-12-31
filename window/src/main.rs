@@ -1,4 +1,4 @@
-//! The window of padguin: shows who is playing and changes how.
+//! The window of Padguin: shows who is playing and changes how.
 //!
 //! It only talks to the running Padguin, so closing it disconnects nobody.
 
@@ -10,6 +10,7 @@ mod file;
 mod look;
 mod order;
 mod pictures;
+mod several;
 mod show;
 mod worker;
 
@@ -29,6 +30,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     slint::set_xdg_app_id("padguin")?;
     look::restore(&app);
     pictures::connect(&app);
+    app.global::<ui::Do>()
+        .on_includes(|all, one| several::includes(&all, &one));
     show::prepare(&app);
     let tasks = worker::start(app.as_weak());
     actions::connect(&app, &tasks);

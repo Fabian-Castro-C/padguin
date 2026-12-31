@@ -76,7 +76,7 @@ The drawing follows your controller: buttons light up and sticks move. You can u
 
 Your changes are listed below the drawing. Click one to go to its button, or its **✕** to undo it. With two or more there is also **Undo all**, which includes the buttons that only your other controllers have.
 
-To make a button act as several at once, use [the terminal or a command](@/docs/buttons.md#in-the-terminal).
+To make a button act as several, turn on **Several at once**. Each choice, also those of the mouse, is then added, or taken away if it was there.
 
 If the player has a Joy-Con, there are two sets of jobs. **In your hands** is the usual one, and **On a table** is for [when you slide it as a mouse](@/docs/mouse.md#change-its-buttons).
 
@@ -110,7 +110,7 @@ If a game is chosen in **Settings for**, there is a switch called **Its own game
 
 - **Change its buttons** goes to the **Buttons** page, to choose what they do on a table.
 - **The gyroscope** can be **Off**, work **While holding** a button, or **Always**. The button is ZL, or the one that does its job on the chosen controller. To use another one, click **Hold another button**.
-- **Speed** goes from 0.2× to 4×.
+- **Speed** goes from 0.1× to 10×, with the usual one in the middle.
 
 ## Settings
 

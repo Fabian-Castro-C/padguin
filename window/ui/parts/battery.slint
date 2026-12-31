@@ -3,7 +3,9 @@ import { Battery } from "../data.slint";
 
 export component Gauge inherits HorizontalLayout {
     in property <Battery> battery;
-    spacing: 6px;
+    /// Next to another one.
+    in property <bool> brief;
+    spacing: root.brief ? 4px : 6px;
     horizontal-stretch: 0;
     VerticalLayout {
         alignment: center;
