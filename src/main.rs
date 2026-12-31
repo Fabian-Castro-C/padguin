@@ -43,7 +43,7 @@ Without a command, opens a screen to see and change everything.
   split [PLAYER]        Use the Joy-Con of a pair as two gamepads
   join [PLAYER PLAYER]  Use two Joy-Con as one gamepad
   mode MODE [PLAYER]    Choose what games see: ps5, ps5haptics, ps4, xbox,
-                        xboxone or switch
+                        xboxone, switch or switch2
   vibration PERCENT     Choose how strong controllers vibrate
   config                Change what buttons do, also for each game
   run                   Like start, but in this terminal

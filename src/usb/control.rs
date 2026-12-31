@@ -88,6 +88,16 @@ fn string(bytes: &[u8]) -> Vec<u8> {
     [&[bytes.len() as u8 + 2, STRING][..], bytes].concat()
 }
 
+/// Describes a device with one configuration.
+///
+/// `ids` are vendor, product and version. `strings` are the numbers of the maker,
+/// the product and the serial number.
+pub fn device(class: [u8; 3], ids: [u16; 3], strings: [u8; 3]) -> Vec<u8> {
+    let start = [18, DEVICE, 0x00, 0x02, class[0], class[1], class[2], 64];
+    let ids = ids.map(u16::to_le_bytes);
+    [&start[..], ids.as_flattened(), &strings, &[1]].concat()
+}
+
 /// Starts a configuration with the size of everything in it.
 pub fn configuration(interfaces: u8, rest: &[&[u8]]) -> Vec<u8> {
     let rest = rest.concat();

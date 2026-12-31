@@ -79,7 +79,7 @@ fn says_where_the_mistake_is() {
         (
             "[games.x]\nmode = 'wii'",
             2,
-            "ps5, ps5haptics, ps4, xbox, xboxone, switch",
+            "ps5, ps5haptics, ps4, xbox, xboxone, switch, switch2",
         ),
         ("[games.x]\n\nmood = 'ps5'", 3, "mood"),
         ("vibration = ", 1, ""),

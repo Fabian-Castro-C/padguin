@@ -85,6 +85,8 @@ const WEAK_FREQUENCY: u16 = 0x187;
 const REPEAT_EVERY: Duration = Duration::from_millis(11);
 const HEADER: u8 = 0x50;
 const SAMPLES: usize = 3;
+/// A header and its samples.
+const SIDE_SIZE: usize = 16;
 const PACKET_SIZE: usize = 42;
 
 /// The characteristic that takes vibration packets.
@@ -159,6 +161,32 @@ fn sample(rumble: Rumble) -> [u8; 5] {
         (WEAK_FREQUENCY, amplitude(rumble.weak)),
         (STRONG_FREQUENCY, amplitude(rumble.strong)),
     ])
+}
+
+/// Understands a packet for a Pro Controller, without the byte that says what kind
+/// of packet it is. Returns `None` if it is too short.
+pub fn decode(packet: &[u8]) -> Option<Vibration> {
+    let side = |offset: usize| {
+        let (samples, _) = packet.get(offset + 1..offset + SIDE_SIZE)?.as_chunks();
+        let rumbles = samples.iter().map(|&sample| {
+            let [weak, strong] = amplitudes(sample).map(|amplitude| {
+                let limited = u32::from(amplitude).min(MAX_AMPLITUDE >> 6);
+                (limited * u32::from(u16::MAX) / (MAX_AMPLITUDE >> 6)) as u16
+            });
+            Rumble { strong, weak }
+        });
+        rumbles.reduce(Rumble::max)
+    };
+    Some(Vibration {
+        left: side(0)?,
+        right: side(SIDE_SIZE)?,
+    })
+}
+
+/// The amplitude of each of the two waves.
+fn amplitudes([a, b, c, d, e]: [u8; 5]) -> [u16; 2] {
+    let bits = u64::from_le_bytes([a, b, c, d, e, 0, 0, 0]);
+    [10, 30].map(|shift| (bits >> shift) as u16 & 0x3FF)
 }
 
 /// Packs two waves, each with a 10-bit frequency and a 10-bit amplitude.

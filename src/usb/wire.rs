@@ -42,7 +42,7 @@ pub struct Transfer {
     /// What the host sent.
     pub data: Vec<u8>,
     /// The most that the host can receive.
-    room: usize,
+    pub room: usize,
     /// Streams split their data in packets, each with an offset and a size.
     packets: Vec<(u32, u32)>,
     /// The time between packets.

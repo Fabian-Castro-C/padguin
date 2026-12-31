@@ -2,8 +2,11 @@
 
 mod effects;
 mod feedback;
+mod flash;
 mod playstation;
+mod sticks;
 mod switch;
+mod switch2;
 mod uhid;
 mod xbox;
 
@@ -16,6 +19,7 @@ use crate::settings::Setting;
 use crate::usb::port;
 use playstation::{DualSense, DualShock4, PlayStation, WiredDualSense};
 use switch::SwitchPro;
+use switch2::Switch2Pro;
 use xbox::XboxPad;
 
 pub trait Gamepad {
@@ -46,6 +50,8 @@ pub enum Mode {
     /// The Pro Controller of the first Switch. Has a gyroscope, and buttons keep
     /// their letters instead of their positions.
     Switch = 4,
+    /// The same for the Switch 2, with GL, GR and C. Few games know it yet.
+    Switch2 = 6,
 }
 
 impl Mode {
@@ -53,7 +59,7 @@ impl Mode {
     pub fn check(self) -> io::Result<()> {
         match self {
             Self::Ps5 | Self::Ps4 | Self::Switch => uhid::open().map(drop),
-            Self::Ps5Haptics => port::open().map(drop),
+            Self::Ps5Haptics | Self::Switch2 => port::open().map(drop),
             Self::Xbox360 | Self::XboxOne => Ok(()),
         }
     }
@@ -73,6 +79,7 @@ impl Mode {
             Self::Xbox360 => "Xbox 360",
             Self::XboxOne => "Xbox One",
             Self::Switch => "Switch",
+            Self::Switch2 => "Switch 2",
         }
     }
 }
@@ -85,6 +92,7 @@ impl Named for Mode {
         (Self::Xbox360, "xbox"),
         (Self::XboxOne, "xboxone"),
         (Self::Switch, "switch"),
+        (Self::Switch2, "switch2"),
     ];
 }
 
@@ -98,16 +106,18 @@ pub fn create(
     player: usize,
     on_vibration: impl Fn(Vibration) + Send + 'static,
 ) -> io::Result<Box<dyn Gamepad>> {
-    if mode == Mode::Ps5Haptics {
-        return Ok(Box::new(WiredDualSense::new(player, on_vibration)?));
-    }
-    // The rest do not tell one side from the other.
-    let on_rumble = move |rumble: Rumble| on_vibration(rumble.into());
     Ok(match mode {
-        Mode::Ps5 | Mode::Ps5Haptics => Box::new(PlayStation::<DualSense>::new(player, on_rumble)?),
-        Mode::Ps4 => Box::new(PlayStation::<DualShock4>::new(player, on_rumble)?),
-        Mode::Xbox360 => Box::new(XboxPad::new(&xbox::XBOX_360, on_rumble)?),
-        Mode::XboxOne => Box::new(XboxPad::new(&xbox::XBOX_ONE, on_rumble)?),
-        Mode::Switch => Box::new(SwitchPro::new(player, on_rumble)?),
+        Mode::Ps5 => Box::new(PlayStation::<DualSense>::new(player, same(on_vibration))?),
+        Mode::Ps5Haptics => Box::new(WiredDualSense::new(player, on_vibration)?),
+        Mode::Ps4 => Box::new(PlayStation::<DualShock4>::new(player, same(on_vibration))?),
+        Mode::Xbox360 => Box::new(XboxPad::new(&xbox::XBOX_360, same(on_vibration))?),
+        Mode::XboxOne => Box::new(XboxPad::new(&xbox::XBOX_ONE, same(on_vibration))?),
+        Mode::Switch => Box::new(SwitchPro::new(player, same(on_vibration))?),
+        Mode::Switch2 => Box::new(Switch2Pro::new(player, on_vibration)?),
     })
+}
+
+/// For gamepads that do not tell one side from the other.
+fn same(on_vibration: impl Fn(Vibration) + Send + 'static) -> impl Fn(Rumble) + Send + 'static {
+    move |rumble| on_vibration(rumble.into())
 }

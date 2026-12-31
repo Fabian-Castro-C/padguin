@@ -1,4 +1,4 @@
-use std::io::Read;
+use std::io::{Read, Write};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
@@ -12,8 +12,9 @@ impl Function for Echo {
         (setup.request == 1).then(|| data.to_vec())
     }
 
-    fn receive(&mut self, endpoint: u8, data: &[u8]) {
+    fn receive(&mut self, endpoint: u8, data: &[u8]) -> Option<(u8, Vec<u8>)> {
         self.0.send((endpoint, data.to_vec())).unwrap();
+        (endpoint == 2).then(|| (0x82, data.to_vec()))
     }
 
     fn stream_ended(&mut self) {
@@ -74,21 +75,41 @@ fn answers_requests() {
 }
 
 #[test]
+fn commands_get_an_answer_on_another_endpoint() {
+    let (_device, mut kernel, _seen) = plug();
+    let command = |id, byte| {
+        message(
+            [1, id, 1, 0, 2, 0, 1, 0, 0, 0],
+            &[0, 0, 0, 0, 0, 0, 0, 0, byte],
+        )
+    };
+    for id in [1, 2] {
+        kernel.write_all(&command(id, id as u8 + 6)).unwrap();
+        assert_eq!(answer(&mut kernel, 0), (id, 0, vec![]));
+    }
+    // None of them gets lost.
+    for id in [3, 4] {
+        kernel.write_all(&ask(id, 2, 64, [0; 8])).unwrap();
+        assert_eq!(answer(&mut kernel, 1), (id, 0, vec![id as u8 + 4]));
+    }
+}
+
+#[test]
 fn reports_wait_for_the_host_and_the_host_for_reports() {
     let (device, mut kernel, _seen) = plug();
     // Nobody reads the first one in time.
-    device.update(0x84, &[1]).unwrap();
-    device.update(0x84, &[2]).unwrap();
+    device.update(0x84, &[[1; 64]]).unwrap();
+    device.update(0x84, &[[2; 64]]).unwrap();
     kernel.write_all(&ask(1, 4, 64, [0; 8])).unwrap();
-    assert_eq!(answer(&mut kernel, 1), (1, 0, vec![2]));
+    assert_eq!(answer(&mut kernel, 64), (1, 0, vec![2; 64]));
 
     kernel.write_all(&ask(2, 4, 64, [0; 8])).unwrap();
     kernel.write_all(&ask(3, 4, 64, [0; 8])).unwrap();
     let cancel = message([2, 4, 1, 0, 0, 2, 0, 0, 0, 0], &[0; 8]);
     kernel.write_all(&cancel).unwrap();
     assert_eq!(answer(&mut kernel, 0), (4, -104, vec![]));
-    device.update(0x84, &[3]).unwrap();
-    assert_eq!(answer(&mut kernel, 1), (3, 0, vec![3]));
+    device.update(0x84, &[[3; 64]]).unwrap();
+    assert_eq!(answer(&mut kernel, 64), (3, 0, vec![3; 64]));
 }
 
 #[test]

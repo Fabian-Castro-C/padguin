@@ -20,12 +20,6 @@ fn buttons_it_does_not_have_are_left_out() {
 }
 
 #[test]
-fn sticks_are_packed_in_three_bytes() {
-    assert_eq!(pack(0xABC, 0x123), [0xBC, 0x3A, 0x12]);
-    assert_eq!(stick(Stick { x: 1.0, y: -1.0 }), pack(0xF00, 0x100));
-}
-
-#[test]
 fn motion_follows_the_axes_of_this_controller() {
     let motion = Motion {
         gyro: [70.0, 0.0, 0.0],

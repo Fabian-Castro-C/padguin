@@ -11,10 +11,12 @@ use super::{Kind, Reports, SONY};
 use crate::controller::State;
 use crate::gamepad::{Gamepad, Mode, uhid};
 use crate::protocol::vibration::{Rumble, Vibration};
-use crate::usb::control::{Descriptors, Setup, configuration};
+use crate::usb::control::{Descriptors, Setup, configuration, device};
+use crate::usb::hid::{self, FEATURE, GET_REPORT, SET_IDLE, SET_REPORT, TO_DEVICE, TO_HOST};
 use crate::usb::{Function, VirtualUsb};
 
 const PRODUCT: u16 = 0x0CE6;
+const VERSION: u16 = 0x0100;
 
 const SOUND_OUT: u8 = 0x01;
 const REPORTS_OUT: u8 = 0x03;
@@ -23,14 +25,6 @@ const REPORTS_IN: u8 = 0x84;
 const HID_INTERFACE: u16 = 3;
 /// The volume control, in the interface that controls sound.
 const VOLUME_UNIT: u16 = 0x0200;
-
-const TO_HOST: u8 = 0xA1;
-const TO_DEVICE: u8 = 0x21;
-
-const GET_REPORT: u8 = 0x01;
-const SET_REPORT: u8 = 0x09;
-const SET_IDLE: u8 = 0x0A;
-const FEATURE: u8 = 3;
 
 const SET_CURRENT: u8 = 0x01;
 const GET_CURRENT: u8 = 0x81;
@@ -65,7 +59,7 @@ impl WiredDualSense {
 impl Gamepad for WiredDualSense {
     fn update(&mut self, state: &State) -> io::Result<()> {
         match self.reports.next(state) {
-            Some(report) => self.device.update(REPORTS_IN, &report),
+            Some(report) => self.device.update(REPORTS_IN, &[report]),
             None => Ok(()),
         }
     }
@@ -151,7 +145,7 @@ impl<F: Fn(Vibration) + Send + 'static> Function for Wired<F> {
         }
     }
 
-    fn receive(&mut self, endpoint: u8, data: &[u8]) {
+    fn receive(&mut self, endpoint: u8, data: &[u8]) -> Option<(u8, Vec<u8>)> {
         match endpoint {
             SOUND_OUT => {
                 if let Some(vibration) = self.haptics.listen(data) {
@@ -162,6 +156,7 @@ impl<F: Fn(Vibration) + Send + 'static> Function for Wired<F> {
             REPORTS_OUT => self.report(data),
             _ => {}
         }
+        None
     }
 
     fn stream_ended(&mut self) {
@@ -172,27 +167,16 @@ impl<F: Fn(Vibration) + Send + 'static> Function for Wired<F> {
 }
 
 fn descriptors() -> Descriptors {
-    let [vendor_low, vendor_high] = (SONY as u16).to_le_bytes();
-    let [product_low, product_high] = PRODUCT.to_le_bytes();
-    #[rustfmt::skip]
-    let device = vec![
-        18, 1, 0x00, 0x02, 0, 0, 0, 64,
-        vendor_low, vendor_high, product_low, product_high,
-        0x00, 0x01, 1, 2, 0, 1,
-    ];
-    let [size_low, size_high] = (DESCRIPTOR.len() as u16).to_le_bytes();
+    let endpoints = [REPORTS_IN, REPORTS_OUT];
     Descriptors {
-        device,
+        device: device([0; 3], [SONY as u16, PRODUCT, VERSION], [1, 2, 0]),
         configuration: configuration(
             4,
             &[
                 &SOUND_CONTROL,
                 &SOUND_STREAM,
                 &NO_MICROPHONE,
-                &[9, 4, HID_INTERFACE as u8, 0, 2, 3, 0, 0, 0],
-                &[9, 0x21, 0x11, 0x01, 0, 1, 0x22, size_low, size_high],
-                &[7, 5, REPORTS_IN, 3, 64, 0, 6],
-                &[7, 5, REPORTS_OUT, 3, 64, 0, 6],
+                &hid::interface(HID_INTERFACE as u8, DESCRIPTOR, endpoints, 6),
             ],
         ),
         strings: vec![

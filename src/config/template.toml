@@ -16,6 +16,6 @@ vibration = 100
 # Spaces and capital letters do not matter.
 #
 # [games."Fall Guys"]
-# mode = "xbox"        # or "ps5", "ps5haptics", "ps4", "xboxone", "switch"
+# mode = "xbox"        # or "ps5", "ps5haptics", "ps4", "xboxone", "switch", "switch2"
 # vibration = 50
 # buttons.GL = "A"

@@ -3,8 +3,8 @@
 //! The kernel's `hid-nintendo.c` documents most of it.
 
 use crate::controller::State;
+use crate::gamepad::sticks;
 use crate::protocol::buttons::Buttons;
-use crate::protocol::calibration::Stick;
 use crate::protocol::motion::Motion;
 
 pub const SUBCOMMAND_REPLY: u8 = 0x21;
@@ -36,11 +36,6 @@ pub const DESCRIPTOR: &[u8] = &[
 const BATTERY_FULL: u8 = 0x81;
 /// The kernel only repeats vibration while this is not zero.
 const VIBRATOR_READY: u8 = 0x09;
-
-/// Sticks go from one to the other end of this range around the center. The
-/// calibration in the flash memory says the same.
-pub const STICK_CENTER: u16 = 0x800;
-pub const STICK_RANGE: u16 = 0x700;
 
 /// Readings at one unit of gravity, and at one degree per second.
 const ACCEL_PER_G: f32 = 4096.0;
@@ -82,8 +77,8 @@ impl Controls {
         let held = BUTTONS.iter().filter(|b| state.buttons.contains(**b));
         let held = held.fold(Buttons::default(), |all, &b| all | b);
         let [right, middle, left, _] = held.0.to_le_bytes();
-        let [a, b, c] = stick(state.left_stick);
-        let [d, e, f] = stick(state.right_stick);
+        let [a, b, c] = sticks::encode(state.left_stick);
+        let [d, e, f] = sticks::encode(state.right_stick);
         let battery = BATTERY_FULL;
         Self([
             battery,
@@ -115,17 +110,6 @@ pub fn input(sequence: u8, controls: &Controls, motion: &Motion) -> Report {
     let (samples, _) = report[13..49].as_chunks_mut::<12>();
     samples.fill(sample(motion));
     report
-}
-
-fn stick(stick: Stick) -> [u8; 3] {
-    let level = |v: f32| (f32::from(STICK_CENTER) + v * f32::from(STICK_RANGE)).round() as u16;
-    pack(level(stick.x), level(stick.y))
-}
-
-/// Puts two numbers of 12 bits in three bytes.
-pub fn pack(x: u16, y: u16) -> [u8; 3] {
-    let [a, b, c, _] = (u32::from(x) | u32::from(y) << 12).to_le_bytes();
-    [a, b, c]
 }
 
 /// Acceleration, then rotation. Here X points away from the player, Y points left

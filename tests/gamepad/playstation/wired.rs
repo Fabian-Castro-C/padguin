@@ -144,12 +144,10 @@ fn games_can_play_vibration_on_it() {
     sleep(Duration::from_millis(200));
 
     let seen: Vec<_> = vibrations.try_iter().collect();
-    let shaking: Vec<_> = seen
-        .iter()
-        .filter(|(_, v)| v.right.strong > 0x8000)
-        .collect();
-    let (first, last) = (shaking.first().unwrap().0, shaking.last().unwrap().0);
-    let lasted = last.duration_since(first).as_millis();
+    let start = seen.iter().position(|(_, v)| v.right.strong > 0x8000);
+    let shaking = &seen[start.unwrap()..];
+    let end = shaking.iter().find(|(_, v)| v.right == Rumble::default());
+    let lasted = end.unwrap().0.duration_since(shaking[0].0).as_millis();
     assert!((900..1100).contains(&lasted), "lasted {lasted} ms");
     assert!(seen.iter().all(|(_, v)| v.left == Rumble::default()));
     assert_eq!(seen.last().unwrap().1, Vibration::default());
