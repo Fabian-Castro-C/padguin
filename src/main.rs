@@ -26,12 +26,18 @@ Without a command, opens a screen in the terminal to see and change everything.
   disconnect PLAYER     Turn its controllers off
   vibration PERCENT     Choose how strong controllers vibrate
   cemuhook on|off       Choose whether emulators can read motion
-  config                Change what buttons do, also for each game
+  set [--game GAME] [NAME [VALUE]]
+                        Show or change any setting, also for one game. Names are
+                        those of the configuration file, such as buttons.GL.
+                        The value `default` undoes it
+  config                Open the configuration file in your editor
   run                   Like start, but in this terminal
   probe [SECONDS]       Show what a controller sends and measure its pace
+  version               Show which version this is
   help                  Show this
 
-Without players, split, join and mode apply to everyone from now on.";
+Without players, split, join and mode apply to everyone from now on.
+Without a value, mode, vibration, cemuhook and autostart say the one in use.";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,6 +46,10 @@ fn main() -> ExitCode {
         [] => commands::screen::run(),
         ["help" | "--help" | "-h"] => {
             println!("{USAGE}");
+            Ok(())
+        }
+        ["version" | "--version" | "-V"] => {
+            println!("sw2pad {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         ["window"] => commands::window::run(),
