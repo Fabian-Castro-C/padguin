@@ -3,7 +3,7 @@
 /* For drawings made of text, because the other one has no lines. */
 @font-face { font-family: "Geist Mono"; src: url("../fonts/GeistMono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
-/* Blue and coral are the rails of the Joy-Con 2. They light the page from its sides. */
+/* Blue and coral are the colors of the Joy-Con 2: what comes in, and what goes out. */
 :root {
   color-scheme: light dark;
   --blue: light-dark(#0878a3, #4cc3ee);
@@ -36,18 +36,6 @@ body {
   font: 400 1rem/1.6 "Pad Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-/* The rails. */
-body::before, body::after {
-  content: "";
-  position: fixed;
-  z-index: 6;
-  inset-block: 0;
-  width: clamp(3px, 0.35vw, 5px);
-  pointer-events: none;
-}
-body::before { left: 0; background: var(--rail-in); box-shadow: 0 0 90px 6px light-dark(#1fa9e230, #1fa9e24d); }
-body::after { right: 0; background: var(--rail-out); box-shadow: 0 0 90px 6px light-dark(#ff5a3c26, #ff5a3c42); }
-
 img, svg, canvas { display: block; }
 img { max-width: 100%; height: auto; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
