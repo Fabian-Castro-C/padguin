@@ -32,23 +32,18 @@ Linux normalmente deja que un dispositivo Bluetooth Low Energy hable cada 30 a 5
 
 ## Permisos
 
-sw2pad corre con tu usuario, nunca como root. `scripts/install.sh` le da exactamente esto:
+sw2pad corre con tu usuario, nunca como root. El paquete, o `scripts/install.sh` si lo compilas, le da exactamente esto:
 
 | Qué | Para qué | A quién |
 |---|---|---|
-| `/usr/local/libexec/sw2pad-link`, un ayudante pequeño con el permiso `CAP_NET_RAW` | Abre la conexión rápida, con la dirección que recuerda el control | Tu grupo |
-| Acceso a `/dev/uhid`, en `/etc/udev/rules.d/70-sw2pad.rules` | Crea los mandos de PS5, PS4 y Switch | Quien esté usando el computador |
-| Permiso para conectar dispositivos USB virtuales, en el mismo archivo | Crea los mandos PS5 with haptics y Switch 2 | Tu usuario |
-| Los módulos `uhid` y `vhci-hcd` de Linux, en `/etc/modules-load.d/sw2pad.conf` | Los carga al iniciar el computador, porque los mandos anteriores los necesitan | Todos |
-| Una regla para WirePlumber, en `/etc/wireplumber/wireplumber.conf.d/70-sw2pad.conf` | Evita que la tarjeta de sonido del mando de PS5 sea la principal | Todos |
+| `sw2pad-link`, un ayudante pequeño con el permiso `CAP_NET_RAW` | Abre la conexión rápida, con la dirección que recuerda el control | Quien esté usando el computador |
+| Acceso a `/dev/uinput` | Crea los mandos de Xbox y el mouse | Quien esté usando el computador |
+| Acceso a `/dev/uhid` | Crea los mandos de PS5, PS4 y Switch | Quien esté usando el computador |
+| Permiso para conectar dispositivos USB virtuales | Crea los mandos PS5 with haptics y Switch 2 | El grupo `sw2pad`, [vacío hasta que agregues a alguien](@/docs/install.es.md#dos-mandos-necesitan-un-paso-mas) |
+| Los módulos `uinput`, `uhid` y `vhci-hcd` de Linux | Los carga al iniciar el computador, porque los mandos los necesitan | Todos |
+| Una regla para WirePlumber | Evita que la tarjeta de sonido del mando de PS5 sea la principal | Todos |
 
-Los mandos de Xbox y el mouse usan `/dev/uinput`. El script no lo toca, porque [el paquete con las reglas de Steam](@/docs/troubleshooting.es.md#no-funcionan-los-mandos-de-xbox-o-el-mouse) ya da acceso a él.
-
-Estos permisos son poderosos: cualquier programa que ejecutes podría usarlos para hacerse pasar por un teclado u otro dispositivo. Para quitarlos:
-
-```sh
-sudo scripts/install.sh --remove
-```
+Estos permisos son poderosos: cualquier programa que ejecutes podría usarlos para hacerse pasar por un teclado u otro dispositivo. Se van cuando [quitas sw2pad](@/docs/install.es.md#quitalo).
 
 ## Sus archivos
 
@@ -57,6 +52,6 @@ sudo scripts/install.sh --remove
 | `~/.config/sw2pad/config.toml` | [Tus ajustes](@/docs/config.es.md) |
 | `~/.local/state/sw2pad` | Lo que sw2pad recuerda: el mando para todos, si los Joy-Con se unen, y el tema de la ventana |
 | `~/.config/systemd/user/sw2pad.service` | El servicio en segundo plano. Lo escribe sw2pad, y reemplaza cualquier cambio |
-| `~/.local/share/applications/sw2pad.desktop` | La ventana en el menú, si ejecutaste `scripts/install-app.sh` |
+| `~/.local/share/applications/sw2pad.desktop` | La ventana en el menú, si compilaste sw2pad y ejecutaste `scripts/install-app.sh` |
 
 Si defines `XDG_CONFIG_HOME`, `XDG_STATE_HOME` o `XDG_DATA_HOME`, sw2pad usa esas carpetas.

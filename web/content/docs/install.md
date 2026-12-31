@@ -1,83 +1,94 @@
 +++
 title = "Install"
-description = "Build sw2pad and give it the permissions it needs."
+description = "Download the package for your distribution, or compile it."
 weight = 1
 [extra]
 group = "start"
 +++
 
-Distributions do not have a package yet, so for now you build it from its source code.
+You need **Linux with systemd and BlueZ**, which is what most distributions use, an Intel or AMD processor, and **a Bluetooth adapter with Low Energy**, which almost every one since version 4.0 has.
 
-## What you need
+## Install the package
 
-- **Linux with systemd and BlueZ**, which is what most distributions use. sw2pad is tested on Arch Linux, with Linux 7.3 and BlueZ 5.88.
-- **A Bluetooth adapter with Low Energy.** Almost every one since version 4.0 has it.
-- **[Rust](https://rustup.rs)**, a recent version. It is tested with 1.101.
-- **A C compiler, `pkg-config` and the development files of `fontconfig`**, to build the window.
+Download the one for your distribution from [the latest version](https://github.com/Fabian-Castro-C/sw2pad/releases/latest), open a terminal in that folder, and install it:
 
-On Arch Linux:
+| Distribution | Command |
+|---|---|
+| Arch, Manjaro, Omarchy | `sudo pacman -U sw2pad-*.pkg.tar.zst` |
+| Debian 12, Ubuntu 24.04 or newer | `sudo apt install ./sw2pad_*_amd64.deb` |
+| Fedora | `sudo dnf install ./sw2pad-*.x86_64.rpm` |
 
-```sh
-sudo pacman -S --needed git rust base-devel fontconfig
-```
-
-## Build it
-
-```sh
-git clone https://github.com/Fabian-Castro-C/sw2pad
-cd sw2pad
-cargo build --release --workspace
-```
-
-## Give it permissions
-
-```sh
-sudo scripts/install.sh
-```
-
-You do this once. It lets **your user** open fast links to the controllers and create virtual gamepads. If someone else runs it later on the same computer, the permissions become theirs. sw2pad itself never runs as root: [see what each permission is for](@/docs/how-it-works.md#permissions).
+Then open **sw2pad** from your menu of applications, or write `sw2pad` in a terminal, and [connect a controller](@/docs/connect.md).
 
 > [!NOTE]
-> Log out and back in before you use the *PS5 with haptics* gamepad. Until then, your computer could choose it as its main loudspeaker.
+> sw2pad has been used with real controllers only on Arch Linux. On the others, what has been checked is that the package installs and the programs start. If something fails, [tell us](https://github.com/Fabian-Castro-C/sw2pad/issues).
 
-## Make it easy to open
+sw2pad never runs as root. [See what permissions the package gives, and to whom](@/docs/how-it-works.md#permissions).
 
-To write `sw2pad` from any folder, as the rest of this documentation does:
+## Two gamepads need one more step
 
-```sh
-mkdir -p ~/.local/bin
-ln -s "$PWD/target/release/sw2pad" ~/.local/bin/
-```
-
-If the terminal does not find it, add `~/.local/bin` to your `PATH`.
-
-To have [the window](@/docs/window.md) in your menu of applications:
+*PS5 with haptics* and *Switch 2* plug in a whole virtual USB device. As such a device could be anything, only the users that you choose may do it:
 
 ```sh
-scripts/install-app.sh
+sudo usermod -aG sw2pad $USER
 ```
 
-Do not move or delete the folder after this, because sw2pad runs from there.
+Restart the computer before you use them. The other gamepads do not need it.
 
 ## Update it
 
-```sh
-git pull
-cargo build --release --workspace
-sudo scripts/install.sh
-sw2pad stop
-```
+Install the new package in the same way, and run `sw2pad stop`. The next time you open sw2pad, it is the new version. [What changes in each one](https://github.com/Fabian-Castro-C/sw2pad/blob/main/CHANGELOG.md).
 
-The next time you open sw2pad, it is the new version.
+Packages downloaded like this do not update on their own.
 
 ## Remove it
 
 ```sh
 sw2pad stop
 sw2pad autostart off
+```
+
+Then remove the package `sw2pad` with `sudo pacman -R`, `sudo apt remove` or `sudo dnf remove`. Your settings stay in `~/.config/sw2pad` and `~/.local/state/sw2pad`, and the service in `~/.config/systemd/user/sw2pad.service`. You can delete them too.
+
+## Check where a package comes from
+
+GitHub makes the packages from the public code, and signs that it did. With [its program](https://cli.github.com) you can check it:
+
+```sh
+gh attestation verify FILE --repo Fabian-Castro-C/sw2pad
+```
+
+## Compile it
+
+For other distributions, or to change it. You also need [Rust](https://rustup.rs), tested with 1.101, a C compiler, `pkg-config` and the development files of `fontconfig`. On Arch Linux:
+
+```sh
+sudo pacman -S --needed git rust base-devel fontconfig
+```
+
+Build it, and give it its permissions:
+
+```sh
+git clone https://github.com/Fabian-Castro-C/sw2pad
+cd sw2pad
+cargo build --release --workspace
+sudo scripts/install.sh
+```
+
+To write `sw2pad` from any folder, and to have it in your menu of applications:
+
+```sh
+mkdir -p ~/.local/bin
+ln -s "$PWD/target/release/sw2pad" ~/.local/bin/
+scripts/install-app.sh
+```
+
+If the terminal does not find it, add `~/.local/bin` to your `PATH`. Do not move or delete the folder after this, because sw2pad runs from there.
+
+To update it, run `git pull`, build it again, and repeat `sudo scripts/install.sh`. To remove it:
+
+```sh
 scripts/install-app.sh --remove
 sudo scripts/install.sh --remove
 rm ~/.local/bin/sw2pad
 ```
-
-Then delete the folder. Your settings stay in `~/.config/sw2pad` and `~/.local/state/sw2pad`, and the service in `~/.config/systemd/user/sw2pad.service`. You can delete them too.

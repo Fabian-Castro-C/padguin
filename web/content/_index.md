@@ -70,12 +70,10 @@ You can use several controllers at the same time, each with its own kind of game
 
 ## Try it
 
-Distributions do not have a package yet, so for now you build it. You need [Rust and a few other things](@/docs/install.md).
+Download [the package for your distribution](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) and install it. You can also [compile it](@/docs/install.md#compile-it).
 
 ```sh
-git clone https://github.com/Fabian-Castro-C/sw2pad
-cd sw2pad
-cargo build --release --workspace
-sudo scripts/install.sh
-./target/release/sw2pad window
+sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
+sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
 ```

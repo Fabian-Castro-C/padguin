@@ -16,7 +16,7 @@ group = "reference"
 
 ## It says that the link helper is missing
 
-sw2pad needs [its permissions](@/docs/install.md#give-it-permissions):
+sw2pad needs its permissions. Reinstall the package, or if you [compiled it](@/docs/install.md#compile-it):
 
 ```sh
 sudo scripts/install.sh
@@ -56,19 +56,15 @@ sw2pad probe
 
 With PlayStation and Xbox gamepads, buttons go by their place and not by their letter. If you want the letters, use the `switch` gamepad, or [swap the buttons](@/docs/buttons.md).
 
-## Xbox gamepads or the mouse do not work
+## Some gamepads or the mouse do not work
 
-They need access to `/dev/uinput`, which most people already have because Steam sets it up. Without it, sw2pad stops and starts again when it needs one of them, so every controller disconnects. It can happen when you stand a Joy-Con on a table.
+If a permission is missing, sw2pad uses an Xbox 360 gamepad instead and says why in [the log](#see-what-is-going-on).
 
-If you do not have Steam, install the package with its rules for controllers. In Arch Linux it is `steam-devices`. Then log out and back in.
+- ***PS5 with haptics* or *Switch 2*, and it says *your user is not in the group sw2pad*:** [they need one more step](@/docs/install.md#two-gamepads-need-one-more-step).
+- **PlayStation or Switch, and it says *cannot use /dev/uhid*:** restart the computer. If it goes on, install sw2pad again.
+- **Xbox or the mouse:** they use `/dev/uinput`. Do the same.
 
-## PlayStation or Switch gamepads do not work
-
-They need permissions that `scripts/install.sh` gives. If one is missing, sw2pad uses an Xbox 360 gamepad instead and says why in [the log](#see-what-is-going-on), such as *cannot use /dev/uhid* or *cannot use virtual USB ports*. Run it again:
-
-```sh
-sudo scripts/install.sh
-```
+Permissions are for whoever is sitting at the computer, so sw2pad does not work from a remote session.
 
 ## The sound comes out of the gamepad
 
@@ -83,12 +79,13 @@ It happens with *PS5 with haptics* if you did not log out after installing sw2pa
 | *it is running in a terminal* | Someone started it with `sw2pad run`. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> there |
 | *it did not start* | Look at [the log](#see-what-is-going-on) |
 | *unexpected answer. Is it another version?* | You updated sw2pad and the old one is still running. Stop it and start it again |
-| *cannot open sw2pad-window* | Build it all: `cargo build --release --workspace` |
+| *cannot open sw2pad-window* | Install sw2pad again, or compile all of it: `cargo build --release --workspace` |
 | *config.toml, line 5* | There is [a mistake in that line](@/docs/config.md#if-there-is-a-mistake) of the file |
 | *config.toml has a mistake. Fix it first* | The window cannot change the file until you fix it |
 | *port 26760 in use* | [Another program has it](@/docs/emulators.md#turn-it-off-or-change-the-port) |
 | *Could not connect to* a controller | Press the button again, closer to the computer |
-| *cannot run /usr/local/libexec/sw2pad-link* | Its permissions are for another user. Run `sudo scripts/install.sh` with yours |
+| *only whoever is using this computer can connect controllers* | You are in a remote session, or `/dev/uhid` is missing. Restart the computer |
+| *cannot run* sw2pad-link | Install sw2pad again |
 | *no controller found* | A minute went by without one. Write the command again and hold Sync |
 
 ## See what is going on

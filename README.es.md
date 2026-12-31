@@ -6,6 +6,12 @@
 
 Usa los controles de Nintendo Switch 2 en Linux. sw2pad los conecta por Bluetooth y los convierte en mandos que Steam y tus juegos ya conocen, con vibración y movimiento.
 
+[![Última versión](https://img.shields.io/github/v/release/Fabian-Castro-C/sw2pad?label=versi%C3%B3n&color=1fa9e2)](https://github.com/Fabian-Castro-C/sw2pad/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/Fabian-Castro-C/sw2pad/total?label=descargas&color=1fa9e2)](https://github.com/Fabian-Castro-C/sw2pad/releases)
+[![Linux: Arch, Debian, Ubuntu, Fedora](https://img.shields.io/badge/Linux-Arch%20%C2%B7%20Debian%20%C2%B7%20Ubuntu%20%C2%B7%20Fedora-ff5a3c?logo=linux&logoColor=white)](https://fabian-castro-c.github.io/sw2pad/es/docs/install/)
+[![Estrellas](https://img.shields.io/github/stars/Fabian-Castro-C/sw2pad?style=flat&label=estrellas&color=ffc21a)](https://github.com/Fabian-Castro-C/sw2pad/stargazers)
+[![Licencia: GPL 3 o posterior](https://img.shields.io/badge/licencia-GPL--3.0-3fae6b)](LICENSE)
+
 [Sitio web](https://fabian-castro-c.github.io/sw2pad/es/) · [Documentación](https://fabian-castro-c.github.io/sw2pad/es/docs/) · [English](README.md)
 
 </div>
@@ -29,44 +35,33 @@ Usa los controles de Nintendo Switch 2 en Linux. sw2pad los conecta por Bluetoot
 
 ## Para empezar
 
-Necesitas Linux con systemd y BlueZ, un adaptador Bluetooth con Low Energy, Rust, un compilador de C, `pkg-config` y los archivos de desarrollo de `fontconfig`. En Arch Linux:
+Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) e instálalo:
 
 ```sh
-sudo pacman -S --needed git rust base-devel fontconfig
+sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
+sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
 ```
 
-Compílalo y dale a tu usuario los permisos que necesita. [Para qué es cada uno](web/content/docs/how-it-works.es.md#permisos).
+Necesitas systemd, BlueZ, un adaptador Bluetooth con Low Energy y un procesador Intel o AMD. [Más sobre cómo instalarlo, y cómo compilarlo](https://fabian-castro-c.github.io/sw2pad/es/docs/install/).
 
-```sh
-git clone https://github.com/Fabian-Castro-C/sw2pad
-cd sw2pad
-cargo build --release --workspace
-sudo scripts/install.sh
-./target/release/sw2pad window
-```
-
-Aprieta **Start**, mantén **Sync** en el control hasta que sus luces se muevan de lado a lado, y aprieta **Pair**. Desde entonces se conecta con cualquier botón.
+Abre **sw2pad** desde tu menú de aplicaciones. Aprieta **Start**, mantén **Sync** en el control hasta que sus luces se muevan de lado a lado, y aprieta **Pair**. Desde entonces se conecta con cualquier botón.
 
 Un control recuerda un solo dispositivo. Cuando lo emparejas aquí, deja de despertar a tu consola hasta que lo emparejes de nuevo con ella.
 
 ## Documentación
 
-Está en español e inglés, en [`web/content/docs`](web/content/docs). Todavía no está publicada. Para leerla como sitio web, instala [Zola](https://www.getzola.org) 0.23 y ejecuta:
-
-```sh
-cd web
-zola serve --open
-```
+Está en español e inglés, [en el sitio web](https://fabian-castro-c.github.io/sw2pad/es/docs/).
 
 Buenos lugares para partir:
 
-- [Instalar](web/content/docs/install.es.md) y [conectar un control](web/content/docs/connect.es.md)
-- [La ventana](web/content/docs/window.es.md), [la pantalla de la terminal](web/content/docs/terminal.es.md) y [los comandos](web/content/docs/commands.es.md)
-- [Cuando algo falla](web/content/docs/troubleshooting.es.md)
+- [Instalar](https://fabian-castro-c.github.io/sw2pad/es/docs/install/) y [conectar un control](https://fabian-castro-c.github.io/sw2pad/es/docs/connect/)
+- [La ventana](https://fabian-castro-c.github.io/sw2pad/es/docs/window/), [la pantalla de la terminal](https://fabian-castro-c.github.io/sw2pad/es/docs/terminal/) y [los comandos](https://fabian-castro-c.github.io/sw2pad/es/docs/commands/)
+- [Cuando algo falla](https://fabian-castro-c.github.io/sw2pad/es/docs/troubleshooting/)
 
 ## Estado del proyecto
 
-sw2pad es un proyecto joven, y hasta ahora solo se ha usado en Arch Linux. Todavía no hay paquetes para ninguna distribución.
+sw2pad es un proyecto joven, y hasta ahora solo se ha usado con controles reales en Arch Linux. De los demás paquetes solo se revisa que se instalen y partan. [Qué cambia en cada versión](CHANGELOG.md), en inglés.
 
 La conexión, los botones, las palancas, la vibración, el movimiento y la batería se probaron con un Pro Controller 2 y un par de Joy-Con 2 reales. El mouse y Cemuhook solo se han probado con controles y programas simulados, y no todos los mandos se han usado en un juego real.
 

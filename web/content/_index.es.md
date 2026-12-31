@@ -70,12 +70,10 @@ Puedes usar varios controles a la vez, cada uno con su propio tipo de mando.
 
 ## Pruébalo
 
-Las distribuciones todavía no tienen un paquete, así que por ahora hay que compilarlo. Necesitas [Rust y algunas cosas más](@/docs/install.es.md).
+Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) e instálalo. También puedes [compilarlo](@/docs/install.es.md#compilalo).
 
 ```sh
-git clone https://github.com/Fabian-Castro-C/sw2pad
-cd sw2pad
-cargo build --release --workspace
-sudo scripts/install.sh
-./target/release/sw2pad window
+sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
+sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
 ```
