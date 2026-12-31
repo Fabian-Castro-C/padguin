@@ -1,4 +1,4 @@
-//! Keeps sw2pad running in the background, as a systemd service of this user.
+//! Keeps Padguin running in the background, as a systemd service of this user.
 
 use std::env;
 use std::fs;
@@ -6,7 +6,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const UNIT: &str = "sw2pad.service";
+const UNIT: &str = "padguin.service";
 
 pub fn start() -> io::Result<()> {
     install()?;
@@ -17,7 +17,7 @@ pub fn stop() -> io::Result<()> {
     systemctl(&["stop", UNIT])
 }
 
-/// Whether the running sw2pad is the service, and not one in a terminal.
+/// Whether the running Padguin is the service, and not one in a terminal.
 pub fn is_active() -> bool {
     systemctl(&["is-active", UNIT]).is_ok()
 }
@@ -34,7 +34,7 @@ pub fn has_autostart() -> bool {
 
 /// Writes the unit file, unless it is already there and up to date.
 fn install() -> io::Result<()> {
-    let unit = unit(&sibling("sw2pad")?)?;
+    let unit = unit(&sibling("padguin")?)?;
     let path = path()?;
     if fs::read_to_string(&path).is_ok_and(|old| old == unit) {
         return Ok(());
@@ -46,7 +46,7 @@ fn install() -> io::Result<()> {
     systemctl(&["daemon-reload"])
 }
 
-/// A program of sw2pad, which lives in the same folder as this one.
+/// A program of Padguin, which lives in the same folder as this one.
 pub fn sibling(name: &str) -> io::Result<PathBuf> {
     Ok(env::current_exe()?.with_file_name(name))
 }
@@ -63,14 +63,14 @@ fn path() -> io::Result<PathBuf> {
 fn unit(program: &Path) -> io::Result<String> {
     let program = program
         .to_str()
-        .ok_or_else(|| io::Error::other("the path of sw2pad is not valid text"))?
+        .ok_or_else(|| io::Error::other("the path of Padguin is not valid text"))?
         .replace('\\', "\\\\")
         .replace('"', "\\\"")
         .replace('%', "%%")
         .replace('$', "$$");
     Ok(format!(
         "\
-# Written by sw2pad, which replaces any change.
+# Written by Padguin, which replaces any change.
 [Unit]
 Description=Nintendo Switch 2 controllers as gamepads
 

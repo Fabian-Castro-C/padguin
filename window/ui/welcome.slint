@@ -22,7 +22,7 @@ export component Welcome inherits VerticalLayout {
         Controller { width: root.drawing; height: root.drawing * 0.74; opacity: State.running ? 1 : 0.5; player: { kind: Kind.pro }; }
     }
     Text {
-        text: State.running ? "Press any button on your controller" : "sw2pad is stopped";
+        text: State.running ? "Press any button on your controller" : "Padguin is stopped";
         color: Theme.ink;
         font-size: root.room.width < 560px ? 19px : 24px;
         font-weight: 600;

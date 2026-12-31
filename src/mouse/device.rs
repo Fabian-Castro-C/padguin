@@ -38,7 +38,7 @@ impl VirtualMouse {
         let keys: AttributeSet<KeyCode> = BUTTONS.iter().map(|&(_, key)| key).collect();
         let axes: AttributeSet<Axis> = AXES.into_iter().collect();
         let device = uinput::builder()?
-            .name("sw2pad mouse")
+            .name("padguin mouse")
             .input_id(InputId::new(BusType::BUS_VIRTUAL, 0, 0, 0))
             .with_keys(&keys)?
             .with_relative_axes(&axes)?

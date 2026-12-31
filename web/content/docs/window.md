@@ -9,16 +9,16 @@ group = "use"
 ## Open it
 
 ```sh
-sw2pad window
+padguin window
 ```
 
-You can also choose **sw2pad** in your menu of applications, if you [added it there](@/docs/install.md#make-it-easy-to-open).
+You can also choose **Padguin** in your menu of applications, if you [added it there](@/docs/install.md#install-the-package).
 
-If it says that sw2pad is stopped, press **Start**. Then [connect a controller](@/docs/connect.md): the settings appear as soon as there is one.
+If it says that Padguin is stopped, press **Start**. Then [connect a controller](@/docs/connect.md): the settings appear as soon as there is one.
 
 {{ <window page="buttons" alt="The window, with the players on the left and the Buttons page of a Pro Controller 2" /> }}
 
-You can close the window whenever you want, and your controllers keep working. To stop sw2pad, use `sw2pad stop` or [the screen in the terminal](@/docs/terminal.md).
+You can close the window whenever you want, and your controllers keep working. To stop Padguin, use `padguin stop` or [the screen in the terminal](@/docs/terminal.md).
 
 ## Your players
 
@@ -26,7 +26,7 @@ The list on the left has a card for each player, with a drawing of the controlle
 
 - **Click a card** to see that player on the right.
 - **Drag a card** to another place to change the number of the player.
-- **The battery** is green while it charges and red when it is almost empty. If it is not there, sw2pad has not been able to read it yet.
+- **The battery** is green while it charges and red when it is almost empty. If it is not there, Padguin has not been able to read it yet.
 
 {{ <window page="header" alt="The top of the window for a Joy-Con 2 on its own, with Pair, Find, Join and Disconnect" height={222} /> }}
 
@@ -47,7 +47,7 @@ These buttons are for the chosen player:
 
 **Settings for**, at the top, says where your changes go:
 
-- **Every game** is what sw2pad uses unless a game has something else.
+- **Every game** is what Padguin uses unless a game has something else.
 - **A game** changes only that one. The list has the games with their own settings, and the one that you are playing, marked as **Playing**.
 - **Another game** is for one that is not in the list. Write [its name](@/docs/buttons.md#only-for-one-game) and press **Add**. It stays in the list once you change something for it.
 
@@ -83,7 +83,7 @@ To make a button act as several at once, use [the configuration file](@/docs/but
 
 Choose a drawing for the family, and then the version below it. [See which one to choose](@/docs/gamepads.md).
 
-- **With one controller connected**, sw2pad also remembers it for those that you connect later.
+- **With one controller connected**, Padguin also remembers it for those that you connect later.
 - **With several**, it is only for the chosen player, until they disconnect.
 
 {{ <window page="game" alt="The Gamepad page with the settings of Fall Guys, which has its own gamepad" height={1222} /> }}
@@ -112,7 +112,7 @@ If another program is using the port, the card says so.
 
 Below the players there are two switches:
 
-- **Start with my session** starts sw2pad when you log in, but does not open the window.
+- **Start with my session** starts Padguin when you log in, but does not open the window.
 - **Dark theme** changes the window. Until you use it, the window looks like the rest of your desktop.
 
 ## In a small window

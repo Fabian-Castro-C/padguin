@@ -94,7 +94,7 @@ pub fn rows(game: Option<&str>, choices: &Choices, around: Around) -> Vec<Row> {
         vec![row(Item::Scope, "Settings for", scope)],
         part(|key| matches!(key, Key::Mode | Key::Vibration)),
         titled("Mouse", part(is_mouse)),
-        titled("sw2pad", program),
+        titled("Padguin", program),
         titled("Buttons", part(|key| matches!(key, Key::Button(_)))),
         titled(
             "Buttons of a Joy-Con on a table",

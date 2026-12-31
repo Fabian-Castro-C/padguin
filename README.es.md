@@ -1,22 +1,22 @@
 <div align="center">
 
-<img src="web/static/icon.svg" alt="El logo de sw2pad: un pingüino cuya cara es un mando" width="128" height="128">
+<img src="web/static/icon.svg" alt="El logo de Padguin: un pingüino cuya cara es un mando" width="128" height="128">
 
-# sw2pad
+# Padguin
 
-Usa los controles de Nintendo Switch 2 en Linux. sw2pad los conecta por Bluetooth y los convierte en mandos que Steam y tus juegos ya conocen, con vibración y movimiento.
+Usa los controles de Nintendo Switch 2 en Linux. Padguin los conecta por Bluetooth y los convierte en mandos que Steam y tus juegos ya conocen, con vibración y movimiento.
 
-[![Última versión](https://img.shields.io/github/v/release/Fabian-Castro-C/sw2pad?label=versi%C3%B3n&color=1fa9e2)](https://github.com/Fabian-Castro-C/sw2pad/releases/latest)
-[![Descargas](https://img.shields.io/github/downloads/Fabian-Castro-C/sw2pad/total?label=descargas&color=1fa9e2)](https://github.com/Fabian-Castro-C/sw2pad/releases)
-[![Linux: Arch, Debian, Ubuntu, Fedora](https://img.shields.io/badge/Linux-Arch%20%C2%B7%20Debian%20%C2%B7%20Ubuntu%20%C2%B7%20Fedora-ff5a3c?logo=linux&logoColor=white)](https://fabian-castro-c.github.io/sw2pad/es/docs/install/)
-[![Estrellas](https://img.shields.io/github/stars/Fabian-Castro-C/sw2pad?style=flat&label=estrellas&color=ffc21a)](https://github.com/Fabian-Castro-C/sw2pad/stargazers)
+[![Última versión](https://img.shields.io/github/v/release/Fabian-Castro-C/padguin?label=versi%C3%B3n&color=1fa9e2)](https://github.com/Fabian-Castro-C/padguin/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/Fabian-Castro-C/padguin/total?label=descargas&color=1fa9e2)](https://github.com/Fabian-Castro-C/padguin/releases)
+[![Linux: Arch, Debian, Ubuntu, Fedora](https://img.shields.io/badge/Linux-Arch%20%C2%B7%20Debian%20%C2%B7%20Ubuntu%20%C2%B7%20Fedora-ff5a3c?logo=linux&logoColor=white)](https://fabian-castro-c.github.io/padguin/es/docs/install/)
+[![Estrellas](https://img.shields.io/github/stars/Fabian-Castro-C/padguin?style=flat&label=estrellas&color=ffc21a)](https://github.com/Fabian-Castro-C/padguin/stargazers)
 [![Licencia: GPL 3 o posterior](https://img.shields.io/badge/licencia-GPL--3.0-3fae6b)](LICENSE)
 
-[Sitio web](https://fabian-castro-c.github.io/sw2pad/es/) · [Documentación](https://fabian-castro-c.github.io/sw2pad/es/docs/) · [English](README.md)
+[Sitio web](https://fabian-castro-c.github.io/padguin/es/) · [Documentación](https://fabian-castro-c.github.io/padguin/es/docs/) · [English](README.md)
 
 </div>
 
-![La ventana de sw2pad, con un Pro Controller 2 y lo que pueden hacer sus botones](web/static/img/window-buttons-dark.webp)
+![La ventana de Padguin, con un Pro Controller 2 y lo que pueden hacer sus botones](web/static/img/window-buttons-dark.webp)
 
 ## Qué hace
 
@@ -35,33 +35,33 @@ Usa los controles de Nintendo Switch 2 en Linux. sw2pad los conecta por Bluetoot
 
 ## Para empezar
 
-Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) e instálalo:
+Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/padguin/releases/latest) e instálalo:
 
 ```sh
-sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
-sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
-sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
+sudo pacman -U padguin-*.pkg.tar.zst    # Arch
+sudo apt install ./padguin_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./padguin-*.x86_64.rpm # Fedora
 ```
 
-Necesitas systemd, BlueZ, un adaptador Bluetooth con Low Energy y un procesador Intel o AMD. [Más sobre cómo instalarlo, y cómo compilarlo](https://fabian-castro-c.github.io/sw2pad/es/docs/install/).
+Necesitas systemd, BlueZ, un adaptador Bluetooth con Low Energy y un procesador Intel o AMD. [Más sobre cómo instalarlo, y cómo compilarlo](https://fabian-castro-c.github.io/padguin/es/docs/install/).
 
-Abre **sw2pad** desde tu menú de aplicaciones. Aprieta **Start**, mantén **Sync** en el control hasta que sus luces se muevan de lado a lado, y aprieta **Pair**. Desde entonces se conecta con cualquier botón.
+Abre **Padguin** desde tu menú de aplicaciones. Aprieta **Start**, mantén **Sync** en el control hasta que sus luces se muevan de lado a lado, y aprieta **Pair**. Desde entonces se conecta con cualquier botón.
 
 Un control recuerda un solo dispositivo. Cuando lo emparejas aquí, deja de despertar a tu consola hasta que lo emparejes de nuevo con ella.
 
 ## Documentación
 
-Está en español e inglés, [en el sitio web](https://fabian-castro-c.github.io/sw2pad/es/docs/).
+Está en español e inglés, [en el sitio web](https://fabian-castro-c.github.io/padguin/es/docs/).
 
 Buenos lugares para partir:
 
-- [Instalar](https://fabian-castro-c.github.io/sw2pad/es/docs/install/) y [conectar un control](https://fabian-castro-c.github.io/sw2pad/es/docs/connect/)
-- [La ventana](https://fabian-castro-c.github.io/sw2pad/es/docs/window/), [la pantalla de la terminal](https://fabian-castro-c.github.io/sw2pad/es/docs/terminal/) y [los comandos](https://fabian-castro-c.github.io/sw2pad/es/docs/commands/)
-- [Cuando algo falla](https://fabian-castro-c.github.io/sw2pad/es/docs/troubleshooting/)
+- [Instalar](https://fabian-castro-c.github.io/padguin/es/docs/install/) y [conectar un control](https://fabian-castro-c.github.io/padguin/es/docs/connect/)
+- [La ventana](https://fabian-castro-c.github.io/padguin/es/docs/window/), [la pantalla de la terminal](https://fabian-castro-c.github.io/padguin/es/docs/terminal/) y [los comandos](https://fabian-castro-c.github.io/padguin/es/docs/commands/)
+- [Cuando algo falla](https://fabian-castro-c.github.io/padguin/es/docs/troubleshooting/)
 
 ## Estado del proyecto
 
-sw2pad es un proyecto joven, y hasta ahora solo se ha usado con controles reales en Arch Linux. De los demás paquetes solo se revisa que se instalen y partan. [Qué cambia en cada versión](CHANGELOG.md), en inglés.
+Padguin es un proyecto joven, y hasta ahora solo se ha usado con controles reales en Arch Linux. De los demás paquetes solo se revisa que se instalen y partan. [Qué cambia en cada versión](CHANGELOG.md), en inglés.
 
 La conexión, los botones, las palancas, la vibración, el movimiento y la batería se probaron con un Pro Controller 2 y un par de Joy-Con 2 reales. El mouse y Cemuhook solo se han probado con controles y programas simulados, y no todos los mandos se han usado en un juego real.
 
@@ -83,4 +83,4 @@ Si cambias la documentación, cambia los dos idiomas y revísala con `zola build
 
 [GNU GPL, versión 3](LICENSE) o posterior.
 
-sw2pad no tiene relación con Nintendo, Sony, Microsoft ni Valve.
+Padguin no tiene relación con Nintendo, Sony, Microsoft ni Valve.

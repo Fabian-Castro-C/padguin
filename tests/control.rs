@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn answers_requests_and_allows_only_one_listener() {
-    let path = env::temp_dir().join(format!("sw2pad-test-{}.sock", std::process::id()));
+    let path = env::temp_dir().join(format!("padguin-test-{}.sock", std::process::id()));
     let (sender, events) = channel();
     // A leftover socket must not get in the way.
     drop(UnixListener::bind(&path).unwrap());

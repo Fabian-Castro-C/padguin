@@ -1,7 +1,7 @@
 //! Who may ask for a link: whoever is sitting at the computer.
 //!
 //! Packages install this helper for everyone, and its privilege reaches the
-//! whole Bluetooth adapter. The udev rules of sw2pad already tell who is using
+//! whole Bluetooth adapter. The udev rules of Padguin already tell who is using
 //! the computer, because only they get access to this device.
 
 use std::fs::OpenOptions;

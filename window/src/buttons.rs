@@ -1,9 +1,9 @@
 //! Which buttons each controller has, and what to call what they do.
 
-use sw2pad::layout;
-use sw2pad::protocol::advertisement::Model;
-use sw2pad::protocol::buttons::Buttons;
-use sw2pad::status::Player;
+use padguin::layout;
+use padguin::protocol::advertisement::Model;
+use padguin::protocol::buttons::Buttons;
+use padguin::status::Player;
 
 /// How many numbers buttons use.
 pub const COUNT: usize = 26;

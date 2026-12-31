@@ -1,8 +1,8 @@
 //! Remembers whether the window is dark or light.
 
+use padguin::named::Named;
+use padguin::settings::{self, Setting};
 use slint::ComponentHandle;
-use sw2pad::named::Named;
-use sw2pad::settings::{self, Setting};
 
 use crate::ui::{App, Scheme, State, Theme};
 

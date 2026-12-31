@@ -1,4 +1,4 @@
-//! What the threads of `sw2pad run` tell each other.
+//! What the threads of `padguin run` tell each other.
 
 use std::sync::mpsc::Sender;
 

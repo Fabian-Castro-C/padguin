@@ -3,16 +3,16 @@
 use std::rc::Rc;
 use std::sync::mpsc::Sender;
 
+use padguin::cemuhook::Port;
+use padguin::config::{Change, Key};
+use padguin::gamepad::Mode;
+use padguin::mouse::Gyro;
+use padguin::named::Named;
+use padguin::percent::Percent;
+use padguin::protocol::buttons::Buttons;
+use padguin::remap;
+use padguin::request::Request;
 use slint::{ComponentHandle, Model};
-use sw2pad::cemuhook::Port;
-use sw2pad::config::{Change, Key};
-use sw2pad::gamepad::Mode;
-use sw2pad::mouse::Gyro;
-use sw2pad::named::Named;
-use sw2pad::percent::Percent;
-use sw2pad::protocol::buttons::Buttons;
-use sw2pad::remap;
-use sw2pad::request::Request;
 
 use crate::ui::{App, Do, State};
 use crate::worker::Task;

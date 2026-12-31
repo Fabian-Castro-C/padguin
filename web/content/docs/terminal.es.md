@@ -7,17 +7,17 @@ group = "use"
 +++
 
 ```sh
-sw2pad
+padguin
 ```
 
-Esto inicia sw2pad si estaba detenido, y abre la pantalla. Todo lo de aquí se puede hacer también con [comandos](@/docs/commands.es.md), o en [la ventana](@/docs/window.es.md).
+Esto inicia Padguin si estaba detenido, y abre la pantalla. Todo lo de aquí se puede hacer también con [comandos](@/docs/commands.es.md), o en [la ventana](@/docs/window.es.md).
 
-Puedes cerrarla con <kbd>q</kbd>, <kbd>Esc</kbd> o <kbd>Ctrl</kbd> <kbd>C</kbd>. **Tus controles siguen funcionando**, porque sw2pad se queda en segundo plano.
+Puedes cerrarla con <kbd>q</kbd>, <kbd>Esc</kbd> o <kbd>Ctrl</kbd> <kbd>C</kbd>. **Tus controles siguen funcionando**, porque Padguin se queda en segundo plano.
 
 ## Qué ves
 
 ```text
-┌ sw2pad ─────────────────────────────────────── Playing Fall Guys ┐
+┌ Padguin ────────────────────────────────────── Playing Fall Guys ┐
 │                                                                  │
 │ ▸ Player 1  PS5 gamepad                                          │
 │     Joy-Con 2 (L)     ━━━━━━━━━ 100%                             │
@@ -42,7 +42,7 @@ p pair   ←→ vibration   e emulators   a autostart   x stop   q close
 | `Playing Fall Guys` | El juego que está abierto. Agrega `with its own settings` si [le diste ajustes propios](@/docs/buttons.es.md#solo-para-un-juego) |
 | `vibration 80%` | Con qué fuerza vibran los controles |
 | `emulators on` | Los [emuladores](@/docs/emulators.es.md) pueden leer el movimiento. Si está en rojo, otro programa está usando el puerto |
-| `autostart off` | Si sw2pad parte cuando inicias sesión |
+| `autostart off` | Si Padguin parte cuando inicias sesión |
 
 La batería puede tardar un momento en aparecer. Si algo falla, como el Bluetooth o el [archivo de configuración](@/docs/config.es.md), se escribe en rojo arriba de los jugadores.
 
@@ -59,7 +59,7 @@ Las dos líneas de abajo son las teclas. En una terminal angosta las últimas no
 
 Pasa al siguiente tipo de mando: PS5, PS5 with haptics, PS4, Xbox 360, Xbox One, Switch, Switch 2, y PS5 de nuevo. Dura hasta que el jugador se desconecta.
 
-Con <kbd>M</kbd> mayúscula, todos reciben ese siguiente. Vale también para los controles que conectes después, y sw2pad lo recuerda.
+Con <kbd>M</kbd> mayúscula, todos reciben ese siguiente. Vale también para los controles que conectes después, y Padguin lo recuerda.
 
 ### `s`: separar un par
 
@@ -67,7 +67,7 @@ Cada Joy-Con pasa a ser un jugador. El izquierdo se queda con el número.
 
 ### `j`: unir dos Joy-Con
 
-Si hay uno solo que sirva, se unen de inmediato. Si hay varios, sw2pad espera a que elijas:
+Si hay uno solo que sirva, se unen de inmediato. Si hay varios, Padguin espera a que elijas:
 
 ```text
 ▸ Player 1  PS5 gamepad  joining...
@@ -93,8 +93,8 @@ Hace que los controles de este jugador recuerden este equipo, para que se conect
 
 - <kbd>←</kbd> y <kbd>→</kbd> cambian la vibración, de diez en diez. Si el juego que está abierto tiene su propia vibración, cambian esa.
 - <kbd>e</kbd> enciende o apaga el movimiento para emuladores.
-- <kbd>a</kbd> elige si sw2pad parte cuando inicias sesión.
-- <kbd>x</kbd> detiene sw2pad, apaga todos los controles y cierra la pantalla. Pregunta antes.
+- <kbd>a</kbd> elige si Padguin parte cuando inicias sesión.
+- <kbd>x</kbd> detiene Padguin, apaga todos los controles y cierra la pantalla. Pregunta antes.
 
 ## Cuando pregunta
 

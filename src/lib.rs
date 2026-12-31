@@ -1,6 +1,6 @@
 //! Uses controllers of the Nintendo Switch 2 as gamepads.
 //!
-//! `sw2pad` is the program, and `sw2pad-window` shows it on the desktop.
+//! `padguin` is the program, and `padguin-window` shows it on the desktop.
 
 #![deny(unsafe_code)]
 

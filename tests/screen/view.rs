@@ -34,7 +34,7 @@ fn shows_players_and_batteries() {
                        pace 133");
     app.press(KeyCode::Char('x'));
     let expected = "
- ┌ sw2pad ───────────────────── Playing Fall Guys with its own settings ┐
+ ┌ Padguin ──────────────────── Playing Fall Guys with its own settings ┐
  │                                                                      │
  │ ▸ Player 1  PS5 gamepad                                              │
  │     Joy-Con 2 (L)     ━━━━━━━━━ 100%                                 │
@@ -44,7 +44,7 @@ fn shows_players_and_batteries() {
  │     Pro Controller 2    133 Hz                                       │
  │                                                                      │
  └ vibration 80% ─ emulators on ────────────────────────── autostart on ┘
- Every controller will disconnect. Stop sw2pad? (y/n)
+ Every controller will disconnect. Stop Padguin? (y/n)
 
  ↑↓ choose   < > reorder   m gamepad   M all   j join   J all   s split
  S all   p pair   f find   d disconnect   ←→ vibration   e emulators

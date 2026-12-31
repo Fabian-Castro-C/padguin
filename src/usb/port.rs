@@ -27,7 +27,7 @@ pub fn open() -> io::Result<File> {
 /// anything, not only a gamepad.
 fn reason(e: &io::Error) -> String {
     match e.kind() {
-        io::ErrorKind::PermissionDenied => "your user is not in the group sw2pad".into(),
+        io::ErrorKind::PermissionDenied => "your user is not in the group padguin".into(),
         _ => e.to_string(),
     }
 }

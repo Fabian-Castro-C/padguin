@@ -1,6 +1,6 @@
 +++
 title = "Comandos y teclas"
-description = "Todo lo que sw2pad puede hacer desde la terminal."
+description = "Todo lo que Padguin puede hacer desde la terminal."
 weight = 10
 [extra]
 group = "reference"
@@ -10,27 +10,27 @@ group = "reference"
 
 | Comando | Qué hace |
 |---|---|
-| `sw2pad` | Abre [la pantalla de la terminal](@/docs/terminal.es.md), e inicia sw2pad si hace falta |
-| `sw2pad window` | Abre [la ventana](@/docs/window.es.md) |
-| `sw2pad start` | Usa los controles como mandos, en segundo plano |
-| `sw2pad stop` | Desconecta todos los controles y se detiene |
-| `sw2pad autostart on` u `off` | Elige si parte cuando inicias sesión |
-| `sw2pad status` | Muestra quién está jugando |
-| `sw2pad pair` | Empareja un control, para que se conecte con cualquier botón |
-| `sw2pad split [JUGADOR]` | Usa los Joy-Con de un par como dos mandos |
-| `sw2pad join [JUGADOR JUGADOR]` | Usa dos Joy-Con como un mando |
-| `sw2pad move JUGADOR NÚMERO` | Le da a un jugador el número de otro |
-| `sw2pad mode MODO [JUGADOR]` | Elige [qué ven los juegos](@/docs/gamepads.es.md) |
-| `sw2pad find JUGADOR [PORCENTAJE]` | Hace vibrar sus controles |
-| `sw2pad disconnect JUGADOR` | Apaga sus controles |
-| `sw2pad vibration PORCENTAJE` | Elige cuánto vibran los controles |
-| `sw2pad cemuhook on` u `off` | Elige si los [emuladores](@/docs/emulators.es.md) pueden leerlos |
-| `sw2pad config` | Abre el [archivo de configuración](@/docs/config.es.md) |
-| `sw2pad run` | Como `start`, pero en esta terminal |
-| `sw2pad probe [SEGUNDOS]` | Muestra lo que envía un control y mide su ritmo |
-| `sw2pad help` | Muestra esta lista, en inglés |
+| `padguin` | Abre [la pantalla de la terminal](@/docs/terminal.es.md), e inicia Padguin si hace falta |
+| `padguin window` | Abre [la ventana](@/docs/window.es.md) |
+| `padguin start` | Usa los controles como mandos, en segundo plano |
+| `padguin stop` | Desconecta todos los controles y se detiene |
+| `padguin autostart on` u `off` | Elige si parte cuando inicias sesión |
+| `padguin status` | Muestra quién está jugando |
+| `padguin pair` | Empareja un control, para que se conecte con cualquier botón |
+| `padguin split [JUGADOR]` | Usa los Joy-Con de un par como dos mandos |
+| `padguin join [JUGADOR JUGADOR]` | Usa dos Joy-Con como un mando |
+| `padguin move JUGADOR NÚMERO` | Le da a un jugador el número de otro |
+| `padguin mode MODO [JUGADOR]` | Elige [qué ven los juegos](@/docs/gamepads.es.md) |
+| `padguin find JUGADOR [PORCENTAJE]` | Hace vibrar sus controles |
+| `padguin disconnect JUGADOR` | Apaga sus controles |
+| `padguin vibration PORCENTAJE` | Elige cuánto vibran los controles |
+| `padguin cemuhook on` u `off` | Elige si los [emuladores](@/docs/emulators.es.md) pueden leerlos |
+| `padguin config` | Abre el [archivo de configuración](@/docs/config.es.md) |
+| `padguin run` | Como `start`, pero en esta terminal |
+| `padguin probe [SEGUNDOS]` | Muestra lo que envía un control y mide su ritmo |
+| `padguin help` | Muestra esta lista, en inglés |
 
-- **En mayúsculas**, lo que tienes que completar. `JUGADOR` es un número que muestra `sw2pad status`, y también las luces del control.
+- **En mayúsculas**, lo que tienes que completar. `JUGADOR` es un número que muestra `padguin status`, y también las luces del control.
 - **Entre corchetes**, lo que puedes omitir. No escribas los corchetes.
 
 Sin jugadores, `split`, `join` y `mode` se aplican a todos, también de ahora en adelante.
@@ -40,28 +40,28 @@ Los comandos que cambian algo responden con quién está jugando después del ca
 ## Iniciar y detener
 
 ```sh
-sw2pad start
-sw2pad stop
+padguin start
+padguin stop
 ```
 
-`start` deja sw2pad en segundo plano, así que puedes cerrar la terminal. `stop` apaga todos los controles.
+`start` deja Padguin en segundo plano, así que puedes cerrar la terminal. `stop` apaga todos los controles.
 
 ```sh
-sw2pad autostart on
+padguin autostart on
 ```
 
-Con `on`, sw2pad parte cada vez que inicias sesión. No lo inicia ahora. Con `off`, lo inicias tú.
+Con `on`, Padguin parte cada vez que inicias sesión. No lo inicia ahora. Con `off`, lo inicias tú.
 
 ```sh
-sw2pad run
+padguin run
 ```
 
-`run` hace lo mismo que `start`, pero se queda en esta terminal y cuenta lo que pasa: quién se conecta, quién se va y qué falla. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> para detenerlo. Solo puede haber un sw2pad funcionando a la vez.
+`run` hace lo mismo que `start`, pero se queda en esta terminal y cuenta lo que pasa: quién se conecta, quién se va y qué falla. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> para detenerlo. Solo puede haber un Padguin funcionando a la vez.
 
 ## Ver quién está jugando
 
 ```sh
-sw2pad status
+padguin status
 ```
 
 ```text
@@ -81,7 +81,7 @@ Cada línea tiene el jugador, el mando que ven los juegos, y sus controles con s
 ## Emparejar un control
 
 ```sh
-sw2pad pair
+padguin pair
 ```
 
 ```text
@@ -92,20 +92,20 @@ Hold Sync on the controller until its lights sweep...
 Paired. From now on, any button connects it.
 ```
 
-Te avisa que el control dejará de despertar a tu consola, y te pide mantener Sync hasta que las luces se muevan. Funciona con sw2pad iniciado o detenido, y espera hasta un minuto. Si ya habías conectado controles con Sync, los empareja todos de inmediato. Cada control lo recuerda hasta que lo emparejes con otro equipo.
+Te avisa que el control dejará de despertar a tu consola, y te pide mantener Sync hasta que las luces se muevan. Funciona con Padguin iniciado o detenido, y espera hasta un minuto. Si ya habías conectado controles con Sync, los empareja todos de inmediato. Cada control lo recuerda hasta que lo emparejes con otro equipo.
 
 ## Separar, unir y mover
 
 | Ejemplo | Qué hace | Hasta cuándo |
 |---|---|---|
-| `sw2pad split` | Separa todos los pares | Queda recordado |
-| `sw2pad split 1` | Separa solo al jugador 1 | Hasta que uno de los dos se vuelva a conectar |
-| `sw2pad join` | Une cada izquierdo con un derecho | Queda recordado |
-| `sw2pad join 2 3` | Une solo a los jugadores 2 y 3 | Hasta que ambos se desconecten |
-| `sw2pad move 3 1` | Deja al jugador 3 como el primero | Hasta que se desconecte |
+| `padguin split` | Separa todos los pares | Queda recordado |
+| `padguin split 1` | Separa solo al jugador 1 | Hasta que uno de los dos se vuelva a conectar |
+| `padguin join` | Une cada izquierdo con un derecho | Queda recordado |
+| `padguin join 2 3` | Une solo a los jugadores 2 y 3 | Hasta que ambos se desconecten |
+| `padguin move 3 1` | Deja al jugador 3 como el primero | Hasta que se desconecte |
 
 ```text
-$ sw2pad split 1
+$ padguin split 1
   Player 1 (PS5): Joy-Con 2 (L) 100%
   Player 2 (PS5): Pro Controller 2 55%
   Player 3 (PS5): Joy-Con 2 (R) 66%
@@ -118,13 +118,13 @@ $ sw2pad split 1
 ## Elegir qué ven los juegos
 
 ```sh
-sw2pad mode xbox
-sw2pad mode xbox 2
+padguin mode xbox
+padguin mode xbox 2
 ```
 
 Los modos son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`: [cuál elegir](@/docs/gamepads.es.md#cual-elegir).
 
-- **Para todos**, vale también para los controles que conectes después, y sw2pad lo recuerda para la próxima vez.
+- **Para todos**, vale también para los controles que conectes después, y Padguin lo recuerda para la próxima vez.
 - **Para un jugador**, dura hasta que sus controles se desconecten.
 
 Los juegos ven que el mando anterior se desenchufa y que llega uno nuevo, así que es mejor cambiarlo antes de abrirlos.
@@ -132,9 +132,9 @@ Los juegos ven que el mando anterior se desenchufa y que llega uno nuevo, así q
 ## Encontrar y desconectar
 
 ```sh
-sw2pad find 1
-sw2pad find 1 40
-sw2pad disconnect 2
+padguin find 1
+padguin find 1 40
+padguin disconnect 2
 ```
 
 `find` hace vibrar un momento los controles de un jugador, para saber cuáles son. Puedes decir con qué fuerza, de 0 a 100. Funciona aunque hayas apagado la vibración de los juegos.
@@ -144,15 +144,15 @@ sw2pad disconnect 2
 ## Cambiar la vibración
 
 ```sh
-sw2pad vibration 60
+padguin vibration 60
 ```
 
-Va de `0`, que la apaga, a `100`. sw2pad lo escribe en el [archivo de configuración](@/docs/config.es.md). Si el juego que está abierto tiene ahí su propia vibración, cambia esa, y el resto queda como estaba.
+Va de `0`, que la apaga, a `100`. Padguin lo escribe en el [archivo de configuración](@/docs/config.es.md). Si el juego que está abierto tiene ahí su propia vibración, cambia esa, y el resto queda como estaba.
 
 ## Dejar que los emuladores lean el movimiento
 
 ```sh
-sw2pad cemuhook off
+padguin cemuhook off
 ```
 
 Lo enciende (`on`) o lo apaga (`off`) para todos los juegos, y lo escribe en el archivo de configuración. El puerto solo se cambia [en el archivo](@/docs/config.es.md) o en la ventana. [Cómo configurar un emulador](@/docs/emulators.es.md).
@@ -160,8 +160,8 @@ Lo enciende (`on`) o lo apaga (`off`) para todos los juegos, y lo escribe en el 
 ## Abrir los ajustes
 
 ```sh
-sw2pad window
-sw2pad config
+padguin window
+padguin config
 ```
 
 `window` abre [la ventana](@/docs/window.es.md). Esta terminal queda ocupada hasta que la cierres, pero los controles no dependen de ella.
@@ -169,14 +169,14 @@ sw2pad config
 `config` escribe dónde está el [archivo de configuración](@/docs/config.es.md), lo crea con ejemplos si no existe, y lo abre con el editor de tu variable `VISUAL` o `EDITOR`. Si no tienes ninguna, solo dice dónde está. Para elegir uno por esta vez:
 
 ```sh
-EDITOR=nano sw2pad config
+EDITOR=nano padguin config
 ```
 
 ## Medir un control
 
 ```sh
-sw2pad stop
-sw2pad probe 10
+padguin stop
+padguin probe 10
 ```
 
 Muestra cada botón que aprietas durante 20 segundos, o los que escribas, de 1 a 3600. Termina con las palancas, el movimiento y el ritmo:
@@ -188,7 +188,7 @@ Reports: 133.4 Hz | gap median 8.0 ms, p99 15.0 ms, max 24.0 ms
 - **Reports** es cuántas veces por segundo habla el control. Lo correcto es cerca de 133.
 - **Gap** es el tiempo entre una y la siguiente: el habitual, el que no superan 99 de cada 100, y el más largo.
 
-No es el retraso completo hasta que lo ves en un juego. sw2pad tiene que estar detenido, porque si no, se queda con el control.
+No es el retraso completo hasta que lo ves en un juego. Padguin tiene que estar detenido, porque si no, se queda con el control.
 
 ## Cuando un comando falla
 
@@ -196,22 +196,22 @@ Escribe qué pasó después de `Error:`. Estos son los más comunes:
 
 | Mensaje | Qué hacer |
 |---|---|
-| `sw2pad is not running` | Inícialo con `sw2pad start`. Lo necesitan `status`, `split`, `join`, `move`, `mode`, `find`, `disconnect`, `vibration` y `cemuhook` |
-| `sw2pad is running and takes every controller` | Detenlo antes de usar `probe`, con `sw2pad stop` |
-| `sw2pad is already running` | No necesitas `run`: ya está en segundo plano |
-| `it is running in a terminal` | Alguien usó `sw2pad run`. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> ahí |
-| `it did not start` | Mira por qué con `journalctl --user -u sw2pad` |
-| `there is no such player` | Mira los números con `sw2pad status` |
+| `padguin is not running` | Inícialo con `padguin start`. Lo necesitan `status`, `split`, `join`, `move`, `mode`, `find`, `disconnect`, `vibration` y `cemuhook` |
+| `padguin is running and takes every controller` | Detenlo antes de usar `probe`, con `padguin stop` |
+| `padguin is already running` | No necesitas `run`: ya está en segundo plano |
+| `it is running in a terminal` | Alguien usó `padguin run`. Aprieta <kbd>Ctrl</kbd> <kbd>C</kbd> ahí |
+| `it did not start` | Mira por qué con `journalctl --user -u padguin` |
+| `there is no such player` | Mira los números con `padguin status` |
 | `can only join a left and a right Joy-Con` | Elige uno izquierdo y uno derecho, los dos separados |
 | `that player does not have joined Joy-Con` | No hay nada que separar |
 | `no controller found` | Mantén Sync hasta que las luces se muevan, y prueba de nuevo |
-| `pairing needs the link helper` | [Dale a sw2pad sus permisos](@/docs/install.es.md#dale-permisos) |
+| `pairing needs the link helper` | [Dale a Padguin sus permisos](@/docs/troubleshooting.es.md#dice-que-falta-el-ayudante-link-helper-is-missing) |
 | `cannot use /dev/uhid`, o `virtual USB ports` | Lo mismo: ese mando los necesita |
-| `config.toml has a mistake` | `sw2pad status` dice en qué línea. Corrígelo con `sw2pad config` |
+| `config.toml has a mistake` | `padguin status` dice en qué línea. Corrígelo con `padguin config` |
 
 Si escribes un comando que no existe, o un número que no corresponde, aparece la lista de comandos.
 
-Para scripts, sw2pad termina con `0` si salió bien, `1` si no pudo hacerlo y `2` si el comando estaba mal escrito. Los errores van a la salida de errores.
+Para scripts, Padguin termina con `0` si salió bien, `1` si no pudo hacerlo y `2` si el comando estaba mal escrito. Los errores van a la salida de errores.
 
 ## Teclas de la pantalla
 
@@ -228,5 +228,5 @@ Lo que hace cada una, paso a paso, está en [la pantalla de la terminal](@/docs/
 | <kbd>←</kbd> <kbd>→</kbd> | Vibrar menos o más |
 | <kbd>e</kbd> | Encender o apagar el movimiento para emuladores |
 | <kbd>a</kbd> | Iniciar con tu sesión, o no |
-| <kbd>x</kbd> | Detener sw2pad |
+| <kbd>x</kbd> | Detener Padguin |
 | <kbd>q</kbd> | Cerrar la pantalla. Los controles siguen funcionando |

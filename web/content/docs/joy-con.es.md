@@ -17,7 +17,7 @@ Conecta uno izquierdo y uno derecho, y se convierten en un solo mando. Vibran lo
 Aprieta **Split** en la ventana, `s` en la terminal, o escribe:
 
 ```sh
-sw2pad split
+padguin split
 ```
 
 El izquierdo conserva el número del jugador, y el derecho recibe el primer número libre.
@@ -39,13 +39,13 @@ Sujeta cada uno de lado, **con el riel hacia arriba**. La palanca y el movimient
 Aprieta **Join** en la ventana, o escribe:
 
 ```sh
-sw2pad join        # Todos, de a pares
-sw2pad join 2 3    # Los jugadores 2 y 3
+padguin join        # Todos, de a pares
+padguin join 2 3    # Los jugadores 2 y 3
 ```
 
 En la terminal, elige uno y aprieta `j`. Si se puede unir con varios, elige el otro y aprieta `j` de nuevo.
 
-Sin números, los comandos también valen para los Joy-Con que conectes después, y sw2pad lo recuerda. La ventana y la terminal solo cambian los que eliges.
+Sin números, los comandos también valen para los Joy-Con que conectes después, y Padguin lo recuerda. La ventana y la terminal solo cambian los que eliges.
 
 ## Si uno se desconecta
 

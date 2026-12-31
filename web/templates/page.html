@@ -1,7 +1,7 @@
 {% extends "docs.html" %}
-{% block title %}{{ page.title }} · sw2pad{% endblock title %}
+{% block title %}{{ page.title }} · Padguin{% endblock title %}
 {% block description %}{{ page.description }}{% endblock description %}
-{% block languages %}{% for t in page.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
+{% block languages %}{% for t in page.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% if t.lang == config.default_language %}<link rel="alternate" hreflang="x-default" href="{{ t.permalink }}">{% endif %}{% endfor %}{% endblock languages %}
 {% block article %}
 <main id="content" class="prose">
 <header>

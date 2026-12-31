@@ -17,7 +17,7 @@ Connect a left one and a right one, and they become a single gamepad. Both vibra
 Press **Split** in the window, `s` in the terminal, or write:
 
 ```sh
-sw2pad split
+padguin split
 ```
 
 The left one keeps the number of the player, and the right one gets the first free number.
@@ -39,13 +39,13 @@ Hold each one sideways, **with its rail up**. The stick and motion turn with it,
 Press **Join** in the window, or write:
 
 ```sh
-sw2pad join        # All of them, by pairs
-sw2pad join 2 3    # Players 2 and 3
+padguin join        # All of them, by pairs
+padguin join 2 3    # Players 2 and 3
 ```
 
 In the terminal, choose one and press `j`. If there are several that it could join, choose the other one and press `j` again.
 
-Without numbers, the commands are also for the Joy-Con that you connect later, and sw2pad remembers it. The window and the terminal only change the ones that you choose.
+Without numbers, the commands are also for the Joy-Con that you connect later, and Padguin remembers it. The window and the terminal only change the ones that you choose.
 
 ## If one of them disconnects
 

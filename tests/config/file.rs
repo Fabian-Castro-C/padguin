@@ -2,7 +2,7 @@ use super::*;
 use crate::config::Config;
 
 fn folder(name: &str) -> PathBuf {
-    let folder = env::temp_dir().join(format!("sw2pad-{name}-{}", std::process::id()));
+    let folder = env::temp_dir().join(format!("padguin-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&folder);
     fs::create_dir_all(&folder).unwrap();
     folder

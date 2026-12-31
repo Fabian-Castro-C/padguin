@@ -2,8 +2,8 @@ use super::*;
 
 #[test]
 fn runs_this_very_program() {
-    let unit = unit(Path::new("/opt/my games/sw2pad")).unwrap();
-    assert!(unit.contains("\nExecStart=\"/opt/my games/sw2pad\" run\n"));
+    let unit = unit(Path::new("/opt/my games/padguin")).unwrap();
+    assert!(unit.contains("\nExecStart=\"/opt/my games/padguin\" run\n"));
 }
 
 #[test]

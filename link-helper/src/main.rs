@@ -1,6 +1,6 @@
 //! Opens a fast Bluetooth LE link to one controller, then exits.
 //!
-//! This is the only part of sw2pad with a privilege (`CAP_NET_RAW`), so it does
+//! This is the only part of Padguin with a privilege (`CAP_NET_RAW`), so it does
 //! one thing and has no dependencies beyond `libc`. It exists because the kernel
 //! decides two things for the whole adapter that a controller needs its own way:
 //!
@@ -8,8 +8,8 @@
 //!   controller only answers the address it was paired with.
 //! - Linux asks for 30 to 50 ms between packets, which is too slow for games.
 //!
-//! The kernel adopts the new link, and sw2pad then uses it without privileges.
-//! It exits the moment the link opens, because sw2pad must claim it before BlueZ.
+//! The kernel adopts the new link, and Padguin then uses it without privileges.
+//! It exits the moment the link opens, because Padguin must claim it before BlueZ.
 #![deny(unsafe_code)]
 
 mod event;
@@ -26,7 +26,7 @@ use event::{Event, Outcome};
 use request::Peer;
 use socket::Socket;
 
-const USAGE: &str = "Usage: sw2pad-link <ADAPTER INDEX> <ADDRESS> <public|random>";
+const USAGE: &str = "Usage: padguin-link <ADAPTER INDEX> <ADDRESS> <public|random>";
 const TIMEOUT: Duration = Duration::from_secs(8);
 /// The adapter refuses while it is busy with another connection.
 const ATTEMPTS: u32 = 4;

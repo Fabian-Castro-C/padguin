@@ -1,7 +1,7 @@
 use super::*;
-use sw2pad::gamepad::Mode;
-use sw2pad::protocol::advertisement::Model;
-use sw2pad::status::{Controller, Input};
+use padguin::gamepad::Mode;
+use padguin::protocol::advertisement::Model;
+use padguin::status::{Controller, Input};
 
 #[test]
 fn says_how_often_each_controller_answers() {

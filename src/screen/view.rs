@@ -51,7 +51,7 @@ pub fn draw(frame: &mut Frame, app: &App) {
     let game = app.status.game.iter().map(|g| format!(" Playing {g} "));
     let block = Block::bordered()
         .border_style(Style::new().dim())
-        .title(" sw2pad ".bold())
+        .title(" Padguin ".bold())
         .title(Line::from(game.collect::<String>()).right_aligned())
         .title_bottom(format!(" vibration {} ", app.status.vibration))
         .title_bottom(emulators(app.status.emulators))

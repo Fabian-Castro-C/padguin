@@ -5,7 +5,7 @@ use crate::gamepad::Mode;
 use crate::named::Named;
 
 /// Falls back to a gamepad that works. Asked again every time, because access can
-/// arrive a moment after sw2pad starts with the session.
+/// arrive a moment after Padguin starts with the session.
 pub fn usable(mode: Mode) -> Mode {
     let Err(e) = mode.check() else {
         return mode;

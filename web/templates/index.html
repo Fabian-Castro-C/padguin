@@ -5,7 +5,7 @@
 <script type="module" src="{{ get_url(path='js/home.js', cachebust=true) }}"></script>
 <script type="module" src="{{ get_url(path='js/copy.js', cachebust=true) }}" data-copy="{{ trans(key='copy', lang=lang) }}" data-copied="{{ trans(key='copied', lang=lang) }}"></script>
 {% endblock styles %}
-{% block languages %}{% for t in section.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
+{% block languages %}{% for t in section.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% if t.lang == config.default_language %}<link rel="alternate" hreflang="x-default" href="{{ t.permalink }}">{% endif %}{% endfor %}{% endblock languages %}
 {% block content %}
 {% set x = section.extra -%}
 <main id="content" class="home">

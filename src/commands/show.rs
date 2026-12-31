@@ -1,4 +1,4 @@
-//! `sw2pad mode`, `vibration`, `cemuhook` and `autostart` without a value: say the
+//! `padguin mode`, `vibration`, `cemuhook` and `autostart` without a value: say the
 //! one in use, the way they take it.
 
 use super::Result;

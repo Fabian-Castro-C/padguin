@@ -1,6 +1,6 @@
 # Changelog
 
-What changes in each version of sw2pad, for those who use it. Versions follow
+What changes in each version of Padguin, for those who use it. Versions follow
 [Semantic Versioning](https://semver.org): until 1.0, a change in the middle
 number may ask you to change your configuration.
 
@@ -35,4 +35,4 @@ The first version.
 - Tested on Arch Linux with one Pro Controller 2 and one pair of Joy-Con 2. The mouse,
   the motion for emulators and the haptics have not been tested in many games yet.
 
-[0.1.0]: https://github.com/Fabian-Castro-C/sw2pad/releases/tag/v0.1.0
+[0.1.0]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.0

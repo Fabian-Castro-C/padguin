@@ -1,9 +1,9 @@
 +++
-title = "sw2pad: Switch 2 controllers on Linux"
+title = "Padguin: Switch 2 controllers on Linux"
 
 [extra]
 headline = ["Your Switch\u00A02 controllers,", "on Linux"]
-intro = "sw2pad connects them over Bluetooth and shows each game the gamepad that it knows: PS5, Xbox or Switch. With vibration and motion."
+intro = "Padguin connects them over Bluetooth and shows each game the gamepad that it knows: PS5, Xbox or Switch. With vibration and motion."
 install = "Install"
 read = "Read the documentation"
 facts = [["Never runs as root", "It uses only the permissions that you give it, once."], ["Never goes online", "Everything stays between your controller and your computer."], ["Free software", "GPL 3 or later, written in Rust."]]
@@ -17,9 +17,9 @@ hint = "Press a button, here or on a gamepad that you have connected."
 
 [extra.pace]
 title = "It listens 133 times a second"
-text = "Linux usually lets a Bluetooth controller speak every 30 to 50 milliseconds. sw2pad asks it for a reading every 7.5, so a quick flick of the stick arrives as you made it, and not in steps."
+text = "Linux usually lets a Bluetooth controller speak every 30 to 50 milliseconds. Padguin asks it for a reading every 7.5, so a quick flick of the stick arrives as you made it, and not in steps."
 before = "Linux on its own"
-after = "With sw2pad"
+after = "With Padguin"
 note = "Measured with a Pro Controller 2."
 hint = "Move your pointer up and down here."
 
@@ -30,8 +30,8 @@ text = "Choose one for each player, or for a single game."
 [extra.window]
 title = "Change anything in the window, or in the terminal"
 text = "What each button does, how strong it vibrates, which gamepad each game sees. Every setting can be for all your games or for only one."
-alt = "The window of sw2pad: a Pro Controller 2 with the button A chosen, and everything it can do instead"
-terminal = "The screen of sw2pad in the terminal, with two players"
+alt = "The window of Padguin: a Pro Controller 2 with the button A chosen, and everything it can do instead"
+terminal = "The screen of Padguin in the terminal, with two players"
 
 [extra.holds]
 title = "Joy-Con 2, however you hold them"
@@ -70,10 +70,10 @@ You can use several controllers at the same time, each with its own kind of game
 
 ## Try it
 
-Download [the package for your distribution](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) and install it. You can also [compile it](@/docs/install.md#compile-it).
+Download [the package for your distribution](https://github.com/Fabian-Castro-C/padguin/releases/latest) and install it. You can also [compile it](@/docs/install.md#compile-it).
 
 ```sh
-sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
-sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
-sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
+sudo pacman -U padguin-*.pkg.tar.zst    # Arch
+sudo apt install ./padguin_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./padguin-*.x86_64.rpm # Fedora
 ```

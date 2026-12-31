@@ -1,4 +1,4 @@
-//! Who is playing and with what, as sw2pad tells other processes.
+//! Who is playing and with what, as Padguin tells other processes.
 
 use std::fmt;
 

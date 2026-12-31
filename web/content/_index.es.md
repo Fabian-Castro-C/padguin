@@ -1,9 +1,9 @@
 +++
-title = "sw2pad: controles de Switch 2 en Linux"
+title = "Padguin: controles de Switch 2 en Linux"
 
 [extra]
 headline = ["Tus controles de Switch\u00A02,", "en Linux"]
-intro = "sw2pad los conecta por Bluetooth y le muestra a cada juego el mando que conoce: PS5, Xbox o Switch. Con vibración y movimiento."
+intro = "Padguin los conecta por Bluetooth y le muestra a cada juego el mando que conoce: PS5, Xbox o Switch. Con vibración y movimiento."
 install = "Instalar"
 read = "Leer la documentación"
 facts = [["Nunca corre como root", "Usa solo los permisos que le das, una vez."], ["Nunca se conecta a internet", "Todo queda entre tu control y tu computador."], ["Software libre", "GPL 3 o posterior, escrito en Rust."]]
@@ -17,9 +17,9 @@ hint = "Aprieta un botón, aquí o en un mando que tengas conectado."
 
 [extra.pace]
 title = "Escucha 133 veces por segundo"
-text = "Linux suele dejar que un control Bluetooth hable cada 30 a 50 milisegundos. sw2pad le pide una lectura cada 7,5, así que un movimiento rápido de la palanca llega como lo hiciste, y no en escalones."
+text = "Linux suele dejar que un control Bluetooth hable cada 30 a 50 milisegundos. Padguin le pide una lectura cada 7,5, así que un movimiento rápido de la palanca llega como lo hiciste, y no en escalones."
 before = "Linux por sí solo"
-after = "Con sw2pad"
+after = "Con Padguin"
 note = "Medido con un Pro Controller 2."
 hint = "Mueve el puntero de arriba abajo aquí."
 
@@ -30,8 +30,8 @@ text = "Elige uno para cada jugador, o para un solo juego."
 [extra.window]
 title = "Cambia lo que quieras en la ventana o en la terminal"
 text = "Qué hace cada botón, cuánto vibra, qué mando ve cada juego. Cada ajuste puede ser para todos tus juegos o solo para uno."
-alt = "La ventana de sw2pad: un Pro Controller 2 con el botón A elegido y todo lo que puede hacer en su lugar"
-terminal = "La pantalla de sw2pad en la terminal, con dos jugadores"
+alt = "La ventana de Padguin: un Pro Controller 2 con el botón A elegido y todo lo que puede hacer en su lugar"
+terminal = "La pantalla de Padguin en la terminal, con dos jugadores"
 
 [extra.holds]
 title = "Joy-Con 2, como quieras sujetarlos"
@@ -70,10 +70,10 @@ Puedes usar varios controles a la vez, cada uno con su propio tipo de mando.
 
 ## Pruébalo
 
-Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/sw2pad/releases/latest) e instálalo. También puedes [compilarlo](@/docs/install.es.md#compilalo).
+Descarga [el paquete para tu distribución](https://github.com/Fabian-Castro-C/padguin/releases/latest) e instálalo. También puedes [compilarlo](@/docs/install.es.md#compilalo).
 
 ```sh
-sudo pacman -U sw2pad-*.pkg.tar.zst    # Arch
-sudo apt install ./sw2pad_*_amd64.deb  # Debian, Ubuntu
-sudo dnf install ./sw2pad-*.x86_64.rpm # Fedora
+sudo pacman -U padguin-*.pkg.tar.zst    # Arch
+sudo apt install ./padguin_*_amd64.deb  # Debian, Ubuntu
+sudo dnf install ./padguin-*.x86_64.rpm # Fedora
 ```

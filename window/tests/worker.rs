@@ -1,7 +1,7 @@
 use super::*;
-use sw2pad::gamepad::Mode;
-use sw2pad::profile::Game;
-use sw2pad::status::{Controller, Input};
+use padguin::gamepad::Mode;
+use padguin::profile::Game;
+use padguin::status::{Controller, Input};
 
 fn player(number: usize, models: &[Model]) -> Player {
     let controller = |&model| Controller {

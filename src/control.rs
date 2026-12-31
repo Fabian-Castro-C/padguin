@@ -1,4 +1,4 @@
-//! Lets other `sw2pad` commands talk to the one that is running.
+//! Lets other `padguin` commands talk to the one that is running.
 //!
 //! A request is one line over a Unix socket that only this user can reach. The
 //! answer is `ok` and the new status, or `error` and a message.
@@ -19,7 +19,7 @@ use crate::status::Status;
 const TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_REQUEST: u64 = 64;
 
-/// Starts to accept requests. Fails if sw2pad is already running.
+/// Starts to accept requests. Fails if Padguin is already running.
 pub fn listen(events: Sender<Event>) -> io::Result<()> {
     listen_at(&path()?, events)
 }
@@ -28,7 +28,7 @@ pub fn is_running() -> bool {
     path().is_ok_and(|p| UnixStream::connect(p).is_ok())
 }
 
-/// Sends a request to the running sw2pad and returns the status after it.
+/// Sends a request to the running Padguin and returns the status after it.
 pub fn send(request: &Request) -> io::Result<Status> {
     send_to(&path()?, request)
 }
@@ -36,12 +36,12 @@ pub fn send(request: &Request) -> io::Result<Status> {
 fn path() -> io::Result<PathBuf> {
     let folder = env::var_os("XDG_RUNTIME_DIR")
         .ok_or_else(|| io::Error::other("$XDG_RUNTIME_DIR is not set"))?;
-    Ok(PathBuf::from(folder).join("sw2pad.sock"))
+    Ok(PathBuf::from(folder).join("padguin.sock"))
 }
 
 fn listen_at(path: &Path, events: Sender<Event>) -> io::Result<()> {
     if UnixStream::connect(path).is_ok() {
-        return Err(io::Error::other("sw2pad is already running"));
+        return Err(io::Error::other("Padguin is already running"));
     }
     // Nobody answers, so any socket there is left over from an earlier run.
     match fs::remove_file(path) {
@@ -70,7 +70,7 @@ fn answer(mut stream: UnixStream, events: &Sender<Event>) -> io::Result<()> {
             let _ = events.send(Event::Requested { request, reply });
             answer
                 .recv_timeout(TIMEOUT)
-                .unwrap_or_else(|_| Err("sw2pad did not answer".into()))
+                .unwrap_or_else(|_| Err("Padguin did not answer".into()))
         }
         None => Err("unknown request".into()),
     };
@@ -82,12 +82,12 @@ fn answer(mut stream: UnixStream, events: &Sender<Event>) -> io::Result<()> {
 
 fn send_to(path: &Path, request: &Request) -> io::Result<Status> {
     let mut stream = UnixStream::connect(path)
-        .map_err(|_| io::Error::other("sw2pad is not running. Start it with `sw2pad start`"))?;
+        .map_err(|_| io::Error::other("Padguin is not running. Start it with `padguin start`"))?;
     stream.set_read_timeout(Some(2 * TIMEOUT))?;
     stream.write_all(format!("{}\n", request.encode()).as_bytes())?;
     let mut answer = String::new();
     stream.read_to_string(&mut answer)?;
-    let strange = || io::Error::other("sw2pad gave an unexpected answer. Is it another version?");
+    let strange = || io::Error::other("Padguin gave an unexpected answer. Is it another version?");
     match answer.split_once('\n') {
         Some(("ok", status)) => Status::parse(status).ok_or_else(strange),
         Some(("error", message)) => Err(io::Error::other(message.to_string())),

@@ -1,4 +1,4 @@
-//! `sw2pad run`: turn controllers into virtual gamepads until interrupted.
+//! `padguin run`: turn controllers into virtual gamepads until interrupted.
 
 mod modes;
 mod port;

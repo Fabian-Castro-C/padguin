@@ -1,5 +1,5 @@
-base_url = "https://fabian-castro-c.github.io/sw2pad"
-title = "sw2pad"
+base_url = "https://fabian-castro-c.github.io/padguin"
+title = "Padguin"
 description = "Use Nintendo Switch 2 controllers on Linux, as gamepads that Steam and your games already know."
 default_language = "en"
 build_search_index = true
@@ -22,7 +22,7 @@ index_format = "fuse_json"
 include_description = true
 
 [extra]
-repository = "https://github.com/Fabian-Castro-C/sw2pad"
+repository = "https://github.com/Fabian-Castro-C/padguin"
 # Where to count visits, such as "https://NAME.goatcounter.com". Empty: nowhere.
 visits = ""
 languages = [{ code = "en", name = "English" }, { code = "es", name = "Español" }]
@@ -59,7 +59,7 @@ pad_nothing = "Nothing yet"
 pad_label = "Pro Controller 2"
 
 [languages.es]
-title = "sw2pad"
+title = "Padguin"
 description = "Usa los controles de Nintendo Switch 2 en Linux, como mandos que Steam y tus juegos ya conocen."
 build_search_index = true
 

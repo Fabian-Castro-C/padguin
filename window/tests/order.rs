@@ -1,6 +1,6 @@
 use super::*;
-use sw2pad::gamepad::Mode;
-use sw2pad::status::Input;
+use padguin::gamepad::Mode;
+use padguin::status::Input;
 
 #[test]
 fn those_in_between_make_room() {

@@ -1,30 +1,30 @@
 # Describes the packages for Arch, Debian and Fedora. See build.sh.
-name: sw2pad
+name: padguin
 arch: amd64
 version: ${VERSION}
 version_schema: semver
 release: 1
 maintainer: Fabian-Castro-C <80862685+Fabian-Castro-C@users.noreply.github.com>
 description: Nintendo Switch 2 controllers on Linux, as PS5, Xbox or Switch gamepads
-homepage: https://fabian-castro-c.github.io/sw2pad/
+homepage: https://fabian-castro-c.github.io/padguin/
 license: GPL-3.0-or-later
 section: games
 priority: optional
 
 contents:
-  - { src: target/release/sw2pad, dst: /usr/bin/sw2pad, file_info: { mode: 0755 } }
-  - { src: target/release/sw2pad-window, dst: /usr/bin/sw2pad-window, file_info: { mode: 0755 } }
-  - { src: target/release/sw2pad-link, dst: /usr/lib/sw2pad/sw2pad-link, file_info: { mode: 0755 } }
-  - { src: packaging/udev.rules, dst: /usr/lib/udev/rules.d/70-sw2pad.rules }
-  - { src: packaging/modules.conf, dst: /usr/lib/modules-load.d/sw2pad.conf }
-  - { src: packaging/sysusers.conf, dst: /usr/lib/sysusers.d/sw2pad.conf }
-  - { src: packaging/wireplumber.conf, dst: /usr/share/wireplumber/wireplumber.conf.d/70-sw2pad.conf }
-  - { src: packaging/sw2pad.desktop, dst: /usr/share/applications/sw2pad.desktop }
-  - { src: packaging/metainfo.xml, dst: /usr/share/metainfo/io.github.fabian_castro_c.sw2pad.metainfo.xml }
-  - { src: window/ui/icon.svg, dst: /usr/share/icons/hicolor/scalable/apps/sw2pad.svg }
-  - { src: README.md, dst: /usr/share/doc/sw2pad/README.md }
-  - { src: CHANGELOG.md, dst: /usr/share/doc/sw2pad/CHANGELOG.md }
-  - { src: LICENSE, dst: /usr/share/licenses/sw2pad/LICENSE }
+  - { src: target/release/padguin, dst: /usr/bin/padguin, file_info: { mode: 0755 } }
+  - { src: target/release/padguin-window, dst: /usr/bin/padguin-window, file_info: { mode: 0755 } }
+  - { src: target/release/padguin-link, dst: /usr/lib/padguin/padguin-link, file_info: { mode: 0755 } }
+  - { src: packaging/udev.rules, dst: /usr/lib/udev/rules.d/70-padguin.rules }
+  - { src: packaging/modules.conf, dst: /usr/lib/modules-load.d/padguin.conf }
+  - { src: packaging/sysusers.conf, dst: /usr/lib/sysusers.d/padguin.conf }
+  - { src: packaging/wireplumber.conf, dst: /usr/share/wireplumber/wireplumber.conf.d/70-padguin.conf }
+  - { src: packaging/padguin.desktop, dst: /usr/share/applications/padguin.desktop }
+  - { src: packaging/metainfo.xml, dst: /usr/share/metainfo/io.github.fabian_castro_c.padguin.metainfo.xml }
+  - { src: window/ui/icon.svg, dst: /usr/share/icons/hicolor/scalable/apps/padguin.svg }
+  - { src: README.md, dst: /usr/share/doc/padguin/README.md }
+  - { src: CHANGELOG.md, dst: /usr/share/doc/padguin/CHANGELOG.md }
+  - { src: LICENSE, dst: /usr/share/licenses/padguin/LICENSE }
 
 scripts:
   postinstall: packaging/after-install.sh

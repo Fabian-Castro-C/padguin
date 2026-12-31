@@ -1,6 +1,6 @@
 +++
 title = "What games see"
-description = "Games do not know Switch 2 controllers yet, so sw2pad shows them a gamepad that they do know."
+description = "Games do not know Switch 2 controllers yet, so Padguin shows them a gamepad that they do know."
 weight = 5
 [extra]
 group = "use"
@@ -12,7 +12,7 @@ group = "use"
 
 | Name | Mode | Motion | Choose it |
 |---|---|---|---|
-| PS5 | `ps5` | Yes | For almost everything. This is what sw2pad uses unless you change it |
+| PS5 | `ps5` | Yes | For almost everything. This is what Padguin uses unless you change it |
 | PS5 with haptics | `ps5haptics` | Yes | For games with the detailed vibration of the PS5 |
 | PS4 | `ps4` | Yes | If a game does not know the PS5 one |
 | Xbox 360 | `xbox` | No | If a game does not know any PlayStation gamepad |
@@ -27,8 +27,8 @@ With the PlayStation gamepads, many games show the symbols of PlayStation on the
 Choose it in the **Gamepad** page of the window, press `m` in the terminal, or write its mode:
 
 ```sh
-sw2pad mode xbox      # Everyone, also from now on
-sw2pad mode xbox 2    # Only player 2
+padguin mode xbox      # Everyone, also from now on
+padguin mode xbox 2    # Only player 2
 ```
 
 A choice for everyone is remembered. One for a single player lasts until they disconnect: that is what `m` does, and the window too if there are several players. To change everyone from the terminal, press `M`.
@@ -59,14 +59,14 @@ You can give a job to those that do nothing: [change what buttons do](@/docs/but
 Move the slider of the **Gamepad** page, use `←` and `→` in the terminal, or write a percentage:
 
 ```sh
-sw2pad vibration 60
+padguin vibration 60
 ```
 
-All the way up is as strong as sw2pad allows, which is a safe limit for the controller. If the game that you are playing has [a vibration of its own](@/docs/buttons.md#only-for-one-game), the terminal and the command change that one.
+All the way up is as strong as Padguin allows, which is a safe limit for the controller. If the game that you are playing has [a vibration of its own](@/docs/buttons.md#only-for-one-game), the terminal and the command change that one.
 
 ## Good to know
 
 - **ZL and ZR** are plain buttons on these controllers, so games see the triggers pressed all the way or not at all.
 - **The touchpad** of a PlayStation gamepad can be pressed, but nothing slides on it.
-- **The battery** that games and Steam show is always full. [sw2pad shows the real one](@/docs/connect.md#know-who-is-who).
+- **The battery** that games and Steam show is always full. [Padguin shows the real one](@/docs/connect.md#know-who-is-who).
 - **PS5 with haptics** does not have a loudspeaker or a microphone. If a game plays a sound there, you do not hear it.

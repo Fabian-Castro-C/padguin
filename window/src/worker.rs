@@ -1,4 +1,4 @@
-//! Talks to the running sw2pad and to its configuration, so that the window never waits.
+//! Talks to the running Padguin and to its configuration, so that the window never waits.
 
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -6,20 +6,20 @@ use std::thread;
 use std::time::{Duration, Instant};
 use std::{io, mem};
 
+use padguin::commands;
+use padguin::config::{self, Change, Choices, Key};
+use padguin::protocol::advertisement::Model;
+use padguin::request::Request;
+use padguin::status::{Player, Status};
+use padguin::{control, service, settings};
 use slint::{EventLoopError, Weak};
-use sw2pad::commands;
-use sw2pad::config::{self, Change, Choices, Key};
-use sw2pad::protocol::advertisement::Model;
-use sw2pad::request::Request;
-use sw2pad::status::{Player, Status};
-use sw2pad::{control, service, settings};
 
 use crate::show;
 use crate::ui::App;
 
 /// Often enough to see buttons light up as they are pressed.
 const LOOK_EVERY: Duration = Duration::from_millis(30);
-/// While sw2pad is stopped.
+/// While Padguin is stopped.
 const KNOCK_EVERY: Duration = Duration::from_millis(500);
 const READ_EVERY: Duration = Duration::from_millis(700);
 
@@ -211,7 +211,7 @@ impl Worker {
     }
 }
 
-/// What a stopped sw2pad will start with.
+/// What a stopped Padguin will start with.
 fn remembered() -> Status {
     Status {
         mode: settings::load(),

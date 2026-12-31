@@ -12,8 +12,8 @@ use super::scan::Adapter;
 
 /// Where packages put it, and where `scripts/install.sh` does.
 const HELPERS: [&str; 2] = [
-    "/usr/lib/sw2pad/sw2pad-link",
-    "/usr/local/libexec/sw2pad-link",
+    "/usr/lib/padguin/padguin-link",
+    "/usr/local/libexec/padguin-link",
 ];
 /// Radio links often fail to start, so one failure means little.
 const ATTEMPTS: u32 = 4;

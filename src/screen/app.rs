@@ -45,7 +45,7 @@ pub struct App {
 }
 
 const PAIR: &str = "It will stop waking your console until you pair it there again. Pair?";
-const STOP: &str = "Every controller will disconnect. Stop sw2pad?";
+const STOP: &str = "Every controller will disconnect. Stop Padguin?";
 
 /// In percent.
 const VIBRATION_STEP: u8 = 10;

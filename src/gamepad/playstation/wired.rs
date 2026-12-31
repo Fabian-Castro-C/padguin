@@ -108,7 +108,7 @@ impl<F: Fn(Vibration)> Wired<F> {
     }
 
     /// Remembers the volume but ignores it: desktops lower it on their own, and
-    /// games do not know. sw2pad has its own setting for the vibration.
+    /// games do not know. Padguin has its own setting for the vibration.
     fn volume(&mut self, setup: &Setup, data: &[u8]) -> Option<Vec<u8>> {
         let [_, control] = setup.value.to_le_bytes();
         match (setup.kind, setup.request, control) {

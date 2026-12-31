@@ -1,4 +1,4 @@
-# How sw2pad behaves. Changes apply as soon as you save this file.
+# How Padguin behaves. Changes apply as soon as you save this file.
 
 # How strong controllers vibrate, from 0 to 100.
 vibration = 100
@@ -35,7 +35,7 @@ gyro_speed = 1.0
 enabled = true
 port = 26760
 
-# Changes for one game only. Use the name that sw2pad shows while you play it.
+# Changes for one game only. Use the name that Padguin shows while you play it.
 # Spaces and capital letters do not matter.
 #
 # [games."Fall Guys"]

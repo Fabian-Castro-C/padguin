@@ -1,4 +1,4 @@
-//! `sw2pad config`: open the configuration file.
+//! `padguin config`: open the configuration file.
 
 use std::env;
 use std::ffi::OsString;
@@ -27,9 +27,9 @@ pub fn edit() -> Result<bool> {
     };
     // The variable may have arguments too, so let the shell split it.
     Command::new("sh")
-        .args(["-c", "$SW2PAD_EDITOR \"$1\"", "sh"])
+        .args(["-c", "$PADGUIN_EDITOR \"$1\"", "sh"])
         .arg(&path)
-        .env("SW2PAD_EDITOR", editor)
+        .env("PADGUIN_EDITOR", editor)
         .status()?;
     Ok(true)
 }

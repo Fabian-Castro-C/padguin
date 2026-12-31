@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn a_mistake_keeps_the_last_good_settings() {
-    let path = std::env::temp_dir().join(format!("sw2pad-watch-{}.toml", std::process::id()));
+    let path = std::env::temp_dir().join(format!("padguin-watch-{}.toml", std::process::id()));
     let _ = fs::remove_file(&path);
     let there = Ok(path.clone());
     let mut watcher = Watcher::default();

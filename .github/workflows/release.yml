@@ -68,7 +68,7 @@ jobs:
         with:
           name: packages
           path: dist/
-      - run: docker run --rm --cap-add NET_RAW -v "$PWD:/sw2pad:ro" "$SYSTEM" sh /sw2pad/packaging/try.sh
+      - run: docker run --rm --cap-add NET_RAW -v "$PWD:/padguin:ro" "$SYSTEM" sh /padguin/packaging/try.sh
         env:
           SYSTEM: ${{ matrix.system }}
 

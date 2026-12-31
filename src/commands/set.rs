@@ -1,4 +1,4 @@
-//! `sw2pad set`: show and change what the configuration file says.
+//! `padguin set`: show and change what the configuration file says.
 
 use super::Result;
 use crate::config::{self, Change, Choices, Key};
@@ -40,7 +40,7 @@ impl<'a> Set<'a> {
         Some(Self { game, wish })
     }
 
-    /// Works while sw2pad is stopped too. A running one notices within a second.
+    /// Works while Padguin is stopped too. A running one notices within a second.
     pub fn run(self) -> Result<()> {
         let read = || Choices::read(self.game);
         println!(
@@ -79,7 +79,7 @@ impl<'a> Set<'a> {
     fn key(self, name: &str) -> std::result::Result<Key, String> {
         let key = Key::parse(name).ok_or_else(|| {
             format!(
-                "there is no setting called `{name}`. `sw2pad set` shows them, \
+                "there is no setting called `{name}`. `padguin set` shows them, \
                  and every button has one too, such as `buttons.GL`"
             )
         })?;
@@ -89,7 +89,7 @@ impl<'a> Set<'a> {
             )),
             None if key == Key::Mode => Err(format!(
                 "a gamepad in the settings is only for one game, with {GAME}. \
-                 For everyone else, use `sw2pad mode`"
+                 For everyone else, use `padguin mode`"
             )),
             _ => Ok(key),
         }

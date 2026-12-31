@@ -129,9 +129,9 @@ fn keys_do_nothing_without_players() {
 #[test]
 fn says_why_there_is_no_status() {
     let mut app = app(&[&[PRO]]);
-    app.refresh(Err(io::Error::other("sw2pad is not running")));
+    app.refresh(Err(io::Error::other("Padguin is not running")));
     assert!(app.status.players.is_empty());
-    assert_eq!(app.status.problems, ["sw2pad is not running"]);
+    assert_eq!(app.status.problems, ["Padguin is not running"]);
 }
 
 #[test]

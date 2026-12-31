@@ -1,4 +1,4 @@
-// Shows the same movement as Linux reads it on its own, and as sw2pad does.
+// Shows the same movement as Linux reads it on its own, and as Padguin does.
 const section = document.querySelector("[data-pace]");
 const lanes = [
   { canvas: section.querySelector(".before canvas"), every: 1 / 21, color: "--coral" },

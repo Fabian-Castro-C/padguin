@@ -1,6 +1,6 @@
 //! The terminal screen: shows who is playing and changes how.
 //!
-//! It only talks to the running sw2pad, so closing it disconnects nobody.
+//! It only talks to the running Padguin, so closing it disconnects nobody.
 
 mod app;
 mod hints;

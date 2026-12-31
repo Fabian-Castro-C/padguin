@@ -3175,6 +3175,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "padguin"
+version = "0.1.0"
+dependencies = [
+ "evdev",
+ "libc",
+ "nix 0.29.0",
+ "ratatui",
+ "serde",
+ "toml_edit",
+ "zbus 6.11.0",
+]
+
+[[package]]
+name = "padguin-link"
+version = "0.1.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "padguin-window"
+version = "0.1.0"
+dependencies = [
+ "padguin",
+ "png",
+ "slint",
+ "slint-build",
+]
+
+[[package]]
 name = "palette"
 version = "0.7.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4409,36 +4439,6 @@ checksum = "9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e"
 dependencies = [
  "kurbo",
  "siphasher",
-]
-
-[[package]]
-name = "sw2pad"
-version = "0.1.0"
-dependencies = [
- "evdev",
- "libc",
- "nix 0.29.0",
- "ratatui",
- "serde",
- "toml_edit",
- "zbus 6.11.0",
-]
-
-[[package]]
-name = "sw2pad-link"
-version = "0.1.0"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "sw2pad-window"
-version = "0.1.0"
-dependencies = [
- "png",
- "slint",
- "slint-build",
- "sw2pad",
 ]
 
 [[package]]

@@ -8,7 +8,7 @@ pub const DATA: u32 = 0x10_0002;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Request {
-    /// The newest version of the protocol that sw2pad knows.
+    /// The newest version of the protocol that Padguin knows.
     Version,
     /// Whether there is someone in each of these slots.
     Slots(Vec<usize>),

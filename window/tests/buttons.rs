@@ -1,6 +1,6 @@
 use super::*;
-use sw2pad::gamepad::Mode;
-use sw2pad::status::{Controller, Input};
+use padguin::gamepad::Mode;
+use padguin::status::{Controller, Input};
 
 const LEFT: Model = Model::JoyConLeft;
 const RIGHT: Model = Model::JoyConRight;

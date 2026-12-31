@@ -1,4 +1,4 @@
-//! `sw2pad pair`: make a controller call this computer when it wakes up.
+//! `padguin pair`: make a controller call this computer when it wakes up.
 
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -31,7 +31,7 @@ pub fn run() -> Result<()> {
     Ok(())
 }
 
-/// The running sw2pad connects any controller in Sync mode before we can.
+/// The running Padguin connects any controller in Sync mode before we can.
 fn ask_the_service() -> Result<()> {
     let has_guests = |s: &Status| s.controllers().any(|c| !c.paired);
     if !wait_until(WAIT, has_guests)? {

@@ -9,16 +9,16 @@ group = "use"
 ## Ábrela
 
 ```sh
-sw2pad window
+padguin window
 ```
 
-También puedes elegir **sw2pad** en tu menú de aplicaciones, si [lo agregaste ahí](@/docs/install.es.md#abrelo-mas-facil).
+También puedes elegir **Padguin** en tu menú de aplicaciones, si [lo agregaste ahí](@/docs/install.es.md#instala-el-paquete).
 
-Si dice que sw2pad está detenido (*sw2pad is stopped*), aprieta **Start**. Después [conecta un control](@/docs/connect.es.md): los ajustes aparecen apenas hay uno.
+Si dice que Padguin está detenido (*Padguin is stopped*), aprieta **Start**. Después [conecta un control](@/docs/connect.es.md): los ajustes aparecen apenas hay uno.
 
 {{ <window page="buttons" alt="La ventana, con los jugadores a la izquierda y la página Buttons de un Pro Controller 2" /> }}
 
-Puedes cerrar la ventana cuando quieras, y tus controles siguen funcionando. Para detener sw2pad, usa `sw2pad stop` o [la pantalla de la terminal](@/docs/terminal.es.md).
+Puedes cerrar la ventana cuando quieras, y tus controles siguen funcionando. Para detener Padguin, usa `padguin stop` o [la pantalla de la terminal](@/docs/terminal.es.md).
 
 ## Tus jugadores
 
@@ -26,7 +26,7 @@ La lista de la izquierda tiene una tarjeta por jugador, con un dibujo del contro
 
 - **Haz clic en una tarjeta** para ver a ese jugador a la derecha.
 - **Arrastra una tarjeta** a otro lugar para cambiar el número del jugador.
-- **La batería** está verde mientras se carga y roja cuando casi se acaba. Si no aparece, sw2pad todavía no ha podido leerla.
+- **La batería** está verde mientras se carga y roja cuando casi se acaba. Si no aparece, Padguin todavía no ha podido leerla.
 
 {{ <window page="header" alt="La parte de arriba de la ventana para un Joy-Con 2 suelto, con Pair, Find, Join y Disconnect" height={222} /> }}
 
@@ -47,7 +47,7 @@ Estos botones son para el jugador elegido:
 
 **Settings for**, arriba, dice a dónde van tus cambios:
 
-- **Every game** es lo que sw2pad usa si un juego no tiene algo distinto.
+- **Every game** es lo que Padguin usa si un juego no tiene algo distinto.
 - **Un juego** cambia solo ese. La lista tiene los juegos con ajustes propios y el que estás jugando, marcado como **Playing**.
 - **Another game** es para uno que no está en la lista. Escribe [su nombre](@/docs/buttons.es.md#solo-para-un-juego) y aprieta **Add**. Se queda en la lista cuando le cambias algo.
 
@@ -83,7 +83,7 @@ Para que un botón actúe como varios a la vez, usa [el archivo de configuració
 
 Elige un dibujo para la familia y después la versión, más abajo. [Mira cuál te conviene](@/docs/gamepads.es.md).
 
-- **Con un solo control conectado**, sw2pad también lo recuerda para los que conectes después.
+- **Con un solo control conectado**, Padguin también lo recuerda para los que conectes después.
 - **Con varios**, es solo para el jugador elegido, hasta que se desconecte.
 
 {{ <window page="game" alt="La página Gamepad con los ajustes de Fall Guys, que tiene su propio mando" height={1222} /> }}
@@ -112,7 +112,7 @@ Si otro programa está usando el puerto, la tarjeta te avisa.
 
 Debajo de los jugadores hay dos interruptores:
 
-- **Start with my session** inicia sw2pad cuando entras a tu sesión, pero no abre la ventana.
+- **Start with my session** inicia Padguin cuando entras a tu sesión, pero no abre la ventana.
 - **Dark theme** cambia la ventana a oscura o clara. Hasta que lo uses, la ventana se ve como el resto de tu escritorio.
 
 ## En una ventana chica

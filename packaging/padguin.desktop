@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=sw2pad
+Name=Padguin
 Comment=Use Switch 2 controllers as gamepads
 Comment[es]=Usa los controles de Switch 2 como mandos
-Exec=sw2pad window
-Icon=sw2pad
+Exec=padguin window
+Icon=padguin
 Categories=Settings;HardwareSettings;
 Keywords=controller;gamepad;joycon;switch;
 Keywords[es]=control;mando;joycon;switch;
-StartupWMClass=sw2pad
+StartupWMClass=padguin

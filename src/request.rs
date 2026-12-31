@@ -1,4 +1,4 @@
-//! What the user can ask of a running sw2pad.
+//! What the user can ask of a running Padguin.
 
 use crate::gamepad::Mode;
 use crate::named::Named;

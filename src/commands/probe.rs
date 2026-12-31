@@ -1,4 +1,4 @@
-//! `sw2pad probe`: show what a controller sends and how regularly.
+//! `padguin probe`: show what a controller sends and how regularly.
 
 use std::time::{Duration, Instant};
 
@@ -11,7 +11,7 @@ use crate::protocol::buttons::Buttons;
 
 pub fn run(duration: Duration) -> Result<()> {
     if control::is_running() {
-        return Err("sw2pad is running and takes every controller. Stop it first".into());
+        return Err("Padguin is running and takes every controller. Stop it first".into());
     }
     println!("Press any button on a paired controller, or hold Sync on another...");
     let found = wait_for(Found::wants_us)?;

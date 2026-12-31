@@ -1,5 +1,5 @@
-use sw2pad::gamepad::Mode;
-use sw2pad::named::Named;
+use padguin::gamepad::Mode;
+use padguin::named::Named;
 
 use super::*;
 

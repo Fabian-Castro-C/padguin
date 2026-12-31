@@ -1,4 +1,4 @@
-# The permissions of sw2pad. "uaccess" means whoever is using the computer.
+# The permissions of Padguin. "uaccess" means whoever is using the computer.
 
 # Creates Xbox gamepads, and the mouse. Steam asks for the same.
 KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
@@ -7,5 +7,5 @@ KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinpu
 KERNEL=="uhid", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uhid"
 
 # Plugs in whole USB devices, for the PS5 gamepad with haptics and the Switch 2
-# one. Such a device could be anything, so only the group sw2pad may do it.
-KERNEL=="vhci_hcd.0", SUBSYSTEM=="platform", ACTION=="bind|change", RUN+="/usr/bin/chown root:sw2pad /sys%p/attach", RUN+="/usr/bin/chmod 0220 /sys%p/attach"
+# one. Such a device could be anything, so only the group padguin may do it.
+KERNEL=="vhci_hcd.0", SUBSYSTEM=="platform", ACTION=="bind|change", RUN+="/usr/bin/chown root:padguin /sys%p/attach", RUN+="/usr/bin/chmod 0220 /sys%p/attach"

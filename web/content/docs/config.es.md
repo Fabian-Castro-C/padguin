@@ -6,10 +6,10 @@ weight = 11
 group = "reference"
 +++
 
-Es `~/.config/sw2pad/config.toml`. Este comando lo crea, con ejemplos, y lo abre en tu editor:
+Es `~/.config/padguin/config.toml`. Este comando lo crea, con ejemplos, y lo abre en tu editor:
 
 ```sh
-sw2pad config
+padguin config
 ```
 
 El editor es el de tu variable `$VISUAL` o `$EDITOR`. Si no tienes ninguna, el comando solo dice dónde está el archivo, y puedes abrirlo con cualquier editor de texto.
@@ -18,7 +18,7 @@ Los cambios se aplican más o menos un segundo después de guardarlo. Lo que cam
 
 ## Si hay un error
 
-sw2pad dice en qué línea está, en la ventana, en la terminal y con `sw2pad status`. Mientras tanto mantiene los últimos ajustes buenos, o los normales si recién se inició, y la ventana no puede guardar cambios. Un ajuste que no existe también cuenta como error, así que revisa cómo lo escribiste.
+Padguin dice en qué línea está, en la ventana, en la terminal y con `padguin status`. Mientras tanto mantiene los últimos ajustes buenos, o los normales si recién se inició, y la ventana no puede guardar cambios. Un ajuste que no existe también cuenta como error, así que revisa cómo lo escribiste.
 
 ## Un ejemplo completo
 

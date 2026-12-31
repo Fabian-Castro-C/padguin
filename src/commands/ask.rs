@@ -1,4 +1,4 @@
-//! `sw2pad status`, `join`, `split`, `mode` and others: talk to the running sw2pad.
+//! `padguin status`, `join`, `split`, `mode` and others: talk to the running Padguin.
 
 use super::Result;
 use crate::control;

@@ -1,4 +1,4 @@
-//! What sw2pad remembers between runs: one small file per setting.
+//! What Padguin remembers between runs: one small file per setting.
 
 use std::env;
 use std::fs;
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use crate::named::Named;
 
-/// A choice that sw2pad remembers.
+/// A choice that Padguin remembers.
 pub trait Setting: Named + Default {
     const KEY: &str;
 }
@@ -33,7 +33,7 @@ fn path<S: Setting>() -> Option<PathBuf> {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".local/state")))?;
-    Some(state.join("sw2pad").join(S::KEY))
+    Some(state.join("padguin").join(S::KEY))
 }
 
 #[cfg(test)]

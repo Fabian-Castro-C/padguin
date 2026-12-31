@@ -1,6 +1,6 @@
 +++
 title = "Qué ven los juegos"
-description = "Los juegos aún no conocen los controles de Switch 2, así que sw2pad les muestra un mando que sí conocen."
+description = "Los juegos aún no conocen los controles de Switch 2, así que Padguin les muestra un mando que sí conocen."
 weight = 5
 [extra]
 group = "use"
@@ -12,7 +12,7 @@ group = "use"
 
 | Nombre | Modo | Movimiento | Elígelo |
 |---|---|---|---|
-| PS5 | `ps5` | Sí | Para casi todo. Es el que usa sw2pad si no lo cambias |
+| PS5 | `ps5` | Sí | Para casi todo. Es el que usa Padguin si no lo cambias |
 | PS5 with haptics | `ps5haptics` | Sí | Para juegos con la vibración detallada de PS5 |
 | PS4 | `ps4` | Sí | Si un juego no conoce el de PS5 |
 | Xbox 360 | `xbox` | No | Si un juego no conoce ningún mando de PlayStation |
@@ -27,8 +27,8 @@ Con los mandos de PlayStation, muchos juegos muestran los símbolos de PlayStati
 Elígelo en la página **Gamepad** de la ventana, aprieta `m` en la terminal, o escribe su modo:
 
 ```sh
-sw2pad mode xbox      # Todos, también de ahora en adelante
-sw2pad mode xbox 2    # Solo el jugador 2
+padguin mode xbox      # Todos, también de ahora en adelante
+padguin mode xbox 2    # Solo el jugador 2
 ```
 
 Lo que eliges para todos se recuerda. Lo que eliges para un solo jugador dura hasta que se desconecta: es lo que hace `m`, y también la ventana si hay varios jugadores. Para cambiarlos a todos desde la terminal, aprieta `M`.
@@ -59,14 +59,14 @@ Puedes darles una función a los que no hacen nada: [cambia lo que hacen los bot
 Mueve la barra de la página **Gamepad**, usa `←` y `→` en la terminal, o escribe un porcentaje:
 
 ```sh
-sw2pad vibration 60
+padguin vibration 60
 ```
 
-Al máximo vibra tan fuerte como permite sw2pad, que es un límite seguro para el control. Si el juego que tienes abierto tiene [su propia vibración](@/docs/buttons.es.md#solo-para-un-juego), la terminal y el comando cambian esa.
+Al máximo vibra tan fuerte como permite Padguin, que es un límite seguro para el control. Si el juego que tienes abierto tiene [su propia vibración](@/docs/buttons.es.md#solo-para-un-juego), la terminal y el comando cambian esa.
 
 ## Ten en cuenta
 
 - **ZL y ZR** son botones simples en estos controles, así que los juegos ven los gatillos apretados hasta el fondo o sueltos.
 - **El panel táctil** de los mandos de PlayStation se puede apretar, pero no deslizar.
-- **La batería** que muestran los juegos y Steam siempre está llena. [sw2pad muestra la real](@/docs/connect.es.md#saber-cual-es-cual).
+- **La batería** que muestran los juegos y Steam siempre está llena. [Padguin muestra la real](@/docs/connect.es.md#saber-cual-es-cual).
 - **PS5 with haptics** no tiene parlante ni micrófono. Si un juego reproduce un sonido ahí, no lo oyes.

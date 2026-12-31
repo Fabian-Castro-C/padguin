@@ -40,7 +40,7 @@ fn the_kernel_creates_a_mouse() {
         text.split_whitespace().next().unwrap().to_string()
     };
     // Only the kernel and the desktop may read what a mouse does.
-    assert_eq!(read("name"), "sw2pad");
+    assert_eq!(read("name"), "padguin");
     let axes = AXES.iter().fold(0, |all, axis| all | 1 << axis.0);
     assert_eq!(read("capabilities/rel"), format!("{axes:x}"));
     let first = KeyCode::BTN_LEFT.0 % 64;

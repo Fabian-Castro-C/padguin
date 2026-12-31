@@ -1,6 +1,6 @@
-//! The window of sw2pad: shows who is playing and changes how.
+//! The window of padguin: shows who is playing and changes how.
 //!
-//! It only talks to the running sw2pad, so closing it disconnects nobody.
+//! It only talks to the running Padguin, so closing it disconnects nobody.
 
 #![deny(unsafe_code)]
 
@@ -26,7 +26,7 @@ mod ui {
 fn main() -> Result<(), Box<dyn Error>> {
     let app = ui::App::new()?;
     // Desktops use it to find the icon of the window. Slint only takes it from now on.
-    slint::set_xdg_app_id("sw2pad")?;
+    slint::set_xdg_app_id("padguin")?;
     look::restore(&app);
     pictures::connect(&app);
     show::prepare(&app);

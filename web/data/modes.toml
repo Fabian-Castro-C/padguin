@@ -3,8 +3,8 @@
 id = "ps5"
 name = "PS5"
 picture = "ps5"
-en = "Motion and vibration. What sw2pad uses unless you change it."
-es = "Movimiento y vibración. Es el que usa sw2pad si no lo cambias."
+en = "Motion and vibration. What Padguin uses unless you change it."
+es = "Movimiento y vibración. Es el que usa Padguin si no lo cambias."
 
 [[modes]]
 id = "ps5haptics"

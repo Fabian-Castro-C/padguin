@@ -6,7 +6,7 @@ weight = 9
 group = "use"
 +++
 
-Los emuladores pueden leer el movimiento, los botones y las palancas de los jugadores 1 a 4 directo desde sw2pad, aunque los juegos vean un mando de Xbox. A este protocolo le dicen **Cemuhook**, **DSU** o **DualShock UDP**.
+Los emuladores pueden leer el movimiento, los botones y las palancas de los jugadores 1 a 4 directo desde Padguin, aunque los juegos vean un mando de Xbox. A este protocolo le dicen **Cemuhook**, **DSU** o **DualShock UDP**.
 
 ## Configúralo
 
@@ -23,15 +23,15 @@ Los botones van por su lugar, como en un mando de PlayStation, y con [tus cambio
 Viene encendido. Puedes apagarlo al final de la página **Motion and mouse** de la ventana, con `e` en la terminal, o con:
 
 ```sh
-sw2pad cemuhook off
+padguin cemuhook off
 ```
 
 Para usar otro puerto, escríbelo en esa misma página de la ventana, o en el [archivo de configuración](@/docs/config.es.md). Los dos ajustes valen para todos los juegos.
 
-Si sw2pad dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo y dile a sw2pad que lo intente de nuevo con `sw2pad cemuhook on`, o escribe otro puerto en sw2pad y en el emulador.
+Si Padguin dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo y dile a Padguin que lo intente de nuevo con `padguin cemuhook on`, o escribe otro puerto en Padguin y en el emulador.
 
 ## Ten en cuenta
 
 - **No sale de tu computador.** Nadie en tu red puede leerlo. Pero el protocolo no tiene contraseña, así que cualquier programa que ejecutes puede leer tus controles mientras esté encendido.
 - **Capture** es el botón del panel táctil. GL, GR y C no existen en este protocolo, pero puedes [hacer que actúen como otros botones](@/docs/buttons.es.md).
-- **Si algo se mueve al revés**, [cuéntanos](https://github.com/Fabian-Castro-C/sw2pad/issues) en qué emulador y hacia qué lado.
+- **Si algo se mueve al revés**, [cuéntanos](https://github.com/Fabian-Castro-C/padguin/issues) en qué emulador y hacia qué lado.

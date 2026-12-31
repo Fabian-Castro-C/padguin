@@ -2,15 +2,15 @@
 
 use std::cell::RefCell;
 
+use padguin::config::{self, Choices, Key};
+use padguin::grip::Grip;
+use padguin::mouse::{self, Gyro};
+use padguin::named::Named;
+use padguin::protocol::advertisement;
+use padguin::protocol::buttons::Buttons;
+use padguin::status::Emulators;
+use padguin::{remap, status};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-use sw2pad::config::{self, Choices, Key};
-use sw2pad::grip::Grip;
-use sw2pad::mouse::{self, Gyro};
-use sw2pad::named::Named;
-use sw2pad::protocol::advertisement;
-use sw2pad::protocol::buttons::Buttons;
-use sw2pad::status::Emulators;
-use sw2pad::{remap, status};
 
 use crate::buttons;
 use crate::order::{renumber, reorder};
@@ -78,7 +78,7 @@ pub fn choose_player(app: &App, place: i32) {
     });
 }
 
-/// Puts a player in another place of the list right away, before sw2pad knows. Returns
+/// Puts a player in another place of the list right away, before Padguin knows. Returns
 /// their number and the one they should have.
 pub fn move_player(app: &App, from: usize, to: usize) -> Option<(usize, usize)> {
     let state = app.global::<State>();

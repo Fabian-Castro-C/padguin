@@ -10,7 +10,7 @@ use crate::remap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Key {
-    /// Only for a game. Players choose theirs, which sw2pad remembers elsewhere.
+    /// Only for a game. Players choose theirs, which Padguin remembers elsewhere.
     Mode,
     Vibration,
     Button(Buttons),

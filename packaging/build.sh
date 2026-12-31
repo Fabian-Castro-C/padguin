@@ -1,5 +1,5 @@
 #!/bin/sh
-# Compiles sw2pad and makes its packages in dist/. Needs cargo and nfpm.
+# Compiles Padguin and makes its packages in dist/. Needs cargo and nfpm.
 # Programs only start where glibc is as new as here, so releases are built on an
 # old Debian. See .github/workflows/release.yml.
 set -eu

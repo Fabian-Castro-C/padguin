@@ -18,7 +18,7 @@ pub fn path() -> io::Result<PathBuf> {
         .filter(|p| p.is_absolute())
         .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".config")))
         .ok_or_else(|| io::Error::other("$HOME is not set"))?;
-    Ok(folder.join("sw2pad/config.toml"))
+    Ok(folder.join("padguin/config.toml"))
 }
 
 /// Where the file is, the way people write it.

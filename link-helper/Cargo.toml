@@ -1,5 +1,5 @@
 [package]
-name = "sw2pad-link"
+name = "padguin-link"
 version = "0.1.0"
 edition = "2024"
 license = "GPL-3.0-or-later"

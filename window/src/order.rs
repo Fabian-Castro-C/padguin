@@ -1,6 +1,6 @@
 //! The order of the players in the list.
 
-use sw2pad::status::Player;
+use padguin::status::Player;
 
 /// Takes an item to another place. Those in between make room.
 pub fn reorder<T>(items: &mut [T], from: usize, to: usize) {

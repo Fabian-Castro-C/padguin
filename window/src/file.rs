@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc::Sender;
 use std::{io, thread};
 
-use sw2pad::config;
+use padguin::config;
 
 use crate::worker::Task;
 

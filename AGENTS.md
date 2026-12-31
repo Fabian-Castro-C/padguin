@@ -1,4 +1,4 @@
-# sw2pad
+# Padguin
 
 App en Rust para usar controles de Nintendo Switch 2 por Bluetooth en Linux.
 

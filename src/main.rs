@@ -3,11 +3,11 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
-use sw2pad::commands;
-use sw2pad::request::Request;
+use padguin::commands;
+use padguin::request::Request;
 
 const USAGE: &str = "\
-Usage: sw2pad [COMMAND]
+Usage: padguin [COMMAND]
 
 Without a command, opens a screen in the terminal to see and change everything.
 
@@ -49,7 +49,7 @@ fn main() -> ExitCode {
             Ok(())
         }
         ["version" | "--version" | "-V"] => {
-            println!("sw2pad {}", env!("CARGO_PKG_VERSION"));
+            println!("padguin {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         ["window"] => commands::window::run(),

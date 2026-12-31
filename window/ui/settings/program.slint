@@ -12,7 +12,7 @@ export component ProgramCard inherits Card {
     VerticalLayout {
         padding: 20px;
         spacing: 16px;
-        Heading { text: "sw2pad"; }
+        Heading { text: "Padguin"; }
         Row {
             name: "Start when you log in";
             help: "Your controllers work without opening anything.";
@@ -39,15 +39,15 @@ export component ProgramCard inherits Card {
         VerticalLayout {
             spacing: 8px;
             Help {
-                text: !State.running ? "sw2pad is stopped, so controllers do nothing."
+                text: !State.running ? "Padguin is stopped, so controllers do nothing."
                     : root.asks ? "Every controller will disconnect. Stop it?"
-                    : "sw2pad keeps running when you close this window.";
+                    : "Padguin keeps running when you close this window.";
             }
             HorizontalLayout {
                 alignment: start;
                 spacing: 8px;
                 if !State.running: Button { text: "Start"; filled: true; clicked => { Do.start(); } }
-                if State.running && !root.asks: Button { text: "Stop sw2pad"; icon: @image-url("../icons/off.svg"); clicked => { root.asks = true; } }
+                if State.running && !root.asks: Button { text: "Stop Padguin"; icon: @image-url("../icons/off.svg"); clicked => { root.asks = true; } }
                 if State.running && root.asks: Button { text: "Stop"; filled: true; clicked => { root.asks = false; Do.stop(); } }
                 if State.running && root.asks: Button { text: "Cancel"; clicked => { root.asks = false; } }
             }

@@ -27,7 +27,7 @@ fn refuses_what_cannot_be_for_that_game() {
     let key = |args: &[&'static str], name| parse(args).unwrap().key(name);
     assert_eq!(key(&[], "vibration"), Ok(Key::Vibration));
     assert_eq!(key(&["--game", "Hades"], "mode"), Ok(Key::Mode));
-    assert!(key(&[], "mode").unwrap_err().contains("sw2pad mode"));
+    assert!(key(&[], "mode").unwrap_err().contains("padguin mode"));
     let port = key(&["--game", "Hades"], "cemuhook.port");
     assert!(port.unwrap_err().contains("every game"));
     assert!(key(&[], "turbo").unwrap_err().contains("`turbo`"));

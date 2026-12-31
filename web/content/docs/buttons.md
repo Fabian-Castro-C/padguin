@@ -18,7 +18,7 @@ Your changes are listed under the drawing. Press the ✕ of one to undo it, or *
 ## In the file
 
 ```sh
-sw2pad config
+padguin config
 ```
 
 This opens the [configuration file](@/docs/config.md). Changes apply when you save it.
@@ -60,6 +60,6 @@ buttons.GL = "A"
 
 What you do not write stays as it is for the other games. To give a button its own job back in this game only, write its own name: `buttons.GL = "GL"`. When you close the game, everything goes back to normal.
 
-While you play a game of Steam, sw2pad shows its name, which is that of its folder. Its number in Steam works too. For the rest, use the name of the program, without `.exe`: sw2pad only recognizes them once they have settings. It can be any program, not only a game.
+While you play a game of Steam, Padguin shows its name, which is that of its folder. Its number in Steam works too. For the rest, use the name of the program, without `.exe`: Padguin only recognizes them once they have settings. It can be any program, not only a game.
 
 Capital letters, spaces and punctuation do not matter: `fallguys` is the same.
