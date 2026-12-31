@@ -1,9 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }}{% endblock title %}
 {% block styles %}
-<link rel="stylesheet" href="{{ get_url(path='css/pad.css', cachebust=true) }}">
 <link rel="stylesheet" href="{{ get_url(path='css/home.css', cachebust=true) }}">
-<script type="module" src="{{ get_url(path='js/pad.js', cachebust=true) }}"></script>
+<script type="module" src="{{ get_url(path='js/home.js', cachebust=true) }}"></script>
 <script type="module" src="{{ get_url(path='js/copy.js', cachebust=true) }}" data-copy="{{ trans(key='copy', lang=lang) }}" data-copied="{{ trans(key='copied', lang=lang) }}"></script>
 {% endblock styles %}
 {% block languages %}{% for t in section.translations %}<link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">{% endfor %}{% endblock languages %}
@@ -11,27 +10,53 @@
 {% set x = section.extra -%}
 <main id="content" class="home">
 <section class="hero">
+<h1>{% for part in x.headline %}<span>{{ part }}</span> {% endfor %}</h1>
 <div class="pitch">
-<h1>{{ x.headline }}</h1>
 <p>{{ x.intro }}</p>
 <p class="actions"><a class="button" href="{{ get_url(path='@/docs/install.md', lang=lang) }}">{{ x.install }}</a> <a class="button quiet" href="{{ get_url(path='@/docs/_index.md', lang=lang) }}">{{ x.read }}</a></p>
 </div>
 {% include "parts/pad.html" %}
 </section>
-<section class="window">
-<div><h2>{{ x.window.title }}</h2><p>{{ x.window.text }}</p></div>
-{{ <window page="buttons" alt={x.window.alt} /> }}
+<section class="pace" data-pace>
+<div class="words"><h2>{{ x.pace.title }}</h2><p>{{ x.pace.text }}</p></div>
+<figure>
+<div class="lane before"><div><strong>21 Hz</strong><span>{{ x.pace.before }}</span></div><canvas aria-hidden="true"></canvas></div>
+<div class="lane after"><div><strong>133 Hz</strong><span>{{ x.pace.after }}</span></div><canvas aria-hidden="true"></canvas></div>
+<figcaption><span>{{ x.pace.note }}</span><span class="try" hidden>{{ x.pace.hint }}</span></figcaption>
+</figure>
+</section>
+<section class="modes" data-modes>
+<div class="words"><h2>{{ x.modes.title }}</h2><p>{{ x.modes.text }}</p></div>
+{% set list = load_data(path="data/modes.toml") -%}
+<div class="album" aria-hidden="true">
+{% for name in ["ps5", "ps4", "xbox", "xboxone", "pro-full"] %}<img data-picture="{{ name }}"{% if loop.first %} class="shown"{% endif %} src="{{ get_url(path='img/' ~ name ~ '.webp') }}" alt="" width="1000" height="740" loading="lazy" decoding="async">{% endfor %}
+</div>
+<ul>
+{% for m in list.modes -%}
+<li><a href="{{ get_url(path='@/docs/gamepads.md', lang=lang) }}" data-shows="{{ m.picture }}"><strong>{{ m.name }}</strong><span>{% if lang == "es" %}{{ m.es }}{% else %}{{ m.en }}{% endif %}</span></a></li>
+{% endfor -%}
+</ul>
 </section>
 <section class="holds">
 <h2>{{ x.holds.title }}</h2>
 <ul>
 {% for way in x.holds.ways -%}
-<li><div class="stage">{% for name in way.pictures %}<img src="{{ get_url(path='img/' ~ name ~ '.webp') }}" alt="" loading="lazy" decoding="async">{% endfor %}</div><h3>{{ way.title }}</h3><p>{{ way.text }}</p></li>
+<li class="{{ way.id }}" data-scene><div class="set" aria-hidden="true">{% for name in way.pictures %}<img src="{{ get_url(path='img/' ~ name ~ '.webp') }}" alt="" loading="lazy" decoding="async">{% endfor %}{% if way.id == "mouse" %}<svg class="pointer" viewBox="0 0 24 24"><path d="M5 3l14 8.500-6.300 1.500L9.500 19z"/></svg>{% endif %}</div><h3>{{ way.title }}</h3><p>{{ way.text }}</p></li>
 {% endfor -%}
 </ul>
 </section>
+<section class="both">
+<div class="words"><h2>{{ x.window.title }}</h2><p>{{ x.window.text }}</p></div>
+<div class="desk">
+{{ <window page="buttons" alt={x.window.alt} /> }}
+{% include "parts/terminal.html" %}
+</div>
+</section>
 <section class="more prose">
 {{ section.content | safe }}
+</section>
+<section class="facts">
+<ul>{% for fact in x.facts %}<li><h3>{{ fact[0] }}</h3><p>{{ fact[1] }}</p></li>{% endfor %}</ul>
 </section>
 </main>
 {% endblock content %}

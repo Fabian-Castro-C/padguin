@@ -2,6 +2,7 @@
 {% block styles %}
 <link rel="stylesheet" href="{{ get_url(path='css/docs.css', cachebust=true) }}">
 <script type="module" src="{{ get_url(path='js/copy.js', cachebust=true) }}" data-copy="{{ trans(key='copy', lang=lang) }}" data-copied="{{ trans(key='copied', lang=lang) }}"></script>
+<script type="module" src="{{ get_url(path='js/contents.js', cachebust=true) }}"></script>
 {% endblock styles %}
 {% block content %}
 {% set docs = get_section(path="docs/_index.md", lang=lang) -%}

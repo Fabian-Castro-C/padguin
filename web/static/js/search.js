@@ -12,7 +12,8 @@ async function load() {
   return all
     .filter((page) => page.title && page.body)
     .map(({ title, description, body, url }) => {
-      const text = body.replace(/\s+/g, " ");
+      // Without the marks of the links to each section.
+      const text = body.replace(/#(?=\s)/g, ".").replace(/\s+/g, " ");
       return { title, description: description || "", text, url, name: simplify(title), about: simplify(description || ""), words: simplify(text) };
     });
 }

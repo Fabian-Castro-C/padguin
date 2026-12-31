@@ -2,6 +2,7 @@
 {% block title %}{{ trans(key="lost", lang=lang) }} · sw2pad{% endblock title %}
 {% block content %}
 <main id="content" class="lost">
+{% include "parts/mark.html" %}
 <h1>{{ trans(key="lost", lang=lang) }}</h1>
 <p>{{ trans(key="lost_help", lang=lang) }}</p>
 <p><a class="button" href="{{ get_url(path='@/docs/_index.md', lang=lang) }}">{{ trans(key="docs", lang=lang) }}</a></p>

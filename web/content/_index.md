@@ -2,33 +2,57 @@
 title = "sw2pad: Switch 2 controllers on Linux"
 
 [extra]
-headline = "Your Switch 2 controllers, on Linux"
-intro = "sw2pad connects them over Bluetooth and turns them into gamepads that Steam and your games already know, with vibration and motion."
+headline = ["Your Switch\u00A02 controllers,", "on Linux"]
+intro = "sw2pad connects them over Bluetooth and shows each game the gamepad that it knows: PS5, Xbox or Switch. With vibration and motion."
 install = "Install"
 read = "Read the documentation"
+facts = [["Never runs as root", "It uses only the permissions that you give it, once."], ["Never goes online", "Everything stays between your controller and your computer."], ["Free software", "GPL 3 or later, written in Rust."]]
+
+[extra.stage]
+hold = "You hold"
+model = "Pro Controller 2"
+see = "Games see"
+line = "Move the line that turns one gamepad into the other"
+hint = "Press a button, here or on a gamepad that you have connected."
+
+[extra.pace]
+title = "It listens 133 times a second"
+text = "Linux usually lets a Bluetooth controller speak every 30 to 50 milliseconds. sw2pad asks it for a reading every 7.5, so a quick flick of the stick arrives as you made it, and not in steps."
+before = "Linux on its own"
+after = "With sw2pad"
+note = "Measured with a Pro Controller 2."
+hint = "Move your pointer up and down here."
+
+[extra.modes]
+title = "Seven gamepads in one"
+text = "Choose one for each player, or for a single game."
 
 [extra.window]
-title = "Change everything in one window"
-text = "Choose what each button does, which gamepad games see and how strong it vibrates, for every game or for just one. If you prefer the terminal, sw2pad has a screen and commands for it too."
+title = "Change anything in the window, or in the terminal"
+text = "What each button does, how strong it vibrates, which gamepad each game sees. Every setting can be for all your games or for only one."
 alt = "The window of sw2pad: a Pro Controller 2 with the button A chosen, and everything it can do instead"
+terminal = "The screen of sw2pad in the terminal, with two players"
 
 [extra.holds]
-title = "Three ways to use Joy-Con 2"
+title = "Joy-Con 2, however you hold them"
 
 [[extra.holds.ways]]
+id = "together"
 pictures = ["left", "right"]
 title = "Together"
-text = "Both halves are one gamepad. They join on their own when you connect them."
+text = "They join on their own when you connect both halves."
 
 [[extra.holds.ways]]
+id = "apart"
 pictures = ["sideways-left", "sideways-right"]
 title = "One for each player"
-text = "Split them and each one is a gamepad, held sideways."
+text = "Split them and hold each one sideways."
 
 [[extra.holds.ways]]
+id = "mouse"
 pictures = ["resting-right"]
 title = "As a mouse"
-text = "Stand one on a table and slide it, like on the console."
+text = "Stand one on the table and slide it, like on the console."
 +++
 
 ## What works with each controller

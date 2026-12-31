@@ -1,7 +1,8 @@
 // Adds a button to copy each block of commands.
 const { copy, copied } = document.querySelector("script[data-copy]").dataset;
 
-for (const block of document.querySelectorAll("pre")) {
+// Drawings made of text are not commands.
+for (const block of document.querySelectorAll("pre:not(.terminal, :has([data-lang=plain]))")) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy";

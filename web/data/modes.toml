@@ -1,0 +1,49 @@
+# What games can see, in the order of the documentation.
+[[modes]]
+id = "ps5"
+name = "PS5"
+picture = "ps5"
+en = "Motion and vibration. What sw2pad uses unless you change it."
+es = "Movimiento y vibración. Es el que usa sw2pad si no lo cambias."
+
+[[modes]]
+id = "ps5haptics"
+name = "PS5 haptics"
+picture = "ps5"
+en = "The detailed vibration of the PS5, which games send as sound."
+es = "La vibración detallada de PS5, que los juegos envían como sonido."
+
+[[modes]]
+id = "ps4"
+name = "PS4"
+picture = "ps4"
+en = "For games that do not know the PS5 one."
+es = "Para juegos que no conocen el de PS5."
+
+[[modes]]
+id = "xbox"
+name = "Xbox 360"
+picture = "xbox"
+en = "The one that most games know."
+es = "El que más juegos conocen."
+
+[[modes]]
+id = "xboxone"
+name = "Xbox One"
+picture = "xboxone"
+en = "For games that prefer a newer one."
+es = "Para juegos que prefieren uno más nuevo."
+
+[[modes]]
+id = "switch"
+name = "Switch"
+picture = "pro-full"
+en = "Keeps the letters of your controller."
+es = "Mantiene las letras de tu control."
+
+[[modes]]
+id = "switch2"
+name = "Switch 2"
+picture = "pro-full"
+en = "With GL, GR and C as buttons of their own."
+es = "Con GL, GR y C como botones propios."
