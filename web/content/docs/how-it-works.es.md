@@ -1,7 +1,7 @@
 +++
 title = "Cómo funciona"
 description = "Cómo un control se convierte en un mando, y para qué es cada permiso."
-weight = 11
+weight = 13
 [extra]
 group = "reference"
 +++
@@ -37,9 +37,12 @@ sw2pad corre con tu usuario, nunca como root. `scripts/install.sh` le da exactam
 | Qué | Para qué | A quién |
 |---|---|---|
 | `/usr/local/libexec/sw2pad-link`, un ayudante pequeño con el permiso `CAP_NET_RAW` | Abre la conexión rápida, con la dirección que recuerda el control | Tu grupo |
-| Acceso a `/dev/uhid` | Crea los mandos de PS5, PS4 y Switch | Quien esté usando el computador |
-| Permiso para conectar dispositivos USB virtuales | Crea los mandos PS5 with haptics y Switch 2 | Tu usuario |
-| Una regla para WirePlumber | Evita que la tarjeta de sonido del mando de PS5 sea la principal | Todos |
+| Acceso a `/dev/uhid`, en `/etc/udev/rules.d/70-sw2pad.rules` | Crea los mandos de PS5, PS4 y Switch | Quien esté usando el computador |
+| Permiso para conectar dispositivos USB virtuales, en el mismo archivo | Crea los mandos PS5 with haptics y Switch 2 | Tu usuario |
+| Los módulos `uhid` y `vhci-hcd` de Linux, en `/etc/modules-load.d/sw2pad.conf` | Los carga al iniciar el computador, porque los mandos anteriores los necesitan | Todos |
+| Una regla para WirePlumber, en `/etc/wireplumber/wireplumber.conf.d/70-sw2pad.conf` | Evita que la tarjeta de sonido del mando de PS5 sea la principal | Todos |
+
+Los mandos de Xbox y el mouse usan `/dev/uinput`. El script no lo toca, porque [el paquete con las reglas de Steam](@/docs/troubleshooting.es.md#no-funcionan-los-mandos-de-xbox-o-el-mouse) ya da acceso a él.
 
 Estos permisos son poderosos: cualquier programa que ejecutes podría usarlos para hacerse pasar por un teclado u otro dispositivo. Para quitarlos:
 
@@ -52,5 +55,8 @@ sudo scripts/install.sh --remove
 | Dónde | Qué |
 |---|---|
 | `~/.config/sw2pad/config.toml` | [Tus ajustes](@/docs/config.es.md) |
-| `~/.local/state/sw2pad` | Lo que sw2pad recuerda, como el último mando |
-| `~/.config/systemd/user/sw2pad.service` | El servicio en segundo plano |
+| `~/.local/state/sw2pad` | Lo que sw2pad recuerda: el mando para todos, si los Joy-Con se unen, y el tema de la ventana |
+| `~/.config/systemd/user/sw2pad.service` | El servicio en segundo plano. Lo escribe sw2pad, y reemplaza cualquier cambio |
+| `~/.local/share/applications/sw2pad.desktop` | La ventana en el menú, si ejecutaste `scripts/install-app.sh` |
+
+Si defines `XDG_CONFIG_HOME`, `XDG_STATE_HOME` o `XDG_DATA_HOME`, sw2pad usa esas carpetas.

@@ -35,7 +35,7 @@ cargo build --release --workspace
 sudo scripts/install.sh
 ```
 
-You do this once. It lets **your user** open fast links to the controllers and create virtual gamepads. sw2pad itself never runs as root: [see what each permission is for](@/docs/how-it-works.md#permissions).
+You do this once. It lets **your user** open fast links to the controllers and create virtual gamepads. If someone else runs it later on the same computer, the permissions become theirs. sw2pad itself never runs as root: [see what each permission is for](@/docs/how-it-works.md#permissions).
 
 > [!NOTE]
 > Log out and back in before you use the *PS5 with haptics* gamepad. Until then, your computer could choose it as its main loudspeaker.
@@ -51,7 +51,7 @@ ln -s "$PWD/target/release/sw2pad" ~/.local/bin/
 
 If the terminal does not find it, add `~/.local/bin` to your `PATH`.
 
-To have the window in your menu of applications:
+To have [the window](@/docs/window.md) in your menu of applications:
 
 ```sh
 scripts/install-app.sh

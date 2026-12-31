@@ -1,7 +1,7 @@
 +++
 title = "Cuando algo falla"
 description = "Los problemas más comunes, y cómo ver qué está pasando."
-weight = 10
+weight = 12
 [extra]
 group = "reference"
 +++
@@ -11,7 +11,8 @@ group = "reference"
 - **Es nuevo aquí:** mantén **Sync** hasta que sus luces se muevan de lado a lado. Los demás botones solo sirven cuando está [emparejado](@/docs/connect.es.md).
 - **Lo usaste con la consola después de emparejarlo aquí:** ahora recuerda a la consola. Emparéjalo de nuevo con sw2pad.
 - **Está emparejado y antes funcionaba con cualquier botón:** apriétalo otra vez. Si sigue fallando, mantén Sync.
-- **Nada funciona:** revisa que el Bluetooth esté encendido con `bluetoothctl show`, y carga el control.
+- **Lo acabas de apagar con Disconnect:** sw2pad lo ignora por unos segundos. Espera unos diez.
+- **Nada funciona:** revisa que [el Bluetooth esté encendido](#el-bluetooth-no-funciona), y carga el control.
 
 ## Dice que falta el ayudante (*link helper is missing*)
 
@@ -21,9 +22,21 @@ sw2pad necesita [sus permisos](@/docs/install.es.md#dale-permisos):
 sudo scripts/install.sh
 ```
 
+Sin ellos, los controles son lentos, puede que no despierten con un botón, y no se pueden emparejar.
+
+## El Bluetooth no funciona
+
+sw2pad dice *no powered Bluetooth adapter found* si está apagado o no existe. Enciéndelo:
+
+```sh
+bluetoothctl power on
+```
+
+Si eso falla, revisa que el servicio del sistema esté corriendo con `systemctl status bluetooth`. sw2pad sigue intentando, así que no tienes que reiniciarlo.
+
 ## La conexión es lenta (*slow connection*)
 
-sw2pad te avisa cuando un control envía claramente menos que sus 133 lecturas por segundo de siempre. Acércate al computador, y apaga audífonos Bluetooth u otros dispositivos para ver si son la causa.
+sw2pad mide cada control cuando se conecta. Si envía menos de 100 lecturas por segundo en vez de sus 133 de siempre, [el registro](#ver-que-esta-pasando) dice *slow connection*. Acércate al computador, y apaga audífonos Bluetooth u otros dispositivos para ver si son la causa. Si falta el ayudante, siempre es lenta.
 
 Para medirla, detén sw2pad y mantén Sync en el control:
 
@@ -45,15 +58,38 @@ Con los mandos de PlayStation y Xbox, los botones van por su lugar y no por su l
 
 ## No funcionan los mandos de Xbox o el mouse
 
-Necesitan acceso a `/dev/uinput`, que casi todos ya tienen porque Steam lo configura. Si no tienes Steam, instala el paquete con sus reglas para controles. En Arch Linux es `steam-devices`. Después cierra tu sesión y vuelve a entrar.
+Necesitan acceso a `/dev/uinput`, que casi todos ya tienen porque Steam lo configura. Sin él, sw2pad se detiene y vuelve a empezar cuando necesita uno de ellos, así que se desconectan todos los controles. Puede pasar al apoyar un Joy-Con en la mesa.
+
+Si no tienes Steam, instala el paquete con sus reglas para controles. En Arch Linux es `steam-devices`. Después cierra tu sesión y vuelve a entrar.
 
 ## No funcionan los mandos de PlayStation o Switch
 
-Ejecuta otra vez `sudo scripts/install.sh`. Necesitan permisos que entrega ese comando.
+Necesitan permisos que entrega `scripts/install.sh`. Si falta uno, sw2pad usa un mando de Xbox 360 en su lugar y dice por qué en [el registro](#ver-que-esta-pasando), como *cannot use /dev/uhid* o *cannot use virtual USB ports*. Ejecútalo otra vez:
+
+```sh
+sudo scripts/install.sh
+```
 
 ## El sonido sale por el mando
 
 Pasa con *PS5 with haptics* si no cerraste tu sesión después de instalar sw2pad, porque ese mando tiene una tarjeta de sonido. Cierra tu sesión y vuelve a entrar.
+
+## Qué significan sus mensajes
+
+| Dice | Qué hacer |
+|---|---|
+| *sw2pad is not running* | No está corriendo. Inícialo con `sw2pad start` |
+| *sw2pad is already running* | Ya está corriendo, no hay nada que hacer. Para usar `sw2pad run`, detenlo primero |
+| *it is running in a terminal* | Alguien lo inició con `sw2pad run`. Aprieta <kbd>Ctrl</kbd>+<kbd>C</kbd> ahí |
+| *it did not start* | No partió. Mira [el registro](#ver-que-esta-pasando) |
+| *unexpected answer. Is it another version?* | Actualizaste sw2pad y todavía corre el anterior. Detenlo e inícialo de nuevo |
+| *cannot open sw2pad-window* | Falta la ventana. Compila todo: `cargo build --release --workspace` |
+| *config.toml, line 5* | Hay [un error en esa línea](@/docs/config.es.md#si-hay-un-error) del archivo |
+| *config.toml has a mistake. Fix it first* | La ventana no puede cambiar el archivo hasta que corrijas el error |
+| *port 26760 in use* | [Otro programa usa ese puerto](@/docs/emulators.es.md#apagalo-o-cambia-el-puerto) |
+| *Could not connect to* un control | Aprieta el botón otra vez, más cerca del computador |
+| *cannot run /usr/local/libexec/sw2pad-link* | Sus permisos son de otro usuario. Ejecuta `sudo scripts/install.sh` con el tuyo |
+| *no controller found* | Pasó un minuto sin encontrar uno. Repite el comando y mantén Sync |
 
 ## Ver qué está pasando
 
@@ -61,5 +97,7 @@ Pasa con *PS5 with haptics* si no cerraste tu sesión después de instalar sw2pa
 sw2pad status
 journalctl --user -u sw2pad -e
 ```
+
+El primero dice quién está jugando y qué falla en este momento. El segundo es el registro, con todo lo que pasó. Para verlo en vivo, detén sw2pad y escribe `sw2pad run`.
 
 Si no logras resolverlo, [abre un issue](https://github.com/Fabian-Castro-C/sw2pad/issues) con lo que digan esos comandos, tu distribución y tu control.

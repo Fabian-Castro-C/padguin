@@ -1,8 +1,8 @@
 {# A picture of the window, in the theme that the visitor uses. #}
-{% component window(page, alt) -%}
+{% component window(page, alt, width = 1800, height = 1161) -%}
 <div class="shot">
 {% for theme in ["dark", "light"] -%}
-<img class="only-{{ theme }}" src="{{ get_url(path='img/window-' ~ page ~ '-' ~ theme ~ '.webp') }}" alt="{{ alt }}" width="1800" height="1161" loading="lazy" decoding="async">
+<img class="only-{{ theme }}" src="{{ get_url(path='img/window-' ~ page ~ '-' ~ theme ~ '.webp') }}" alt="{{ alt }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
 {%- endfor %}
 </div>
 {%- endcomponent %}

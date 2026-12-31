@@ -1,7 +1,7 @@
 +++
 title = "Emuladores"
 description = "Entrega el movimiento de tus controles a Cemu, Dolphin y otros."
-weight = 7
+weight = 9
 [extra]
 group = "use"
 +++
@@ -16,15 +16,19 @@ Los emuladores pueden leer el movimiento, los botones y las palancas de los juga
 
 Si el emulador ya lee bien los botones con el mando normal, usa este solo para el movimiento.
 
+Los botones van por su lugar, como en un mando de PlayStation, y con [tus cambios](@/docs/buttons.es.md).
+
 ## Apágalo o cambia el puerto
 
-Viene encendido. Puedes cambiarlo al final de la página **Motion and mouse** de la ventana, con `e` en la terminal, o con:
+Viene encendido. Puedes apagarlo al final de la página **Motion and mouse** de la ventana, con `e` en la terminal, o con:
 
 ```sh
 sw2pad cemuhook off
 ```
 
-Si sw2pad dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo, o escribe otro puerto en sw2pad y en el emulador.
+Para usar otro puerto, escríbelo en esa misma página de la ventana, o en el [archivo de configuración](@/docs/config.es.md). Los dos ajustes valen para todos los juegos.
+
+Si sw2pad dice que el puerto está en uso (*port in use*), lo tiene otro programa, como otro servidor de Cemuhook. Ciérralo y dile a sw2pad que lo intente de nuevo con `sw2pad cemuhook on`, o escribe otro puerto en sw2pad y en el emulador.
 
 ## Ten en cuenta
 

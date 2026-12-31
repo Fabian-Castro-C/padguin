@@ -1,7 +1,7 @@
 +++
 title = "Qué ven los juegos"
 description = "Los juegos aún no conocen los controles de Switch 2, así que sw2pad les muestra un mando que sí conocen."
-weight = 3
+weight = 5
 [extra]
 group = "use"
 +++
@@ -31,6 +31,8 @@ sw2pad mode xbox      # Todos, también de ahora en adelante
 sw2pad mode xbox 2    # Solo el jugador 2
 ```
 
+Lo que eliges para todos se recuerda. Lo que eliges para un solo jugador dura hasta que se desconecta: es lo que hace `m`, y también la ventana si hay varios jugadores. Para cambiarlos a todos desde la terminal, aprieta `M`.
+
 Un juego también puede tener [su propio mando](@/docs/buttons.es.md#solo-para-un-juego).
 
 ## A dónde va cada botón
@@ -48,6 +50,8 @@ Con los mandos de PlayStation y Xbox, los botones van **por su lugar**: el de m�
 | C | Silencio, solo en los de PS5 | Nada |
 | GL, GR | Nada | Nada |
 
+Las direcciones y apretar las palancas funcionan igual en todos. El mando `switch` no tiene GL, GR ni C, y `switch2` tiene todos los botones.
+
 Puedes darles una función a los que no hacen nada: [cambia lo que hacen los botones](@/docs/buttons.es.md).
 
 ## Vibración
@@ -58,4 +62,11 @@ Mueve la barra de la página **Gamepad**, usa `←` y `→` en la terminal, o es
 sw2pad vibration 60
 ```
 
-Al máximo vibra tan fuerte como permite sw2pad, que es un límite seguro para el control.
+Al máximo vibra tan fuerte como permite sw2pad, que es un límite seguro para el control. Si el juego que tienes abierto tiene [su propia vibración](@/docs/buttons.es.md#solo-para-un-juego), la terminal y el comando cambian esa.
+
+## Ten en cuenta
+
+- **ZL y ZR** son botones simples en estos controles, así que los juegos ven los gatillos apretados hasta el fondo o sueltos.
+- **El panel táctil** de los mandos de PlayStation se puede apretar, pero no deslizar.
+- **La batería** que muestran los juegos y Steam siempre está llena. [sw2pad muestra la real](@/docs/connect.es.md#saber-cual-es-cual).
+- **PS5 with haptics** no tiene parlante ni micrófono. Si un juego reproduce un sonido ahí, no lo oyes.

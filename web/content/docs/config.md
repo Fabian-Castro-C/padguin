@@ -1,7 +1,7 @@
 +++
 title = "Configuration file"
 description = "Every setting of config.toml, and what each one accepts."
-weight = 9
+weight = 11
 [extra]
 group = "reference"
 +++
@@ -12,7 +12,13 @@ It is `~/.config/sw2pad/config.toml`. This command creates it, with examples, an
 sw2pad config
 ```
 
-Changes apply when you save it. If there is a mistake, sw2pad says in which line and keeps the last good settings. What you change in the window is written here too, and your comments stay.
+The editor is the one in your `$VISUAL` or `$EDITOR` variable. If you have neither, the command only says where the file is, and you can open it with any text editor.
+
+Changes apply about a second after you save it. What you change in the window or the terminal, such as vibration, is written here too, and your comments stay.
+
+## If there is a mistake
+
+sw2pad says in which line it is, in the window, in the terminal and with `sw2pad status`. Meanwhile it keeps the last good settings, or the usual ones if it has just started, and the window cannot save changes. A setting that does not exist counts as a mistake too, so check how you wrote it.
 
 ## A complete example
 
@@ -51,14 +57,21 @@ mouse.gyro = "ZL"
 | `buttons` | [Names of buttons](@/docs/buttons.md#in-the-file) | Every button does its own job |
 | `mouse.table` | `true` or `false` | `true` |
 | `mouse.table_speed` | From 0.1 to 10 | `1.0` |
-| `mouse.gyro` | `"off"`, `"always"` or a button | `"off"` |
+| `mouse.gyro` | `"off"`, `"always"` or one button | `"off"` |
 | `mouse.gyro_speed` | From 0.1 to 10 | `1.0` |
 | `mouse.buttons` | Names of buttons | [Clicks](@/docs/mouse.md#slide-a-joy-con) |
 | `cemuhook.enabled` | `true` or `false` | `true` |
 | `cemuhook.port` | From 1024 to 65535 | `26760` |
 
+- **`vibration`** is how strong controllers vibrate, in percent and without decimals.
+- **`buttons`** changes what buttons do: act like others, click or do nothing.
+- **`mouse.table`** makes a Joy-Con on a table [a mouse](@/docs/mouse.md), and `mouse.buttons` is what its buttons do there.
+- **`mouse.gyro`** is when turning a controller moves the pointer: never, always or while you hold a button.
+- **`mouse.table_speed`** and **`mouse.gyro_speed`** are how fast the pointer moves in each case.
+- **`cemuhook`** lets [emulators](@/docs/emulators.md) read motion, at that port.
+
 ## Inside a game
 
-A game accepts `mode`, `vibration`, `buttons` and `mouse`. The [modes](@/docs/gamepads.md) are `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` and `switch2`.
+The [name of the game](@/docs/buttons.md#only-for-one-game) goes between quotes. A game accepts `mode`, `vibration`, `buttons` and `mouse`. What you write in it is added to the settings for every game, and wins over them. The [modes](@/docs/gamepads.md) are `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` and `switch2`.
 
 `mode` only exists inside a game. For the rest, [choose it](@/docs/gamepads.md#change-it) in the window or with a command.

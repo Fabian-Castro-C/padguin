@@ -1,7 +1,7 @@
 +++
 title = "Emulators"
 description = "Give Cemu, Dolphin and others the motion of your controllers."
-weight = 7
+weight = 9
 [extra]
 group = "use"
 +++
@@ -16,15 +16,19 @@ Emulators can read the motion, buttons and sticks of players 1 to 4 straight fro
 
 If the emulator already reads the buttons well with the normal gamepad, use this one for motion only.
 
+Buttons go by their place, as on a PlayStation gamepad, and with [your changes](@/docs/buttons.md).
+
 ## Turn it off or change the port
 
-It is on from the start. You can change it at the end of the **Motion and mouse** page of the window, with `e` in the terminal, or with:
+It is on from the start. You can turn it off at the end of the **Motion and mouse** page of the window, with `e` in the terminal, or with:
 
 ```sh
 sw2pad cemuhook off
 ```
 
-If sw2pad says that the port is in use, another program has it, such as another Cemuhook server. Close it, or write another port in sw2pad and in the emulator.
+To use another port, write it in the same page of the window, or in the [configuration file](@/docs/config.md). Both settings are for every game.
+
+If sw2pad says that the port is in use, another program has it, such as another Cemuhook server. Close it and tell sw2pad to try again with `sw2pad cemuhook on`, or write another port in sw2pad and in the emulator.
 
 ## Good to know
 

@@ -1,7 +1,7 @@
 +++
 title = "What games see"
 description = "Games do not know Switch 2 controllers yet, so sw2pad shows them a gamepad that they do know."
-weight = 3
+weight = 5
 [extra]
 group = "use"
 +++
@@ -31,6 +31,8 @@ sw2pad mode xbox      # Everyone, also from now on
 sw2pad mode xbox 2    # Only player 2
 ```
 
+A choice for everyone is remembered. One for a single player lasts until they disconnect: that is what `m` does, and the window too if there are several players. To change everyone from the terminal, press `M`.
+
 A game can have [its own gamepad](@/docs/buttons.md#only-for-one-game) too.
 
 ## Where each button goes
@@ -48,6 +50,8 @@ With PlayStation and Xbox gamepads, buttons go **by their place**: the lowest on
 | C | Mute, only on the PS5 ones | Nothing |
 | GL, GR | Nothing | Nothing |
 
+The directions and pressing the sticks work the same in all of them. The `switch` gamepad does not have GL, GR and C, and `switch2` has every button.
+
 You can give a job to those that do nothing: [change what buttons do](@/docs/buttons.md).
 
 ## Vibration
@@ -58,4 +62,11 @@ Move the slider of the **Gamepad** page, use `←` and `→` in the terminal, or
 sw2pad vibration 60
 ```
 
-All the way up is as strong as sw2pad allows, which is a safe limit for the controller.
+All the way up is as strong as sw2pad allows, which is a safe limit for the controller. If the game that you are playing has [a vibration of its own](@/docs/buttons.md#only-for-one-game), the terminal and the command change that one.
+
+## Good to know
+
+- **ZL and ZR** are plain buttons on these controllers, so games see the triggers pressed all the way or not at all.
+- **The touchpad** of a PlayStation gamepad can be pressed, but nothing slides on it.
+- **The battery** that games and Steam show is always full. [sw2pad shows the real one](@/docs/connect.md#know-who-is-who).
+- **PS5 with haptics** does not have a loudspeaker or a microphone. If a game plays a sound there, you do not hear it.

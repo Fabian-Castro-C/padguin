@@ -1,7 +1,7 @@
 +++
 title = "Joy-Con 2"
 description = "Úsalos juntos como un solo mando, o sepáralos para jugar con alguien."
-weight = 4
+weight = 6
 [extra]
 group = "use"
 +++
@@ -20,6 +20,8 @@ Aprieta **Split** en la ventana, `s` en la terminal, o escribe:
 sw2pad split
 ```
 
+El izquierdo conserva el número del jugador, y el derecho recibe el primer número libre.
+
 Sujeta cada uno de lado, **con el riel hacia arriba**. La palanca y el movimiento giran con él, y los botones cambian de función:
 
 | En el Joy-Con | Funciona como |
@@ -29,6 +31,8 @@ Sujeta cada uno de lado, **con el riel hacia arriba**. La palanca y el movimient
 | L y ZL, o R y ZR | ZL y ZR, los gatillos |
 | − o + | + |
 | Capture o Home | Home |
+| C, en el derecho | C |
+| Apretar la palanca | Apretar la palanca izquierda |
 
 ## Únelos de nuevo
 
@@ -39,9 +43,9 @@ sw2pad join        # Todos, de a pares
 sw2pad join 2 3    # Los jugadores 2 y 3
 ```
 
-En la terminal, elige uno, aprieta `j`, elige el otro y aprieta `j` de nuevo.
+En la terminal, elige uno y aprieta `j`. Si se puede unir con varios, elige el otro y aprieta `j` de nuevo.
 
-Sin números, `split` y `join` también se recuerdan para la próxima vez.
+Sin números, los comandos también valen para los Joy-Con que conectes después, y sw2pad lo recuerda. La ventana y la terminal solo cambian los que eliges.
 
 ## Si uno se desconecta
 

@@ -1,7 +1,7 @@
 +++
 title = "Archivo de configuración"
 description = "Todos los ajustes de config.toml y lo que acepta cada uno."
-weight = 9
+weight = 11
 [extra]
 group = "reference"
 +++
@@ -12,7 +12,13 @@ Es `~/.config/sw2pad/config.toml`. Este comando lo crea, con ejemplos, y lo abre
 sw2pad config
 ```
 
-Los cambios se aplican al guardarlo. Si hay un error, sw2pad dice en qué línea está y mantiene los últimos ajustes buenos. Lo que cambias en la ventana también se escribe aquí, y tus comentarios se conservan.
+El editor es el de tu variable `$VISUAL` o `$EDITOR`. Si no tienes ninguna, el comando solo dice dónde está el archivo, y puedes abrirlo con cualquier editor de texto.
+
+Los cambios se aplican más o menos un segundo después de guardarlo. Lo que cambias en la ventana o en la terminal, como la vibración, también se escribe aquí, y tus comentarios se conservan.
+
+## Si hay un error
+
+sw2pad dice en qué línea está, en la ventana, en la terminal y con `sw2pad status`. Mientras tanto mantiene los últimos ajustes buenos, o los normales si recién se inició, y la ventana no puede guardar cambios. Un ajuste que no existe también cuenta como error, así que revisa cómo lo escribiste.
 
 ## Un ejemplo completo
 
@@ -57,8 +63,15 @@ mouse.gyro = "ZL"
 | `cemuhook.enabled` | `true` o `false` | `true` |
 | `cemuhook.port` | De 1024 a 65535 | `26760` |
 
+- **`vibration`** es cuánto vibran los controles, en porcentaje y sin decimales.
+- **`buttons`** cambia lo que hacen los botones: actuar como otros, hacer clic o no hacer nada.
+- **`mouse.table`** convierte un Joy-Con en la mesa en [un mouse](@/docs/mouse.es.md), y `mouse.buttons` es lo que hacen sus botones ahí.
+- **`mouse.gyro`** es cuándo girar un control mueve el puntero: nunca, siempre o mientras mantienes un botón.
+- **`mouse.table_speed`** y **`mouse.gyro_speed`** son la velocidad del puntero en cada caso.
+- **`cemuhook`** permite que los [emuladores](@/docs/emulators.es.md) lean el movimiento, en ese puerto.
+
 ## Dentro de un juego
 
-Un juego acepta `mode`, `vibration`, `buttons` y `mouse`. Los [modos](@/docs/gamepads.es.md) son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`.
+El [nombre del juego](@/docs/buttons.es.md#solo-para-un-juego) va entre comillas. Un juego acepta `mode`, `vibration`, `buttons` y `mouse`. Lo que escribes en él se suma a los ajustes para todos los juegos, y les gana. Los [modos](@/docs/gamepads.es.md) son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`.
 
 `mode` solo existe dentro de un juego. Para los demás, [elígelo](@/docs/gamepads.es.md#cambialo) en la ventana o con un comando.

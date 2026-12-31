@@ -35,7 +35,7 @@ cargo build --release --workspace
 sudo scripts/install.sh
 ```
 
-Se hace una sola vez. Permite que **tu usuario** abra conexiones rápidas con los controles y cree mandos virtuales. sw2pad nunca corre como root: [mira para qué es cada permiso](@/docs/how-it-works.es.md#permisos).
+Se hace una sola vez. Permite que **tu usuario** abra conexiones rápidas con los controles y cree mandos virtuales. Si otra persona lo ejecuta después en el mismo computador, los permisos pasan a ser suyos. sw2pad nunca corre como root: [mira para qué es cada permiso](@/docs/how-it-works.es.md#permisos).
 
 > [!NOTE]
 > Cierra tu sesión y vuelve a entrar antes de usar el mando *PS5 with haptics*. Hasta entonces, tu computador podría elegirlo como parlante principal.
@@ -51,7 +51,7 @@ ln -s "$PWD/target/release/sw2pad" ~/.local/bin/
 
 Si la terminal no lo encuentra, agrega `~/.local/bin` a tu `PATH`.
 
-Para tener la ventana en tu menú de aplicaciones:
+Para tener [la ventana](@/docs/window.es.md) en tu menú de aplicaciones:
 
 ```sh
 scripts/install-app.sh

@@ -1,7 +1,7 @@
 +++
 title = "Cambiar lo que hacen los botones"
 description = "Haz que un botón actúe como otro, haga clic o no haga nada, también en un solo juego."
-weight = 5
+weight = 7
 [extra]
 group = "use"
 +++
@@ -13,7 +13,7 @@ group = "use"
 1. En la página **Buttons**, haz clic en un botón del dibujo, o apriétalo en tu control.
 2. Elige qué hace: otro botón, un clic del mouse o nada.
 
-Tus cambios aparecen debajo del dibujo. Haz clic en uno para deshacerlo. Se aplican de inmediato, y a todos tus controles.
+Tus cambios aparecen debajo del dibujo. Aprieta la ✕ de uno para deshacerlo, o **Undo all** para deshacerlos todos. Se aplican de inmediato, y a todos tus controles.
 
 ## En el archivo
 
@@ -33,7 +33,7 @@ C = "none"
 - **A la izquierda**, el botón que aprietas.
 - **A la derecha**, lo que hace. Une varios con `+`, o usa `"none"` para que no haga nada.
 
-Los dos lados usan los nombres de tu control, sin importar qué mando ven los juegos.
+Los dos lados usan los nombres de tu control, sin importar qué mando ven los juegos. No importan las mayúsculas. Para intercambiar dos botones, escribe los dos: `A = "B"` y `B = "A"`.
 
 | | Nombres |
 |---|---|
@@ -41,13 +41,15 @@ Los dos lados usan los nombres de tu control, sin importar qué mando ven los ju
 | Arriba | `L` `R` `ZL` `ZR` |
 | Atrás | `GL` `GR` |
 | Palancas | `L3` `R3`, o `LStick` `RStick` |
-| Centro | `Plus` `Minus` `Home` `Capture` `C` |
+| Centro | `Plus` `Minus` `Home` `Capture` `C`. Los dos últimos también son `Touchpad` y `Mute` |
 | Riel del Joy-Con | `LeftSL` `LeftSR` `RightSL` `RightSR` |
 | Mouse, solo a la derecha | `LeftClick` `RightClick` `MiddleClick` `BackClick` `ForwardClick` |
 
+Un Joy-Con sujeto de lado usa los nombres de [lo que hacen sus botones](@/docs/joy-con.es.md#uno-para-cada-jugador): su SL es `L`. Los nombres del riel son para un par.
+
 ## Solo para un juego
 
-En la ventana, abre el juego y elígelo en **Settings for**. En el archivo:
+En la ventana, abre el juego y elígelo en **Settings for**, o escribe su nombre ahí. En el archivo:
 
 ```toml
 [games."Fall Guys"]
@@ -56,6 +58,8 @@ vibration = 50
 buttons.GL = "A"
 ```
 
-Lo que no escribes queda igual que en los demás juegos. Al cerrar el juego, todo vuelve a lo normal.
+Lo que no escribes queda igual que en los demás juegos. Para que un botón vuelva a hacer lo suyo solo en este juego, escribe su propio nombre: `buttons.GL = "GL"`. Al cerrar el juego, todo vuelve a lo normal.
 
-Mientras juegas, sw2pad muestra el nombre del juego. En los de Steam es el nombre de su carpeta, y también sirve su número. En los demás, usa el nombre del programa. No importan las mayúsculas, los espacios ni la puntuación: `fallguys` es lo mismo.
+Mientras juegas un juego de Steam, sw2pad muestra su nombre, que es el de su carpeta. También sirve su número en Steam. En los demás, usa el nombre del programa, sin `.exe`: sw2pad solo los reconoce cuando ya tienen ajustes. Puede ser cualquier programa, no solo un juego.
+
+No importan las mayúsculas, los espacios ni la puntuación: `fallguys` es lo mismo.

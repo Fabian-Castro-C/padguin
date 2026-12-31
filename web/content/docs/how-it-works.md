@@ -1,7 +1,7 @@
 +++
 title = "How it works"
 description = "How a controller becomes a gamepad, and what each permission is for."
-weight = 11
+weight = 13
 [extra]
 group = "reference"
 +++
@@ -37,9 +37,12 @@ sw2pad runs as your user, never as root. `scripts/install.sh` gives it exactly t
 | What | Why | For whom |
 |---|---|---|
 | `/usr/local/libexec/sw2pad-link`, a small helper with the `CAP_NET_RAW` permission | Opens the fast link, with the address that the controller remembers | Your group |
-| Access to `/dev/uhid` | Creates PS5, PS4 and Switch gamepads | Whoever is using the computer |
-| Permission to plug in virtual USB devices | Creates PS5 with haptics and Switch 2 gamepads | Your user |
-| A rule for WirePlumber | Keeps the sound card of the PS5 gamepad from becoming your main one | Everyone |
+| Access to `/dev/uhid`, in `/etc/udev/rules.d/70-sw2pad.rules` | Creates PS5, PS4 and Switch gamepads | Whoever is using the computer |
+| Permission to plug in virtual USB devices, in the same file | Creates PS5 with haptics and Switch 2 gamepads | Your user |
+| The `uhid` and `vhci-hcd` modules of Linux, in `/etc/modules-load.d/sw2pad.conf` | Loads them when the computer starts, because the gamepads above need them | Everyone |
+| A rule for WirePlumber, in `/etc/wireplumber/wireplumber.conf.d/70-sw2pad.conf` | Keeps the sound card of the PS5 gamepad from becoming your main one | Everyone |
+
+Xbox gamepads and the mouse use `/dev/uinput`. The script leaves it alone, because [the package with Steam's rules](@/docs/troubleshooting.md#xbox-gamepads-or-the-mouse-do-not-work) already gives access to it.
 
 These permissions are powerful: any program that you run could use them to act as a keyboard or another device. To take them back:
 
@@ -52,5 +55,8 @@ sudo scripts/install.sh --remove
 | Where | What |
 |---|---|
 | `~/.config/sw2pad/config.toml` | [Your settings](@/docs/config.md) |
-| `~/.local/state/sw2pad` | What sw2pad remembers, like the last gamepad |
-| `~/.config/systemd/user/sw2pad.service` | The background service |
+| `~/.local/state/sw2pad` | What sw2pad remembers: the gamepad for everyone, whether Joy-Con join, and the theme of the window |
+| `~/.config/systemd/user/sw2pad.service` | The background service. sw2pad writes it, and replaces any change |
+| `~/.local/share/applications/sw2pad.desktop` | The window in the menu, if you ran `scripts/install-app.sh` |
+
+If you set `XDG_CONFIG_HOME`, `XDG_STATE_HOME` or `XDG_DATA_HOME`, sw2pad uses those folders.
