@@ -7,6 +7,7 @@ use sw2pad::mouse::Gyro;
 use sw2pad::named::Named;
 use sw2pad::protocol::advertisement;
 use sw2pad::protocol::buttons::Buttons;
+use sw2pad::status::Emulators;
 use sw2pad::{remap, status};
 
 use crate::buttons;
@@ -184,6 +185,10 @@ fn show_settings(state: &State, seen: &Seen) {
     state.set_playing(playing(&seen.status).map_or("", |p| p.as_str()).into());
     state.set_own_gamepad(seen.game.is_none() || choices.mode.is_some());
     state.set_vibration(choices.vibration.get().into());
+    state.set_emulators(choices.cemuhook.enabled);
+    state.set_emulators_port(choices.cemuhook.port.get().into());
+    let is_blocked = matches!(seen.status.emulators, Emulators::Blocked(_));
+    state.set_emulators_blocked(is_blocked);
     state.set_table(choices.mouse.table);
     state.set_table_speed(choices.mouse.table_speed.get());
     state.set_gyro_speed(choices.mouse.gyro_speed.get());

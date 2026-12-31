@@ -4,6 +4,7 @@ use std::rc::Rc;
 use std::sync::mpsc::Sender;
 
 use slint::{ComponentHandle, Model};
+use sw2pad::cemuhook::Port;
 use sw2pad::config::Change;
 use sw2pad::gamepad::Mode;
 use sw2pad::named::Named;
@@ -101,6 +102,20 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
     });
     on!(on_set_gyro_speed, |_app, speed| {
         Some(Task::Change(Change::GyroSpeed(speed)))
+    });
+    on!(on_set_emulators, |_app, on| {
+        Some(Task::Change(Change::Cemuhook(on)))
+    });
+    on!(on_set_emulators_port, |app, port| {
+        Some(match port.parse::<Port>() {
+            Ok(port) => {
+                // The field shows it right away.
+                let state = app.global::<State>();
+                state.set_emulators_port(port.get().into());
+                Task::Change(Change::CemuhookPort(port))
+            }
+            Err(e) => Task::Complain(format!("That port does not work: {e}")),
+        })
     });
 }
 

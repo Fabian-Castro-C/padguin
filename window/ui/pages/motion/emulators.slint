@@ -1,0 +1,75 @@
+import { Switch } from "../../parts/switch.slint";
+import { Theme } from "../../theme.slint";
+import { State, Do } from "../../data.slint";
+import { Card, Heading, Help } from "parts.slint";
+
+component Field inherits HorizontalLayout {
+    in property <string> name;
+    in property <string> value;
+    in property <length> size;
+    in property <bool> read-only;
+    callback changed(string);
+    spacing: 8px;
+    Text { text: root.name; color: Theme.dim; font-size: 14px; vertical-alignment: center; }
+    Rectangle {
+        width: root.size;
+        height: 34px;
+        border-radius: 8px;
+        border-width: input.has-focus ? 1.5px : 1px;
+        border-color: input.has-focus ? Theme.blue : Theme.line;
+        background: root.read-only ? transparent : Theme.back;
+        input := TextInput {
+            // Typing breaks the link with the value, so it is copied instead.
+            private property <string> value: root.value;
+            changed value => { self.text = self.value; }
+            init => { self.text = self.value; }
+            x: 10px;
+            width: parent.width - 20px;
+            height: parent.height;
+            color: Theme.ink;
+            font-size: 14px;
+            vertical-alignment: center;
+            single-line: true;
+            read-only: root.read-only;
+            accessible-label: root.name;
+            function submit() {
+                if (self.text != root.value) {
+                    root.changed(self.text);
+                    // What does not work goes away.
+                    self.text = root.value;
+                }
+            }
+            accepted => { self.submit(); }
+            changed has-focus => { if (!self.has-focus) { self.submit(); } }
+        }
+    }
+}
+
+/// Lets emulators read how players move, whatever gamepad games see.
+export component EmulatorsCard inherits Card {
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        HorizontalLayout {
+            Heading { text: "Motion for emulators"; horizontal-stretch: 1; }
+            VerticalLayout { alignment: center; Switch { on: State.emulators; name: "Motion for emulators"; toggled(on) => { Do.set-emulators(on); } } }
+        }
+        Help {
+            text: "Cemu, Dolphin and others can read how the first four players move, whatever gamepad games see. In the emulator, choose Cemuhook or DSU with this server."
+                + (State.scope > 0 ? " This is for every game." : "");
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 18px;
+            opacity: State.emulators ? 1 : 0.4;
+            Field { name: "Address"; value: "127.0.0.1"; size: 92px; read-only: true; }
+            Field { name: "Port"; value: State.emulators-port; size: 74px; changed(port) => { Do.set-emulators-port(port); } }
+        }
+        if State.emulators && State.emulators-blocked: Text {
+            text: "Another program is using this port. Close it, or choose another port here and in the emulator.";
+            color: Theme.coral;
+            font-size: 14px;
+            wrap: word-wrap;
+        }
+    }
+}

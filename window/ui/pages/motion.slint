@@ -3,8 +3,9 @@ import { Room } from "../room.slint";
 import { SharedNote } from "../parts/note.slint";
 import { TableCard } from "motion/table.slint";
 import { AimCard } from "motion/aim.slint";
+import { EmulatorsCard } from "motion/emulators.slint";
 
-/// The ways in which the chosen controller can move the pointer.
+/// What the chosen controller can do by moving.
 export component MotionPage inherits VerticalLayout {
     in property <Kind> kind;
     in property <Room> room;
@@ -14,12 +15,13 @@ export component MotionPage inherits VerticalLayout {
     /// The scenes are drawn in a space of 450 × 250.
     private property <length> scene: root.beside ? root.room.width / 2 - 9px : root.room.width;
     private property <length> unit: Math.clamp(Math.min(root.scene / 450, root.room.height * 0.44 / 250), 0.6px, 1.7px);
+    private property <length> gap: root.beside ? 18px : 14px;
     alignment: start;
     spacing: 12px;
 
     SharedNote { }
     if root.beside: HorizontalLayout {
-        spacing: 18px;
+        spacing: root.gap;
         if root.slides: VerticalLayout {
             alignment: start;
             horizontal-stretch: 1;
@@ -34,8 +36,12 @@ export component MotionPage inherits VerticalLayout {
         }
     }
     if !root.beside: VerticalLayout {
-        spacing: 14px;
+        spacing: root.gap;
         if root.slides: TableCard { kind: root.kind; unit: root.unit; }
         AimCard { kind: root.kind; unit: root.unit; }
+    }
+    VerticalLayout {
+        padding-top: root.gap - 12px;
+        EmulatorsCard { }
     }
 }

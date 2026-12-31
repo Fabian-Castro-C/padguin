@@ -103,6 +103,11 @@ export global State {
     /// Which button that is on the chosen controller.
     in property <string> gyro-hold: "ZL";
     in property <float> gyro-speed: 1;
+    /// Whether emulators can read what players do.
+    in property <bool> emulators: true;
+    in property <int> emulators-port: 26760;
+    /// Whether another program has that port.
+    in property <bool> emulators-blocked;
 }
 
 /// What the user asks for.
@@ -129,6 +134,8 @@ export global Do {
     callback set-table-speed(float);
     callback set-gyro(int);
     callback set-gyro-speed(float);
+    callback set-emulators(bool);
+    callback set-emulators-port(string);
     callback set-dark(bool);
     callback forget-problem();
 }
