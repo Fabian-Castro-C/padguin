@@ -41,7 +41,7 @@ fn lists_what_can_be_typed_again() {
         ..Choices::default()
     };
     let text = list(&choices, false);
-    let start = "vibration             100\nmouse.table           on\n";
+    let start = "vibration             100\nxbox_letters          off\n";
     assert!(text.starts_with(start), "{text}");
     assert!(text.contains("\nbuttons.GL            LStick\nmouse.buttons.R       LeftClick\n"));
     let end = "RightClick\n\nGames with their own settings: Fall Guys, Hades";

@@ -19,7 +19,7 @@ You can close it with <kbd>q</kbd>, <kbd>Esc</kbd> or <kbd>Ctrl</kbd> <kbd>C</kb
 ```text
 ┌ Padguin ────────────────────────────────────── Playing Fall Guys ┐
 │                                                                  │
-│ ▸ Player 1  PS5 gamepad                                          │
+│ ▸ Player 1  PS5 gamepad   B → Cross                              │
 │     Joy-Con 2 (L)     ━━━━━━━━━ 100%  133 Hz                     │
 │     Joy-Con 2 (R)     ━━━━━━━━━ 66%  132 Hz                      │
 │                                                                  │
@@ -38,6 +38,7 @@ e emulators   a autostart   c settings   x stop   q close
 | `▸` | The player that you chose. Many keys are for them |
 | `Player 1` | Their number, the same as in the lights of the controller |
 | `PS5 gamepad` | [What games see](@/docs/gamepads.md) |
+| `B → Cross` | What that player is pressing, and [what games see of it](@/docs/gamepads.md#where-each-button-goes). `nothing` means that the gamepad does not have that button, or that you took its job away |
 | The bar and the percentage | The battery. It turns red when it is almost empty, and adds `charging` while it charges |
 | `133 Hz` | How many readings per second arrive. With less than 100, [the connection is slow](@/docs/troubleshooting.md#the-connection-is-slow) |
 | `not paired` | You connected it with Sync, and it does not remember this computer yet |
@@ -111,6 +112,7 @@ Press <kbd>c</kbd> to see them, and <kbd>Esc</kbd> to go back to the players.
 │                                                                  │
 │ ▸ Settings for                     Every game                    │
 │   Vibration                        80%                           │
+│   On an Xbox gamepad, A is A       off                           │
 │                                                                  │
 │ Mouse                                                            │
 │   A Joy-Con on a table is a mouse  on                            │

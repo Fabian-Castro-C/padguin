@@ -18,6 +18,7 @@ fn player(models: &[Model]) -> Player {
         joined: models.len() > 1,
         controllers: models.iter().map(controller).collect(),
         input: Input::default(),
+        output: Input::default(),
     }
 }
 

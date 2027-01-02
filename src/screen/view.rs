@@ -101,11 +101,23 @@ fn entry<'a>(app: &App, player: &Player) -> Vec<Line<'a>> {
     if app.joining == Some(player.number) {
         title.push("  joining...".yellow());
     }
+    if let Some(presses) = presses(player) {
+        title.push(format!("   {presses}").cyan());
+    }
     if is_selected {
         title[1] = title[1].clone().cyan();
     }
     let controllers = player.controllers.iter().map(controller);
     std::iter::once(title.into()).chain(controllers).collect()
+}
+
+/// What a player holds and what games see of it, such as `B → Cross`.
+fn presses(player: &Player) -> Option<String> {
+    let (held, seen) = (player.input.buttons, player.output.buttons);
+    let held = held.names().join(" + ");
+    let seen = player.mode.names_of(seen).join(" + ");
+    let seen = if seen.is_empty() { "nothing" } else { &seen };
+    (!held.is_empty()).then(|| format!("{held} → {seen}"))
 }
 
 fn controller<'a>(controller: &Controller) -> Line<'a> {

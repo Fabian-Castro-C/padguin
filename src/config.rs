@@ -32,6 +32,7 @@ pub use watch::watch;
 #[serde(default, deny_unknown_fields)]
 struct Config {
     vibration: Percent,
+    xbox_letters: bool,
     buttons: Remap,
     mouse: mouse::Changes,
     cemuhook: cemuhook::Settings,
@@ -45,6 +46,7 @@ struct Rules {
     #[serde(deserialize_with = "read_mode")]
     mode: Option<Mode>,
     vibration: Option<Percent>,
+    xbox_letters: Option<bool>,
     buttons: Remap,
     mouse: mouse::Changes,
 }
@@ -83,6 +85,7 @@ impl Config {
                 mode: None,
                 vibration: self.vibration,
                 buttons: self.buttons.clone(),
+                xbox_letters: self.xbox_letters,
                 mouse,
                 cemuhook: self.cemuhook,
             };
@@ -95,6 +98,7 @@ impl Config {
             mode: rules.mode,
             vibration: rules.vibration.unwrap_or(self.vibration),
             buttons: self.buttons.with(&rules.buttons),
+            xbox_letters: rules.xbox_letters.unwrap_or(self.xbox_letters),
             mouse: mouse.with(&rules.mouse),
             cemuhook: self.cemuhook,
         }

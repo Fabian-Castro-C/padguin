@@ -1,0 +1,37 @@
+import { Picture } from "../parts/picture.slint";
+import { Bit, Follow } from "../data.slint";
+import { Shapes } from "../controller/shapes.slint";
+import { Shoulder } from "../controller/key.slint";
+import { Stick } from "../controller/stick.slint";
+import { Spot } from "spot.slint";
+
+/// A PlayStation gamepad, drawn in a space of 1000 by 740.
+export component PlayStationPad inherits Rectangle {
+    /// Its picture: the one of the PS5 or that of the PS4.
+    in property <string> name;
+    in property <Follow> follow;
+    private property <length> u: self.width / 1000;
+    height: self.width * 0.74;
+
+    Shoulder { bit: Bit.zl; label: "L2"; outline: Shapes.ps-l2; follow: root.follow; unit: root.u; label-x: 246; label-y: 27; text-size: 24; }
+    Shoulder { bit: Bit.zr; label: "R2"; outline: Shapes.ps-r2; follow: root.follow; unit: root.u; label-x: 754; label-y: 27; text-size: 24; }
+    Shoulder { bit: Bit.l; label: "L1"; outline: Shapes.ps-l1; follow: root.follow; unit: root.u; label-x: 244; label-y: 67; text-size: 20; }
+    Shoulder { bit: Bit.r; label: "R1"; outline: Shapes.ps-r1; follow: root.follow; unit: root.u; label-x: 756; label-y: 67; text-size: 20; }
+    Picture { x: 0; y: 0; width: 100%; height: 100%; name: root.name; }
+
+    Spot { bit: Bit.capture; follow: root.follow; unit: root.u; cx: 500; cy: 168; w: 320; h: 156; round: 20; }
+    Spot { bit: Bit.minus; follow: root.follow; unit: root.u; cx: 295; cy: 124; w: 16; h: 38; }
+    Spot { bit: Bit.plus; follow: root.follow; unit: root.u; cx: 705; cy: 124; w: 16; h: 38; }
+    Spot { bit: Bit.home; follow: root.follow; unit: root.u; cx: 500; cy: 409; w: 46; h: 28; }
+    Spot { bit: Bit.c; follow: root.follow; unit: root.u; cx: 500; cy: 444; w: 46; h: 16; }
+    Spot { bit: Bit.x; follow: root.follow; unit: root.u; cx: 800; cy: 168; w: 54; mark: "M 0 -14 L 14 9 H -14 Z"; }
+    Spot { bit: Bit.a; follow: root.follow; unit: root.u; cx: 856; cy: 224; w: 54; mark: "M 13 0 A 13 13 0 1 1 -13 0 A 13 13 0 1 1 13 0 Z"; }
+    Spot { bit: Bit.b; follow: root.follow; unit: root.u; cx: 800; cy: 280; w: 54; mark: "M -11 -11 L 11 11 M 11 -11 L -11 11"; }
+    Spot { bit: Bit.y; follow: root.follow; unit: root.u; cx: 744; cy: 224; w: 54; mark: "M -12 -12 H 12 V 12 H -12 Z"; }
+    Spot { bit: Bit.up; follow: root.follow; unit: root.u; cx: 209; cy: 190; w: 40; h: 47; round: 8; }
+    Spot { bit: Bit.left; follow: root.follow; unit: root.u; cx: 175; cy: 225; w: 47; h: 40; round: 8; }
+    Spot { bit: Bit.right; follow: root.follow; unit: root.u; cx: 243; cy: 225; w: 47; h: 40; round: 8; }
+    Spot { bit: Bit.down; follow: root.follow; unit: root.u; cx: 209; cy: 259; w: 40; h: 47; round: 8; }
+    Stick { bit: Bit.left-stick; follow: root.follow; unit: root.u; cx: 364; cy: 392; size: 160; }
+    Stick { bit: Bit.right-stick; follow: root.follow; unit: root.u; cx: 636; cy: 392; size: 160; }
+}

@@ -1,21 +1,22 @@
 import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
-import { State, Bit } from "../data.slint";
+import { State, Bit, Follow } from "../data.slint";
+import { Lights } from "lights.slint";
 
 component Arm inherits Rectangle {
     in property <int> bit;
-    in property <bool> live;
+    in property <Follow> follow;
     in property <length> unit;
     in property <string> name;
-    private property <bool> held: root.live && State.held[root.bit];
-    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
+    private property <bool> held: Lights.held(root.follow, root.bit);
+    private property <bool> chosen: Lights.chosen(root.follow, root.bit);
     border-radius: 6 * root.unit;
     border-width: root.chosen ? 3.5 * root.unit : 2.5 * root.unit;
-    border-color: root.chosen ? #4cc3ee : root.live && State.tags[root.bit] != "" ? #ff8a72 : touch.has-hover ? #ffffff66 : transparent;
+    border-color: root.chosen ? #4cc3ee : Lights.changed(root.follow, root.bit) ? #ff8a72 : touch.has-hover ? #ffffff66 : transparent;
     background: root.held ? #4cc3eec0 : transparent;
     animate border-color { duration: Theme.quick; }
     touch := TouchArea {
-        enabled: root.live;
+        enabled: root.follow == Follow.player;
         mouse-cursor: pointer;
         clicked => { State.button = root.bit; }
     }
@@ -30,7 +31,7 @@ export component Dpad inherits Rectangle {
     in property <float> cx;
     in property <float> cy;
     in property <float> size: 142;
-    in property <bool> live;
+    in property <Follow> follow;
     private property <length> arm: self.width * 0.325;
     private property <length> middle: (self.width - self.arm) / 2;
     x: (root.cx - root.size / 2) * root.unit;
@@ -44,8 +45,8 @@ export component Dpad inherits Rectangle {
         height: self.width * 166 / 160;
         name: "dpad";
     }
-    Arm { bit: Bit.up; name: "Up"; live: root.live; unit: root.unit; x: root.middle; y: 0; width: root.arm; height: root.middle; }
-    Arm { bit: Bit.down; name: "Down"; live: root.live; unit: root.unit; x: root.middle; y: root.middle + root.arm; width: root.arm; height: root.middle; }
-    Arm { bit: Bit.left; name: "Left"; live: root.live; unit: root.unit; x: 0; y: root.middle; width: root.middle; height: root.arm; }
-    Arm { bit: Bit.right; name: "Right"; live: root.live; unit: root.unit; x: root.middle + root.arm; y: root.middle; width: root.middle; height: root.arm; }
+    Arm { bit: Bit.up; name: "Up"; follow: root.follow; unit: root.unit; x: root.middle; y: 0; width: root.arm; height: root.middle; }
+    Arm { bit: Bit.down; name: "Down"; follow: root.follow; unit: root.unit; x: root.middle; y: root.middle + root.arm; width: root.arm; height: root.middle; }
+    Arm { bit: Bit.left; name: "Left"; follow: root.follow; unit: root.unit; x: 0; y: root.middle; width: root.middle; height: root.arm; }
+    Arm { bit: Bit.right; name: "Right"; follow: root.follow; unit: root.unit; x: root.middle + root.arm; y: root.middle; width: root.middle; height: root.arm; }
 }

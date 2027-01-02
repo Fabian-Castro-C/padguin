@@ -29,6 +29,8 @@ fn shows_players_and_batteries() {
                        player 1 ps5 joined\n\
                        controller left paired 9\n\
                        controller right guest 1+\n\
+                       input 4196356 0 0 0 0\n\
+                       output 4194308 0 0 0 0\n\
                        player 2 xbox single\n\
                        controller pro paired unknown\n\
                        pace 133");
@@ -36,7 +38,7 @@ fn shows_players_and_batteries() {
     let expected = "
  ┌ Padguin ──────────────────── Playing Fall Guys with its own settings ┐
  │                                                                      │
- │ ▸ Player 1  PS5 gamepad                                              │
+ │ ▸ Player 1  PS5 gamepad   B + LStick + L → Cross + L1                │
  │     Joy-Con 2 (L)     ━━━━━━━━━ 100%                                 │
  │     Joy-Con 2 (R)     ━━━━━━━━━ 11%, charging  not paired            │
  │                                                                      │
@@ -105,10 +107,11 @@ fn settings_in(file: &str, keys: &[KeyCode], width: u16, height: u16) -> String 
 #[test]
 fn shows_every_setting() {
     let file = "vibration = 80\nmouse.gyro = 'ZL'\nbuttons.GR = 'none'";
-    let text = settings(file, &[KeyCode::Down; 7], 40);
+    let text = settings(file, &[KeyCode::Down; 8], 42);
     for line in [
         "   Settings for                       Every game",
         "   Vibration                          80%",
+        "   On an Xbox gamepad, A is A         off",
         "   Turning moves the pointer          while holding ZL",
         " ▸ Port for emulators                 26760, in use by something else",
         "   Gamepad for everyone               Xbox 360",

@@ -74,6 +74,16 @@ Los cambios se guardan y se aplican de inmediato. Salvo el mando, son los mismos
 
 El dibujo sigue a tu control: los botones se iluminan y las palancas se mueven. Puedes usarlo para revisar que todo funcione.
 
+### What games see: qué ven los juegos
+
+Otra tarjeta tiene el mando que ven los juegos. Se ilumina y se mueve con lo que de verdad les llega, después de todos tus cambios, así que puedes comparar los dos mientras aprietas.
+
+Debajo de su nombre dice en qué termina el botón que elegiste, como **B → A** en un mando de Xbox. **Nothing** (nada) significa que el mando no tiene ese botón, o que le quitaste su función.
+
+Si abres los ajustes de un juego que no estás jugando, muestra lo que vería ese juego.
+
+### Tus cambios
+
 Tus cambios aparecen debajo del dibujo. Haz clic en uno para ir a su botón, o en su **✕** para deshacerlo. Si hay dos o más, también está **Undo all**, que los deshace todos, incluso los de botones que solo tienen tus otros controles.
 
 Para que un botón actúe como varios, activa **Several at once**, *varios a la vez*. Desde entonces cada opción, también las del mouse, se agrega, o se quita si ya estaba.
@@ -93,9 +103,11 @@ Elige un dibujo para la familia y después la versión, más abajo. [Mira cuál 
 - **Con un solo control conectado**, Padguin también lo recuerda para los que conectes después.
 - **Con varios**, es solo para el jugador elegido, hasta que se desconecte. Para cambiarlos a todos, usa los [ajustes](#settings-los-ajustes).
 
-{{ <window page="game" alt="La página Gamepad con los ajustes de Fall Guys, que tiene su propio mando" height={1222} /> }}
+{{ <window page="game" alt="La página Gamepad con los ajustes de Fall Guys, que tiene su propio mando" height={1481} /> }}
 
 Si hay un juego elegido en **Settings for**, aparece un interruptor llamado **Its own gamepad**. Mientras está encendido, todos los jugadores usan ese mando en ese juego. Al elegir un dibujo, se enciende solo.
+
+Con un mando de Xbox también está **A is A, and X is X** (A es A, y X es X), para quien [prefiere las letras a los lugares](@/docs/gamepads.es.md#si-quieres-que-a-sea-a-en-un-mando-de-xbox).
 
 **Vibration** va de 0, que es apagada, a 100. **Try it** hace vibrar con esa fuerza el control del jugador elegido.
 

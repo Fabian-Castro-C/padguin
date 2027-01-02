@@ -1,5 +1,6 @@
 //! Virtual gamepads that games see instead of the real controller.
 
+mod buttons;
 mod effects;
 mod feedback;
 mod flash;
@@ -25,11 +26,19 @@ use xbox::XboxPad;
 
 pub trait Gamepad {
     fn update(&mut self, state: &State) -> io::Result<()>;
+
+    /// Makes A, B, X and Y go by their letters from the next update on, if this gamepad
+    /// has the same ones in other places.
+    fn match_letters(&mut self, _on: bool) {}
 }
 
 impl Gamepad for Box<dyn Gamepad> {
     fn update(&mut self, state: &State) -> io::Result<()> {
         (**self).update(state)
+    }
+
+    fn match_letters(&mut self, on: bool) {
+        (**self).match_letters(on);
     }
 }
 

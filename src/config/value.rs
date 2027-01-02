@@ -17,7 +17,7 @@ const HOLD: Buttons = Buttons::ZL;
 /// Every setting that there can be, for every game or for one.
 pub fn keys(is_game: bool) -> Vec<Key> {
     let button = |&(button, _): &(Buttons, _)| Key::Button(button);
-    let one = [Key::Mode, Key::Vibration].into_iter();
+    let one = [Key::Mode, Key::Vibration, Key::XboxLetters].into_iter();
     let mouse = [Key::Table, Key::TableSpeed, Key::Gyro, Key::GyroSpeed];
     let shared = [Key::Cemuhook, Key::CemuhookPort];
     one.filter(|&key| is_game || key != Key::Mode)
@@ -42,6 +42,7 @@ impl Key {
         Some(match self {
             Self::Mode => return choices.mode.map(|mode| mode.name().to_string()),
             Self::Vibration => choices.vibration.get().to_string(),
+            Self::XboxLetters => on(choices.xbox_letters),
             Self::Button(button) => {
                 let all = choices.buttons.iter().chain(&choices.usual_buttons);
                 return target(all, button);
@@ -80,6 +81,7 @@ impl Key {
                 let next = choices.vibration.step(up, VIBRATION_STEP);
                 (next != choices.vibration).then_some(Change::Vibration(next))
             }
+            Self::XboxLetters => Some(Change::XboxLetters(!choices.xbox_letters)),
             Self::Button(_) | Self::TableButton(_) => act(targets()),
             Self::Buttons | Self::TableButtons => None,
             Self::Table => Some(Change::Table(!choices.mouse.table)),

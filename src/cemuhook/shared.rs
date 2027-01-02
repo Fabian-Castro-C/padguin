@@ -29,6 +29,11 @@ impl<G: Gamepad> Gamepad for Shared<G> {
         self.cemuhook.moved(self.pad, state);
         Ok(())
     }
+
+    /// Emulators do not care, because they choose what each button does.
+    fn match_letters(&mut self, on: bool) {
+        self.gamepad.match_letters(on);
+    }
 }
 
 impl<G> Drop for Shared<G> {

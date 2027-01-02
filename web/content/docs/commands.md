@@ -173,6 +173,7 @@ Turns it `on` or `off` for every game, and writes it in the configuration file. 
 | `padguin set mouse.gyro` | Shows only that one |
 | `padguin set mouse.gyro ZL` | Changes it |
 | `padguin set mouse.gyro default` | Goes back to what is usual |
+| `padguin set xbox_letters on` | Makes [A be A](@/docs/gamepads.md#if-you-want-a-to-be-a-on-an-xbox-gamepad) on an Xbox gamepad |
 | `padguin set buttons default` | Gives every button its own job back |
 | `padguin set --game "Fall Guys" vibration 50` | Changes it only for that game |
 | `padguin set --game "Fall Guys"` | Shows the settings in that game |
@@ -181,6 +182,7 @@ Turns it `on` or `off` for every game, and writes it in the configuration file. 
 ```text
 $ padguin set
 vibration             80
+xbox_letters          off
 mouse.table           on
 mouse.table_speed     1
 mouse.gyro            off

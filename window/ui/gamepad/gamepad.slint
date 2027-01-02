@@ -1,0 +1,17 @@
+import { Follow } from "../data.slint";
+import { Pro } from "../controller/pro.slint";
+import { XboxPad } from "xbox.slint";
+import { PlayStationPad } from "playstation.slint";
+
+/// Draws a gamepad that games can see, as large as it fits.
+export component Gamepad inherits Rectangle {
+    /// As the configuration calls it.
+    in property <string> id;
+    in property <Follow> follow;
+    private property <length> wide: Math.min(root.width, root.height / 0.74);
+
+    if root.id == "xbox" || root.id == "xboxone": XboxPad { width: root.wide; name: root.id; follow: root.follow; }
+    if root.id == "switch" || root.id == "switch2": Pro { width: root.wide; first: root.id == "switch"; follow: root.follow; }
+    if root.id == "ps4": PlayStationPad { width: root.wide; name: "ps4"; follow: root.follow; }
+    if root.id == "ps5" || root.id == "ps5haptics": PlayStationPad { width: root.wide; name: "ps5"; follow: root.follow; }
+}

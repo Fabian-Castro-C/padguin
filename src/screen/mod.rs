@@ -18,7 +18,8 @@ use crate::request::Request;
 use crate::{commands, control, service};
 use app::{Action, App};
 
-const REFRESH_EVERY: Duration = Duration::from_millis(400);
+/// Often enough to see what each button does as it is pressed.
+const REFRESH_EVERY: Duration = Duration::from_millis(100);
 
 /// Shows the screen until the user leaves.
 pub fn run() -> io::Result<()> {

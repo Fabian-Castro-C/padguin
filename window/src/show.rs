@@ -2,7 +2,12 @@
 
 use std::cell::RefCell;
 
+use crate::order::{renumber, reorder};
+use crate::ui::{App, Battery, Change, Hold, Kind, Player, State};
+use crate::worker::{Seen, partner, playing};
+use crate::{buttons, outcome};
 use padguin::config::{self, Choices, Key};
+use padguin::gamepad::Mode;
 use padguin::grip::Grip;
 use padguin::mouse::{self, Gyro};
 use padguin::named::Named;
@@ -10,12 +15,7 @@ use padguin::protocol::advertisement;
 use padguin::protocol::buttons::Buttons;
 use padguin::status::Emulators;
 use padguin::{remap, status};
-use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
-
-use crate::buttons;
-use crate::order::{renumber, reorder};
-use crate::ui::{App, Battery, Change, Hold, Kind, Player, State};
-use crate::worker::{Seen, partner, playing};
+use slint::{ComponentHandle, Model, ModelRc, VecModel};
 
 const EVERY_GAME: &str = "Every game";
 const BUTTONS_PAGE: i32 = 0;
@@ -31,9 +31,11 @@ pub fn prepare(app: &App) {
     state.set_players(empty());
     state.set_scopes(empty());
     state.set_changes(empty());
-    state.set_held(ModelRc::new(VecModel::from(vec![false; buttons::COUNT])));
-    let none = vec![SharedString::default(); buttons::COUNT];
-    state.set_tags(ModelRc::new(VecModel::from(none)));
+    state.set_held(filled());
+    state.set_sent(filled());
+    state.set_places(filled());
+    state.set_outcomes(filled());
+    state.set_tags(filled());
     state.set_holds(empty());
     state.set_file(config::shown_path().into());
 }
@@ -134,11 +136,7 @@ fn show_player(state: &State, seen: &Seen) {
     let has_joycon = player.controllers.iter().any(|c| c.model.is_joycon());
     let is_on_table = state.get_on_table() && has_joycon;
     state.set_on_table(is_on_table);
-    let numbers = 0..buttons::COUNT;
-    let held = numbers.clone().map(|i| Buttons(1 << i));
-    let held = held.map(|b| player.input.buttons.contains(b));
-    fill(&state.get_held(), held.collect());
-    let lean = |v: i8| f32::from(v) / 100.0;
+    show_held(&state.get_held(), player.input.buttons);
     state.set_left_x(lean(player.input.left.x));
     state.set_left_y(lean(player.input.left.y));
     state.set_right_x(lean(player.input.right.x));
@@ -149,7 +147,58 @@ fn show_player(state: &State, seen: &Seen) {
     state.set_pace(pace(player).into());
     // A game without a gamepad of its own uses that of each player.
     let mode = seen.choices.mode.filter(|_| seen.game.is_some());
-    state.set_gamepad(mode.unwrap_or(player.mode).name().into());
+    let mode = mode.unwrap_or(player.mode);
+    state.set_gamepad(mode.name().into());
+    state.set_gamepad_name(mode.label().into());
+    show_outcomes(state, player, seen, mode, is_on_table);
+}
+
+/// What games see of this player, and where each button ends up.
+fn show_outcomes(
+    state: &State,
+    player: &status::Player,
+    seen: &Seen,
+    mode: Mode,
+    is_on_table: bool,
+) {
+    let all = (0..buttons::COUNT).map(|i| Buttons(1 << i));
+    let all = all.map(|b| (b, outcome::of(player, b, mode, &seen.choices, is_on_table)));
+    let all: Vec<_> = all.collect();
+    let places = all.iter().map(|(_, to)| to.places.0 as i32);
+    fill(&state.get_places(), places.collect());
+    let names = all.iter().map(|(_, to)| to.name.as_str().into());
+    fill(&state.get_outcomes(), names.collect());
+
+    let output = player.output;
+    // With the settings of another game open, it shows what that one would see.
+    let sent = if seen.game.as_deref() == rules(&seen.status) {
+        output.buttons
+    } else {
+        let held = all
+            .iter()
+            .filter(|(b, _)| player.input.buttons.contains(*b));
+        held.fold(Buttons::default(), |all, (_, to)| all | to.places)
+    };
+    show_held(&state.get_sent(), sent);
+    state.set_sent_left_x(lean(output.left.x));
+    state.set_sent_left_y(lean(output.left.y));
+    state.set_sent_right_x(lean(output.right.x));
+    state.set_sent_right_y(lean(output.right.y));
+}
+
+/// The game whose settings are in use, if it has any.
+fn rules(status: &status::Status) -> Option<&str> {
+    status.game.as_ref()?.key.as_deref()
+}
+
+fn show_held(shown: &ModelRc<bool>, held: Buttons) {
+    let all = (0..buttons::COUNT).map(|i| held.contains(Buttons(1 << i)));
+    fill(shown, all.collect());
+}
+
+/// From the center to the edge, up to 1.
+fn lean(percent: i8) -> f32 {
+    f32::from(percent) / 100.0
 }
 
 /// What each button does, and which of them the user changed.
@@ -240,6 +289,7 @@ fn show_settings(state: &State, seen: &Seen) {
     let has = |keys: &[Key]| keys.iter().any(|key| choices.is_own(*key));
     state.set_own_settings(seen.game.is_some() && !choices.own.is_empty());
     state.set_own_vibration(has(&[Key::Vibration]));
+    state.set_own_xbox_letters(has(&[Key::XboxLetters]));
     state.set_own_table(has(&[Key::Table, Key::TableSpeed]));
     state.set_own_gyro(has(&[Key::Gyro, Key::GyroSpeed]));
     let usual = mouse::Settings::default().buttons.entries();
@@ -247,6 +297,7 @@ fn show_settings(state: &State, seen: &Seen) {
     state.set_usual_gamepad(seen.status.mode.name().into());
     state.set_joins(seen.status.grip == Grip::Joined);
     state.set_vibration(choices.vibration.get().into());
+    state.set_xbox_letters(choices.xbox_letters);
     state.set_emulators(choices.cemuhook.enabled);
     state.set_emulators_port(choices.cemuhook.port.get().into());
     let is_blocked = matches!(seen.status.emulators, Emulators::Blocked(_));
@@ -292,6 +343,11 @@ fn player(player: &status::Player, all: &[status::Player], shown: Option<Player>
         paired: player.controllers.iter().all(|c| c.paired),
         can_join: partner(all, player.number).is_some(),
     }
+}
+
+/// One of these for each button.
+fn filled<T: Clone + Default + 'static>() -> ModelRc<T> {
+    ModelRc::new(VecModel::from(vec![T::default(); buttons::COUNT]))
 }
 
 fn empty<T: Clone + 'static>() -> ModelRc<T> {

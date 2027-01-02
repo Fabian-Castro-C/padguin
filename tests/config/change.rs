@@ -96,6 +96,7 @@ fn works_with_the_template() {
     let template = include_str!("../../src/config/template.toml");
     let changes = [
         button(Buttons::GL, "LStick"),
+        Change::XboxLetters(true),
         Change::Table(false),
         Change::Gyro(Gyro::Always),
     ];

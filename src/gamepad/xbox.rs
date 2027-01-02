@@ -15,7 +15,7 @@ use crate::protocol::vibration::Rumble;
 use crate::uinput;
 
 /// Buttons go by position, as in Switch2Connect: the bottom one is A on an Xbox
-/// gamepad and B on a Nintendo one.
+/// gamepad and B on a Nintendo one. See [`by_letter`] for the other way.
 const KEYS: [(KeyCode, Buttons); 11] = [
     (KeyCode::BTN_SOUTH, Buttons::B),
     (KeyCode::BTN_EAST, Buttons::A),
@@ -80,6 +80,7 @@ pub const XBOX_ONE: Kind = Kind {
 pub struct XboxPad {
     feedback: Feedback,
     trigger_max: i32,
+    letters: bool,
     last: [Event; EVENTS],
 }
 
@@ -110,6 +111,7 @@ impl XboxPad {
         Ok(Self {
             feedback: Feedback::new(builder.build()?, on_rumble)?,
             trigger_max,
+            letters: false,
             last: translate(&State::default(), trigger_max),
         })
     }
@@ -118,7 +120,15 @@ impl XboxPad {
 impl Gamepad for XboxPad {
     /// Sends what changed since the last update, as a single event packet.
     fn update(&mut self, state: &State) -> io::Result<()> {
-        let events = translate(state, self.trigger_max);
+        let state = State {
+            buttons: if self.letters {
+                by_letter(state.buttons)
+            } else {
+                state.buttons
+            },
+            ..*state
+        };
+        let events = translate(&state, self.trigger_max);
         let changed: Vec<InputEvent> = events
             .iter()
             .zip(&self.last)
@@ -131,6 +141,24 @@ impl Gamepad for XboxPad {
         }
         Ok(())
     }
+
+    fn match_letters(&mut self, on: bool) {
+        self.letters = on;
+    }
+}
+
+/// Trades places between A and B, and between X and Y, so that each one ends up where
+/// an Xbox gamepad has the same letter.
+pub fn by_letter(held: Buttons) -> Buttons {
+    let pairs = [
+        (Buttons::A, Buttons::B),
+        (Buttons::B, Buttons::A),
+        (Buttons::X, Buttons::Y),
+        (Buttons::Y, Buttons::X),
+    ];
+    let rest = pairs.iter().fold(held, |rest, (own, _)| rest.without(*own));
+    let moved = pairs.iter().filter(|(own, _)| held.contains(*own));
+    moved.fold(rest, |all, (_, place)| all | *place)
 }
 
 fn translate(state: &State, trigger_max: i32) -> [Event; EVENTS] {

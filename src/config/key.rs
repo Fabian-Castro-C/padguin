@@ -13,6 +13,7 @@ pub enum Key {
     /// Only for a game. Players choose theirs, which Padguin remembers elsewhere.
     Mode,
     Vibration,
+    XboxLetters,
     Button(Buttons),
     /// All of them at once, only to forget them.
     Buttons,
@@ -27,9 +28,10 @@ pub enum Key {
     CemuhookPort,
 }
 
-const NAMES: [(Key, &str); 10] = [
+const NAMES: [(Key, &str); 11] = [
     (Key::Mode, "mode"),
     (Key::Vibration, "vibration"),
+    (Key::XboxLetters, "xbox_letters"),
     (Key::Buttons, "buttons"),
     (Key::Table, "mouse.table"),
     (Key::TableSpeed, "mouse.table_speed"),
@@ -87,6 +89,7 @@ impl Key {
             Self::Vibration => {
                 Change::Vibration(Percent::parse(text).ok_or("use a number from 0 to 100")?)
             }
+            Self::XboxLetters => Change::XboxLetters(switch(text)?),
             Self::Button(button) => Change::Button(button, remap::target(text)?),
             Self::TableButton(button) => Change::TableButton(button, remap::target(text)?),
             Self::Buttons | Self::TableButtons => {

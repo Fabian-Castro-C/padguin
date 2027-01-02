@@ -53,6 +53,20 @@ Las direcciones y apretar las palancas funcionan igual en todos. El mando `switc
 
 Puedes darles una función a los que no hacen nada: [cambia lo que hacen los botones](@/docs/buttons.es.md).
 
+Para verlo en vivo, aprieta un botón con la página **Buttons** de [la ventana](@/docs/window.es.md#what-games-see-que-ven-los-juegos) abierta: el mando que ven los juegos se ilumina junto a tu control.
+
+## Si quieres que A sea A en un mando de Xbox
+
+Un mando de Xbox tiene las mismas letras que tu control, pero en otros lugares. Como los botones van por su lugar, tu B es A para el juego, y tu Y es X. Si prefieres las letras, puedes hacer que A sea A, B sea B, X sea X e Y sea Y.
+
+| En la ventana | En la terminal | Con un comando |
+|---|---|---|
+| **A is A, and X is X**, en la página **Gamepad**, con uno de Xbox elegido | `c`, y después **On an Xbox gamepad, A is A** | `padguin set xbox_letters on` |
+
+- **Cuando un juego dice *aprieta A***, aprietas el botón que dice A. No está donde lo tiene un mando de Xbox, así que los juegos que cuentan con el lugar, como los que saltan con el de más abajo, se sienten distintos.
+- **Para un solo juego**, elígelo antes en **Settings for**, o escribe `padguin set --game "Fall Guys" xbox_letters on`.
+- **Es solo para los mandos de Xbox 360 y Xbox One.** Los de Switch siempre van por la letra.
+
 ## Vibración
 
 Mueve la barra de la página **Gamepad**, usa `←` y `→` en la terminal, o escribe un porcentaje:

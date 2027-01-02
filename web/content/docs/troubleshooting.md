@@ -54,7 +54,12 @@ padguin probe
 
 ## A and B, or X and Y, are the other way around
 
-With PlayStation and Xbox gamepads, buttons go by their place and not by their letter. If you want the letters, use the `switch` gamepad, or [swap the buttons](@/docs/buttons.md).
+With PlayStation and Xbox gamepads, buttons go by their place and not by their letter. If you want the letters:
+
+- **With an Xbox gamepad**, turn on [**A is A, and X is X**](@/docs/gamepads.md#if-you-want-a-to-be-a-on-an-xbox-gamepad).
+- **With another one**, use the `switch` gamepad, or [swap the buttons](@/docs/buttons.md).
+
+The **Buttons** page of the window shows [what reaches the game](@/docs/window.md#what-games-see) while you press.
 
 ## Some gamepads or the mouse do not work
 

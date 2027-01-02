@@ -22,6 +22,7 @@ fn numbers_stay_in_order() {
         joined: false,
         controllers: Vec::new(),
         input: Input::default(),
+        output: Input::default(),
     };
     // Player 2 left a while ago.
     let mut players = [(1, Mode::Ps5), (3, Mode::Xbox360), (4, Mode::Ps4)].map(player);

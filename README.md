@@ -24,7 +24,7 @@ Use Nintendo Switch 2 controllers on Linux. Padguin connects them over Bluetooth
 - **Shows games a gamepad that they know:** PS5, PS4, Xbox 360, Xbox One, Switch or Switch 2. Each player can use a different one.
 - **Passes on vibration and motion**, also to emulators that speak Cemuhook (DSU).
 - **Uses Joy-Con 2 in three ways:** together, one for each player, or as a mouse on a table.
-- **Changes what buttons do**, for every game or for a single one.
+- **Changes what buttons do**, for every game or for a single one, and shows live what reaches the game.
 - **Is managed from a window, a screen in the terminal or commands.**
 
 | Controller | Works |

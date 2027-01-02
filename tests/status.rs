@@ -25,6 +25,11 @@ fn sample() -> Status {
                     left: Lean { x: -100, y: 7 },
                     right: Lean { x: 0, y: 100 },
                 },
+                output: Input {
+                    buttons: Buttons::ZL,
+                    left: Lean { x: 7, y: -100 },
+                    right: Lean::default(),
+                },
             },
             Player {
                 number: 3,
@@ -35,6 +40,7 @@ fn sample() -> Status {
                     ..controller(Model::ProController, true, "unknown")
                 }],
                 input: Input::default(),
+                output: Input::default(),
             },
         ],
         problems: vec![
@@ -92,6 +98,8 @@ fn rejects_nonsense() {
         "input 0 0 0 0 0",
         "player 1 ps5 single\ninput 0 0 0 0",
         "player 1 ps5 single\ninput 0 0 0 0 200",
+        "output 0 0 0 0 0",
+        "player 1 ps5 single\noutput 0",
     ] {
         assert_eq!(Status::parse(bad), None);
     }

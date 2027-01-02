@@ -41,6 +41,7 @@ fn steps_through_every_value() {
     assert_eq!(stepped(Key::Gyro, true, 1), "ZL");
     assert_eq!(stepped(Key::Gyro, false, 1), "always");
     assert_eq!(stepped(Key::Table, true, 1), "off");
+    assert_eq!(stepped(Key::XboxLetters, true, 1), "on");
     assert_eq!(stepped(Key::CemuhookPort, true, 2), "26762");
     let gl = Key::Button(Buttons::GL);
     assert_eq!(stepped(gl, true, 1), "none");

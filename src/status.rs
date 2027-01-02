@@ -63,6 +63,8 @@ pub struct Player {
     pub joined: bool,
     pub controllers: Vec<Controller>,
     pub input: Input,
+    /// What games see of that. Each button is the one that a controller has in its place.
+    pub output: Input,
 }
 
 /// What a player holds, by the names on the controllers.
@@ -71,6 +73,38 @@ pub struct Input {
     pub buttons: Buttons,
     pub left: Lean,
     pub right: Lean,
+}
+
+impl Input {
+    fn encode(self) -> String {
+        let Self {
+            buttons,
+            left,
+            right,
+        } = self;
+        format!(
+            "{} {} {} {} {}",
+            buttons.0, left.x, left.y, right.x, right.y
+        )
+    }
+
+    fn parse(words: &[&str]) -> Option<Self> {
+        let [buttons, sticks @ ..] = words else {
+            return None;
+        };
+        let sticks: Vec<i8> = sticks.iter().flat_map(|s| s.parse()).collect();
+        let [x, y, right_x, right_y] = sticks[..] else {
+            return None;
+        };
+        Some(Self {
+            buttons: Buttons(buttons.parse().ok()?),
+            left: Lean { x, y },
+            right: Lean {
+                x: right_x,
+                y: right_y,
+            },
+        })
+    }
 }
 
 /// How far a stick is to the right and up, from -100 to 100.
@@ -130,15 +164,8 @@ impl Status {
                 lines.push(format!("controller {} {paired} {power}", c.model.name()));
                 lines.extend(c.hz.map(|hz| format!("pace {hz}")));
             }
-            let Input {
-                buttons,
-                left,
-                right,
-            } = player.input;
-            lines.push(format!(
-                "input {} {} {} {} {}",
-                buttons.0, left.x, left.y, right.x, right.y
-            ));
+            lines.push(format!("input {}", player.input.encode()));
+            lines.push(format!("output {}", player.output.encode()));
         }
         lines.join("\n")
     }
@@ -168,21 +195,10 @@ impl Status {
                     joined: *joined == "joined",
                     controllers: Vec::new(),
                     input: Input::default(),
+                    output: Input::default(),
                 }),
-                ("input", [buttons, sticks @ ..]) => {
-                    let sticks: Vec<i8> = sticks.iter().flat_map(|s| s.parse()).collect();
-                    let [x, y, right_x, right_y] = sticks[..] else {
-                        return None;
-                    };
-                    status.players.last_mut()?.input = Input {
-                        buttons: Buttons(buttons.parse().ok()?),
-                        left: Lean { x, y },
-                        right: Lean {
-                            x: right_x,
-                            y: right_y,
-                        },
-                    };
-                }
+                ("input", words) => status.players.last_mut()?.input = Input::parse(words)?,
+                ("output", words) => status.players.last_mut()?.output = Input::parse(words)?,
                 ("controller", [model, paired, power]) => {
                     status.players.last_mut()?.controllers.push(Controller {
                         model: Model::parse(model)?,
@@ -195,7 +211,7 @@ impl Status {
                     let controller = status.players.last_mut()?.controllers.last_mut()?;
                     controller.hz = Some(hz.parse().ok()?);
                 }
-                ("player" | "controller" | "input" | "vibration" | "mode" | "grip", _) => {
+                ("player" | "controller" | "vibration" | "mode" | "grip", _) => {
                     return None;
                 }
                 // Something that a later version tells.

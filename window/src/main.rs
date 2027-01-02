@@ -9,6 +9,7 @@ mod buttons;
 mod file;
 mod look;
 mod order;
+mod outcome;
 mod pictures;
 mod several;
 mod show;
@@ -32,6 +33,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     pictures::connect(&app);
     app.global::<ui::Do>()
         .on_includes(|all, one| several::includes(&all, &one));
+    app.global::<ui::Do>()
+        .on_has(|places, place| places & 1 << place != 0);
     show::prepare(&app);
     let tasks = worker::start(app.as_weak());
     actions::connect(&app, &tasks);

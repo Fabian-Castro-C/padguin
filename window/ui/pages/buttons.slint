@@ -1,5 +1,5 @@
 import { Theme } from "../theme.slint";
-import { State, Do, Player, Kind } from "../data.slint";
+import { State, Do, Player, Kind, Follow } from "../data.slint";
 import { Names, Target } from "../names.slint";
 import { Controller } from "../controller/controller.slint";
 import { Button } from "../parts/button.slint";
@@ -7,6 +7,7 @@ import { Choice } from "../parts/choice.slint";
 import { Switch } from "../parts/switch.slint";
 import { SharedNote } from "../parts/note.slint";
 import { Room } from "../room.slint";
+import { TallOutcome, WideOutcome } from "outcome.slint";
 
 component Cell inherits Rectangle {
     in property <Target> target;
@@ -242,7 +243,7 @@ component Stage inherits VerticalLayout {
             width: Math.min(parent.width - 12px, 900px);
             height: Math.min(parent.height - 12px, 680px);
             player: root.player;
-            live: true;
+            follow: Follow.player;
         }
     }
     // The choices below say the same.
@@ -277,18 +278,29 @@ export component ButtonsPage inherits VerticalLayout {
     private property <bool> beside: root.room.width >= 800px;
     private property <bool> spread: root.room.width >= 580px;
     /// Leaves the first choices in sight below the controller.
-    private property <length> least: Math.clamp(root.room.height * 0.54, 190px, 340px);
+    private property <length> least: Math.clamp(root.room.height * 0.44, 180px, 320px);
+    /// Whether what games see fits below the choices, where it can be larger.
+    private property <bool> roomy: root.beside && root.room.height >= 860px;
+    private property <length> strip: Math.clamp(root.room.height * 0.24, 104px, 168px);
     if root.beside: HorizontalLayout {
         spacing: 20px;
-        Stage { horizontal-stretch: 1; player: root.player; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 12px;
+            Stage { vertical-stretch: 1; player: root.player; }
+            if !root.roomy: WideOutcome { height: root.strip; }
+        }
         VerticalLayout {
             alignment: start;
+            spacing: 16px;
             TallInspector { width: 344px; }
+            if root.roomy: TallOutcome { width: 344px; }
         }
     }
     if !root.beside: VerticalLayout {
         spacing: 16px;
         Stage { vertical-stretch: 1; player: root.player; least: root.least; brief: !root.spread; }
+        WideOutcome { height: root.strip; brief: !root.spread; }
         if root.spread: WideInspector { vertical-stretch: 0; }
         if !root.spread: TallInspector { vertical-stretch: 0; }
     }

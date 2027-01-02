@@ -1,6 +1,7 @@
 import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
-import { State, Bit } from "../data.slint";
+import { State, Bit, Follow } from "../data.slint";
+import { Lights } from "lights.slint";
 import { Halo } from "key.slint";
 
 /// A stick, which leans as the player moves it.
@@ -10,11 +11,13 @@ export component Stick inherits Rectangle {
     in property <float> cx;
     in property <float> cy;
     in property <float> size: 150;
-    in property <bool> live;
-    private property <bool> held: root.live && State.held[root.bit];
+    in property <Follow> follow;
+    private property <bool> held: Lights.held(root.follow, root.bit);
     private property <bool> is-left: root.bit == Bit.left-stick;
-    private property <float> at-x: !root.live ? 0 : root.is-left ? State.left-x : State.right-x;
-    private property <float> at-y: !root.live ? 0 : root.is-left ? State.left-y : State.right-y;
+    private property <float> at-x: root.follow == Follow.player ? (root.is-left ? State.left-x : State.right-x)
+        : root.follow == Follow.games ? (root.is-left ? State.sent-left-x : State.sent-right-x) : 0;
+    private property <float> at-y: root.follow == Follow.player ? (root.is-left ? State.left-y : State.right-y)
+        : root.follow == Follow.games ? (root.is-left ? State.sent-left-y : State.sent-right-y) : 0;
     private property <length> reach: 0.13 * root.size * root.unit;
 
     x: (root.cx - root.size / 2) * root.unit;
@@ -35,19 +38,19 @@ export component Stick inherits Rectangle {
             opacity: root.held ? 0.75 : 0;
         }
     }
-    if root.live: Rectangle {
+    if root.follow != Follow.nothing: Rectangle {
         width: 74%;
         height: 74%;
         Halo {
-            chosen: State.page == 0 && State.button == root.bit;
-            changed: State.tags[root.bit] != "";
+            chosen: Lights.chosen(root.follow, root.bit);
+            changed: Lights.changed(root.follow, root.bit);
             hovered: touch.has-hover;
             radius: parent.width / 2;
             unit: root.unit;
         }
     }
     touch := TouchArea {
-        enabled: root.live;
+        enabled: root.follow == Follow.player;
         width: 76%;
         height: 76%;
         mouse-cursor: pointer;

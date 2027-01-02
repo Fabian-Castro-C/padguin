@@ -1,4 +1,6 @@
+use std::cell::Cell;
 use std::net::UdpSocket;
+use std::rc::Rc;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
@@ -9,17 +11,37 @@ use crate::event::Order;
 use crate::gamepad::Mode;
 use crate::grip::Grip;
 use crate::mouse::Pointer;
-use crate::players::{Device, Players};
+use crate::players::{Device, NewPad, Players};
 use crate::protocol::advertisement::Model;
 use crate::protocol::buttons::Buttons;
 use crate::protocol::motion::Motion;
 
-struct NoPad;
+/// Only remembers whether it goes by letters.
+#[derive(Default)]
+struct NoPad(Rc<Cell<bool>>);
 
 impl Gamepad for NoPad {
     fn update(&mut self, _: &State) -> io::Result<()> {
         Ok(())
     }
+
+    fn match_letters(&mut self, on: bool) {
+        self.0.set(on);
+    }
+}
+
+#[test]
+fn leaves_the_letters_to_the_gamepad() {
+    let goes_by_letters = Rc::new(Cell::new(false));
+    let pad = NoPad(goes_by_letters.clone());
+    let new = NewPad {
+        id: 1,
+        player: 1,
+        mode: Mode::XboxOne,
+    };
+    let mut pad = Cemuhook::default().share(pad, new);
+    pad.match_letters(true);
+    assert!(goes_by_letters.get());
 }
 
 /// An emulator.
@@ -78,7 +100,7 @@ fn at(port: u16) -> Settings {
 fn players(cemuhook: &Cemuhook, grip: Grip, mode: Mode) -> Players<Shared<NoPad>> {
     let cemuhook = cemuhook.clone();
     let no_mouse = || -> io::Result<Box<dyn Pointer>> { Err(io::Error::other("no mouse")) };
-    let create = move |new| Ok(cemuhook.share(NoPad, new));
+    let create = move |new| Ok(cemuhook.share(NoPad::default(), new));
     Players::new(create, no_mouse, grip, mode)
 }
 

@@ -1,7 +1,6 @@
-import { Picture } from "../parts/picture.slint";
 import { Theme } from "../theme.slint";
-import { State, Do, Player, Kind, Version } from "../data.slint";
-import { Controller } from "../controller/controller.slint";
+import { State, Do, Follow, Version } from "../data.slint";
+import { Gamepad } from "../gamepad/gamepad.slint";
 import { Button } from "../parts/button.slint";
 import { Choice } from "../parts/choice.slint";
 import { Slider } from "../parts/slider.slint";
@@ -39,7 +38,7 @@ component Family inherits Rectangle {
     accessible-action-default => { touch.clicked(); }
 }
 
-component Art inherits Picture {
+component Art inherits Gamepad {
     // With a position of its own, the card does not ask it for a size.
     x: 0;
     y: 0;
@@ -102,9 +101,9 @@ export component GamepadPage inherits VerticalLayout {
             spacing: root.margin * 0.8;
             height: Math.max(112px, Math.min(Math.max(200px, root.room.height * 0.4), 420px, root.room.width * 0.36));
             opacity: State.own-gamepad ? 1 : 0.45;
-            Family { name: "PlayStation"; margin: root.margin; on: root.family == 0; clicked => { Do.set-gamepad("ps5"); } Art { name: root.id == "ps4" ? "ps4" : "ps5"; } }
-            Family { name: "Xbox"; margin: root.margin; on: root.family == 1; clicked => { Do.set-gamepad("xbox"); } Art { name: root.id == "xboxone" ? "xboxone" : "xbox"; } }
-            Family { name: "Switch"; margin: root.margin; on: root.family == 2; clicked => { Do.set-gamepad("switch"); } Controller { player: { kind: Kind.pro }; } }
+            Family { name: "PlayStation"; margin: root.margin; on: root.family == 0; clicked => { Do.set-gamepad("ps5"); } Art { id: root.id == "ps4" ? "ps4" : "ps5"; follow: root.family == 0 ? Follow.games : Follow.nothing; } }
+            Family { name: "Xbox"; margin: root.margin; on: root.family == 1; clicked => { Do.set-gamepad("xbox"); } Art { id: root.id == "xboxone" ? "xboxone" : "xbox"; follow: root.family == 1 ? Follow.games : Follow.nothing; } }
+            Family { name: "Switch"; margin: root.margin; on: root.family == 2; clicked => { Do.set-gamepad("switch"); } Art { id: root.id == "switch2" ? "switch2" : "switch"; follow: root.family == 2 ? Follow.games : Follow.nothing; } }
         }
         HorizontalLayout {
             alignment: start;
@@ -118,6 +117,37 @@ export component GamepadPage inherits VerticalLayout {
             if !root.small: Text { text: root.versions[root.version].help; color: Theme.dim; font-size: 14px; vertical-alignment: center; }
         }
         if root.small: Text { text: root.versions[root.version].help; color: Theme.dim; font-size: 14px; wrap: word-wrap; }
+    }
+    // Only these have the same letters in other places.
+    if root.family == 1: Rectangle {
+        border-radius: 16px;
+        border-width: 1px;
+        border-color: Theme.line;
+        background: Theme.panel;
+        VerticalLayout {
+            padding: root.small ? 14px : 18px;
+            spacing: 10px;
+            HorizontalLayout {
+                spacing: 16px;
+                VerticalLayout {
+                    spacing: 3px;
+                    horizontal-stretch: 1;
+                    Text { text: "A is A, and X is X"; color: Theme.ink; font-size: 16px; font-weight: 600; }
+                    Text {
+                        text: State.xbox-letters ? "Each button does what its letter says, although Xbox gamepads have it in another place."
+                            : "Each button does what an Xbox gamepad has in its place. Your B is A there, and your Y is X.";
+                        color: Theme.dim;
+                        font-size: 14px;
+                        wrap: word-wrap;
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    Switch { name: "A is A, and X is X"; on: State.xbox-letters; toggled(on) => { Do.set-xbox-letters(on); } }
+                }
+            }
+            Usual { names: "xbox_letters"; own: State.own-xbox-letters; }
+        }
     }
     Rectangle {
         border-radius: 16px;

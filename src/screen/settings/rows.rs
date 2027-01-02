@@ -41,7 +41,10 @@ impl Item {
     pub fn can_be_typed(self) -> bool {
         match self {
             Self::Scope => true,
-            Self::Key(key) => !matches!(key, Key::Mode | Key::Table | Key::Cemuhook),
+            Self::Key(key) => !matches!(
+                key,
+                Key::Mode | Key::XboxLetters | Key::Table | Key::Cemuhook
+            ),
             _ => false,
         }
     }
@@ -92,7 +95,7 @@ pub fn rows(game: Option<&str>, choices: &Choices, around: Around) -> Vec<Row> {
     };
     [
         vec![row(Item::Scope, "Settings for", scope)],
-        part(|key| matches!(key, Key::Mode | Key::Vibration)),
+        part(|key| matches!(key, Key::Mode | Key::Vibration | Key::XboxLetters)),
         titled("Mouse", part(is_mouse)),
         titled("Padguin", program),
         titled("Buttons", part(|key| matches!(key, Key::Button(_)))),
@@ -148,6 +151,7 @@ fn label(key: Key) -> String {
         Key::Button(button) | Key::TableButton(button) => return button.names().join("+"),
         Key::Mode => "Gamepad",
         Key::Vibration => "Vibration",
+        Key::XboxLetters => "On an Xbox gamepad, A is A",
         Key::Table => "A Joy-Con on a table is a mouse",
         Key::TableSpeed => "Speed on a table",
         Key::Gyro => "Turning moves the pointer",

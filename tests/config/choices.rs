@@ -7,6 +7,7 @@ buttons.GL = 'L3'
 cemuhook.enabled = false
 [games.'Fall Guys']
 mode = 'xbox'
+xbox_letters = true
 mouse.table = false
 buttons.GR = 'none'
 [games.Hades]
@@ -25,6 +26,7 @@ fn reads_what_is_for_every_game() {
     assert_eq!(all.buttons, [(Buttons::GL, "LStick".to_string())]);
     assert!(all.mouse.table);
     assert!(!all.cemuhook.enabled);
+    assert!(!all.xbox_letters);
 }
 
 #[test]
@@ -35,6 +37,11 @@ fn a_game_changes_only_what_it_says() {
     assert_eq!(fall_guys.buttons, [(Buttons::GR, "none".to_string())]);
     assert!(!fall_guys.mouse.table);
     assert!(!fall_guys.cemuhook.enabled);
+    assert!(fall_guys.xbox_letters);
+    // Both the usual changes and its own.
+    let both = fall_guys.remap.entries();
+    let both: Vec<_> = both.iter().map(|(_, to)| to.as_str()).collect();
+    assert_eq!(both, ["none", "LStick"]);
     assert_eq!(fall_guys.mouse.gyro, mouse::Gyro::While(Buttons::ZL));
     assert_eq!(parse(Some("Hades")).vibration.get(), 30);
     // One that is not there yet behaves as usual.
@@ -53,7 +60,8 @@ fn knows_what_the_user_wrote() {
     ];
     assert_eq!(parse(None).own, all);
     let fall_guys = parse(Some("fallguys"));
-    assert_eq!(fall_guys.own, [Key::Mode, Key::Table, button(Buttons::GR)]);
+    let own = [Key::Mode, Key::XboxLetters, Key::Table, button(Buttons::GR)];
+    assert_eq!(fall_guys.own, own);
     assert!(!fall_guys.is_own(Key::Vibration));
     assert!(parse(Some("Celeste")).own.is_empty());
     // By any name.

@@ -3,6 +3,10 @@
 # How strong controllers vibrate, from 0 to 100.
 vibration = 100
 
+# On an Xbox gamepad, A and B are the other way around than on your controller, and so
+# are X and Y. With false, each button does what is in its place. With true, A is A.
+xbox_letters = false
+
 # Make a button act like another one of your controller, like several ("L+ZL"),
 # or like none ("none"). The rest keep doing what they do.
 #

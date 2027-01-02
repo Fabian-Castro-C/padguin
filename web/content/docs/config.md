@@ -26,6 +26,7 @@ Padguin says in which line it is, in the window, in the terminal and with `padgu
 
 ```toml
 vibration = 80
+xbox_letters = false
 
 [buttons]
 GL = "L3"
@@ -56,6 +57,7 @@ mouse.gyro = "ZL"
 | Setting | Accepts | If you leave it out |
 |---|---|---|
 | `vibration` | From 0 to 100 | `100` |
+| `xbox_letters` | `true` or `false` | `false` |
 | `buttons` | [Names of buttons](@/docs/buttons.md#in-the-file) | Every button does its own job |
 | `mouse.table` | `true` or `false` | `true` |
 | `mouse.table_speed` | From 0.1 to 10 | `1.0` |
@@ -66,6 +68,7 @@ mouse.gyro = "ZL"
 | `cemuhook.port` | From 1024 to 65535 | `26760` |
 
 - **`vibration`** is how strong controllers vibrate, in percent and without decimals.
+- **`xbox_letters`** makes A, B, X and Y [go by their letter](@/docs/gamepads.md#if-you-want-a-to-be-a-on-an-xbox-gamepad), and not by their place, on an Xbox gamepad.
 - **`buttons`** changes what buttons do: act like others, click or do nothing.
 - **`mouse.table`** makes a Joy-Con on a table [a mouse](@/docs/mouse.md), and `mouse.buttons` is what its buttons do there.
 - **`mouse.gyro`** is when turning a controller moves the pointer: never, always or while you hold a button.
@@ -74,6 +77,6 @@ mouse.gyro = "ZL"
 
 ## Inside a game
 
-The [name of the game](@/docs/buttons.md#only-for-one-game) goes between quotes. A game accepts `mode`, `vibration`, `buttons` and `mouse`. What you write in it is added to the settings for every game, and wins over them. The [modes](@/docs/gamepads.md) are `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` and `switch2`.
+The [name of the game](@/docs/buttons.md#only-for-one-game) goes between quotes. A game accepts `mode`, `vibration`, `xbox_letters`, `buttons` and `mouse`. What you write in it is added to the settings for every game, and wins over them. The [modes](@/docs/gamepads.md) are `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` and `switch2`.
 
 `mode` only exists inside a game. The gamepad of each player and that of everyone are not in this file: [choose them](@/docs/gamepads.md#change-it) in the window, in the terminal or with a command.

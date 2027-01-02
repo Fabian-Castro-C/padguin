@@ -1,45 +1,45 @@
 import { Picture } from "../parts/picture.slint";
-import { Bit } from "../data.slint";
+import { Bit, Follow } from "../data.slint";
 import { Shapes } from "shapes.slint";
 import { Key, Shoulder } from "key.slint";
 import { Stick } from "stick.slint";
 
 /// Both Joy-Con 2 are drawn in a space of 330 by 880.
 export component LeftJoyCon inherits Rectangle {
-    in property <bool> live;
+    in property <Follow> follow;
     private property <length> u: self.width / 330;
     height: self.width * 880 / 330;
 
-    Shoulder { bit: Bit.zl; label: "ZL"; outline: Shapes.joy-zl; live: root.live; unit: root.u; label-x: 196; label-y: 26; touch-x: 14; touch-y: 8; touch-w: 236; touch-h: 34; }
-    Shoulder { bit: Bit.l; label: "L"; outline: Shapes.joy-l; live: root.live; unit: root.u; label-x: 222; label-y: 56; touch-x: 34; touch-y: 42; touch-w: 246; touch-h: 34; }
+    Shoulder { bit: Bit.zl; label: "ZL"; outline: Shapes.joy-zl; follow: root.follow; unit: root.u; label-x: 196; label-y: 26; touch-x: 14; touch-y: 8; touch-w: 236; touch-h: 34; }
+    Shoulder { bit: Bit.l; label: "L"; outline: Shapes.joy-l; follow: root.follow; unit: root.u; label-x: 222; label-y: 56; touch-x: 34; touch-y: 42; touch-w: 246; touch-h: 34; }
     Picture { x: 0; y: 0; width: 100%; height: 100%; name: "left"; }
-    Key { bit: Bit.left-sl; label: "SL"; live: root.live; unit: root.u; cx: 302; cy: 300; w: 24; h: 104; round: 10; text-size: 14; }
-    Key { bit: Bit.left-sr; label: "SR"; live: root.live; unit: root.u; cx: 302; cy: 590; w: 24; h: 104; round: 10; text-size: 14; }
-    Key { bit: Bit.minus; icon: @image-url("../icons/minus.svg"); live: root.live; unit: root.u; cx: 248; cy: 132; w: 32; }
-    Key { bit: Bit.up; icon: @image-url("../icons/up.svg"); live: root.live; unit: root.u; cx: 178; cy: 401; w: 50; }
-    Key { bit: Bit.down; icon: @image-url("../icons/down.svg"); live: root.live; unit: root.u; cx: 178; cy: 509; w: 50; }
-    Key { bit: Bit.left; icon: @image-url("../icons/left.svg"); live: root.live; unit: root.u; cx: 124; cy: 455; w: 50; }
-    Key { bit: Bit.right; icon: @image-url("../icons/right.svg"); live: root.live; unit: root.u; cx: 232; cy: 455; w: 50; }
-    Key { bit: Bit.capture; icon: @image-url("../icons/capture.svg"); live: root.live; unit: root.u; cx: 222; cy: 606; w: 36; round: 9; }
-    Stick { bit: Bit.left-stick; live: root.live; unit: root.u; cx: 178; cy: 262; size: 140; }
+    Key { bit: Bit.left-sl; label: "SL"; follow: root.follow; unit: root.u; cx: 302; cy: 300; w: 24; h: 104; round: 10; text-size: 14; }
+    Key { bit: Bit.left-sr; label: "SR"; follow: root.follow; unit: root.u; cx: 302; cy: 590; w: 24; h: 104; round: 10; text-size: 14; }
+    Key { bit: Bit.minus; icon: @image-url("../icons/minus.svg"); follow: root.follow; unit: root.u; cx: 248; cy: 132; w: 32; }
+    Key { bit: Bit.up; icon: @image-url("../icons/up.svg"); follow: root.follow; unit: root.u; cx: 178; cy: 401; w: 50; }
+    Key { bit: Bit.down; icon: @image-url("../icons/down.svg"); follow: root.follow; unit: root.u; cx: 178; cy: 509; w: 50; }
+    Key { bit: Bit.left; icon: @image-url("../icons/left.svg"); follow: root.follow; unit: root.u; cx: 124; cy: 455; w: 50; }
+    Key { bit: Bit.right; icon: @image-url("../icons/right.svg"); follow: root.follow; unit: root.u; cx: 232; cy: 455; w: 50; }
+    Key { bit: Bit.capture; icon: @image-url("../icons/capture.svg"); follow: root.follow; unit: root.u; cx: 222; cy: 606; w: 36; round: 9; }
+    Stick { bit: Bit.left-stick; follow: root.follow; unit: root.u; cx: 178; cy: 262; size: 140; }
 }
 
 export component RightJoyCon inherits Rectangle {
-    in property <bool> live;
+    in property <Follow> follow;
     private property <length> u: self.width / 330;
     height: self.width * 880 / 330;
 
-    Shoulder { bit: Bit.zr; label: "ZR"; outline: Shapes.joy-zr; live: root.live; unit: root.u; label-x: 134; label-y: 26; touch-x: 80; touch-y: 8; touch-w: 236; touch-h: 34; }
-    Shoulder { bit: Bit.r; label: "R"; outline: Shapes.joy-r; live: root.live; unit: root.u; label-x: 108; label-y: 56; touch-x: 50; touch-y: 42; touch-w: 246; touch-h: 34; }
+    Shoulder { bit: Bit.zr; label: "ZR"; outline: Shapes.joy-zr; follow: root.follow; unit: root.u; label-x: 134; label-y: 26; touch-x: 80; touch-y: 8; touch-w: 236; touch-h: 34; }
+    Shoulder { bit: Bit.r; label: "R"; outline: Shapes.joy-r; follow: root.follow; unit: root.u; label-x: 108; label-y: 56; touch-x: 50; touch-y: 42; touch-w: 246; touch-h: 34; }
     Picture { x: 0; y: 0; width: 100%; height: 100%; name: "right"; }
-    Key { bit: Bit.right-sr; label: "SR"; live: root.live; unit: root.u; cx: 28; cy: 300; w: 24; h: 104; round: 10; text-size: 14; }
-    Key { bit: Bit.right-sl; label: "SL"; live: root.live; unit: root.u; cx: 28; cy: 590; w: 24; h: 104; round: 10; text-size: 14; }
-    Key { bit: Bit.plus; icon: @image-url("../icons/plus.svg"); live: root.live; unit: root.u; cx: 82; cy: 132; w: 32; }
-    Key { bit: Bit.x; label: "X"; live: root.live; unit: root.u; cx: 152; cy: 208; w: 50; text-size: 22; }
-    Key { bit: Bit.b; label: "B"; live: root.live; unit: root.u; cx: 152; cy: 316; w: 50; text-size: 22; }
-    Key { bit: Bit.y; label: "Y"; live: root.live; unit: root.u; cx: 98; cy: 262; w: 50; text-size: 22; }
-    Key { bit: Bit.a; label: "A"; live: root.live; unit: root.u; cx: 206; cy: 262; w: 50; text-size: 22; }
-    Key { bit: Bit.home; icon: @image-url("../icons/home.svg"); live: root.live; unit: root.u; cx: 108; cy: 588; w: 36; }
-    Key { bit: Bit.c; label: "C"; live: root.live; unit: root.u; cx: 108; cy: 650; w: 36; round: 9; text-size: 20; }
-    Stick { bit: Bit.right-stick; live: root.live; unit: root.u; cx: 152; cy: 455; size: 140; }
+    Key { bit: Bit.right-sr; label: "SR"; follow: root.follow; unit: root.u; cx: 28; cy: 300; w: 24; h: 104; round: 10; text-size: 14; }
+    Key { bit: Bit.right-sl; label: "SL"; follow: root.follow; unit: root.u; cx: 28; cy: 590; w: 24; h: 104; round: 10; text-size: 14; }
+    Key { bit: Bit.plus; icon: @image-url("../icons/plus.svg"); follow: root.follow; unit: root.u; cx: 82; cy: 132; w: 32; }
+    Key { bit: Bit.x; label: "X"; follow: root.follow; unit: root.u; cx: 152; cy: 208; w: 50; text-size: 22; }
+    Key { bit: Bit.b; label: "B"; follow: root.follow; unit: root.u; cx: 152; cy: 316; w: 50; text-size: 22; }
+    Key { bit: Bit.y; label: "Y"; follow: root.follow; unit: root.u; cx: 98; cy: 262; w: 50; text-size: 22; }
+    Key { bit: Bit.a; label: "A"; follow: root.follow; unit: root.u; cx: 206; cy: 262; w: 50; text-size: 22; }
+    Key { bit: Bit.home; icon: @image-url("../icons/home.svg"); follow: root.follow; unit: root.u; cx: 108; cy: 588; w: 36; }
+    Key { bit: Bit.c; label: "C"; follow: root.follow; unit: root.u; cx: 108; cy: 650; w: 36; round: 9; text-size: 20; }
+    Stick { bit: Bit.right-stick; follow: root.follow; unit: root.u; cx: 152; cy: 455; size: 140; }
 }

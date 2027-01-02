@@ -26,6 +26,7 @@ Padguin dice en qué línea está, en la ventana, en la terminal y con `padguin 
 
 ```toml
 vibration = 80
+xbox_letters = false
 
 [buttons]
 GL = "L3"
@@ -56,6 +57,7 @@ mouse.gyro = "ZL"
 | Ajuste | Acepta | Si no lo escribes |
 |---|---|---|
 | `vibration` | De 0 a 100 | `100` |
+| `xbox_letters` | `true` o `false` | `false` |
 | `buttons` | [Nombres de botones](@/docs/buttons.es.md#en-el-archivo) | Cada botón hace lo suyo |
 | `mouse.table` | `true` o `false` | `true` |
 | `mouse.table_speed` | De 0.1 a 10 | `1.0` |
@@ -66,6 +68,7 @@ mouse.gyro = "ZL"
 | `cemuhook.port` | De 1024 a 65535 | `26760` |
 
 - **`vibration`** es cuánto vibran los controles, en porcentaje y sin decimales.
+- **`xbox_letters`** hace que A, B, X e Y [vayan por su letra](@/docs/gamepads.es.md#si-quieres-que-a-sea-a-en-un-mando-de-xbox), y no por su lugar, en un mando de Xbox.
 - **`buttons`** cambia lo que hacen los botones: actuar como otros, hacer clic o no hacer nada.
 - **`mouse.table`** convierte un Joy-Con en la mesa en [un mouse](@/docs/mouse.es.md), y `mouse.buttons` es lo que hacen sus botones ahí.
 - **`mouse.gyro`** es cuándo girar un control mueve el puntero: nunca, siempre o mientras mantienes un botón.
@@ -74,6 +77,6 @@ mouse.gyro = "ZL"
 
 ## Dentro de un juego
 
-El [nombre del juego](@/docs/buttons.es.md#solo-para-un-juego) va entre comillas. Un juego acepta `mode`, `vibration`, `buttons` y `mouse`. Lo que escribes en él se suma a los ajustes para todos los juegos, y les gana. Los [modos](@/docs/gamepads.es.md) son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`.
+El [nombre del juego](@/docs/buttons.es.md#solo-para-un-juego) va entre comillas. Un juego acepta `mode`, `vibration`, `xbox_letters`, `buttons` y `mouse`. Lo que escribes en él se suma a los ajustes para todos los juegos, y les gana. Los [modos](@/docs/gamepads.es.md) son `ps5`, `ps5haptics`, `ps4`, `xbox`, `xboxone`, `switch` y `switch2`.
 
 `mode` solo existe dentro de un juego. El mando de cada jugador y el de todos no están en este archivo: [elígelos](@/docs/gamepads.es.md#cambialo) en la ventana, en la terminal o con un comando.

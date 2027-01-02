@@ -21,6 +21,23 @@ fn the_dpad_goes_clockwise() {
 }
 
 #[test]
+fn says_which_buttons_reach_games() {
+    fn check<K: Kind>() {
+        for &(buttons, name) in Buttons::ALL {
+            let state = State {
+                buttons,
+                ..State::default()
+            };
+            let reaches = K::input(&state, 0, 0) != K::input(&State::default(), 0, 0);
+            let is_seen = K::MODE.pressed(buttons, false) != Buttons::default();
+            assert_eq!(is_seen, reaches, "{name} on {:?}", K::MODE);
+        }
+    }
+    check::<DualSense>();
+    check::<DualShock4>();
+}
+
+#[test]
 fn sticks_reach_both_ends() {
     let state = State {
         left_stick: Stick { x: 1.0, y: 1.0 },

@@ -1,4 +1,5 @@
 use super::*;
+use crate::gamepad::Mode;
 
 #[test]
 fn buttons_keep_their_letters() {
@@ -8,6 +9,19 @@ fn buttons_keep_their_letters() {
     };
     let report = input(7, &Controls::new(&state), &state.motion);
     assert_eq!(report[..6], [0x30, 7, 0x81, 0x08, 0x02, 0x80]);
+}
+
+#[test]
+fn says_which_buttons_reach_games() {
+    for &(buttons, name) in Buttons::ALL {
+        let state = State {
+            buttons,
+            ..State::default()
+        };
+        let reaches = Controls::new(&state) != Controls::new(&State::default());
+        let is_seen = Mode::Switch.pressed(buttons, false) != Buttons::default();
+        assert_eq!(is_seen, reaches, "{name}");
+    }
 }
 
 #[test]

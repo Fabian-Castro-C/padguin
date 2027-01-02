@@ -118,6 +118,9 @@ pub fn connect(app: &App, tasks: &Sender<Task>) {
     on!(on_set_vibration, |_app, level| {
         Some(Task::Change(Change::Vibration(percent(level))))
     });
+    on!(on_set_xbox_letters, |_app, on| {
+        Some(Task::Change(Change::XboxLetters(on)))
+    });
     on!(on_set_table, |_app, on| Some(Task::Change(Change::Table(
         on
     ))));

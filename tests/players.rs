@@ -10,12 +10,19 @@ use crate::protocol::buttons::Buttons;
 use crate::protocol::vibration::Rumble;
 
 #[derive(Default)]
-pub struct FakePad(State);
+pub struct FakePad {
+    state: State,
+    letters: bool,
+}
 
 impl Gamepad for FakePad {
     fn update(&mut self, state: &State) -> io::Result<()> {
-        self.0 = *state;
+        self.state = *state;
         Ok(())
+    }
+
+    fn match_letters(&mut self, on: bool) {
+        self.letters = on;
     }
 }
 
@@ -69,7 +76,7 @@ pub fn seating(players: &Players<FakePad>) -> Vec<Vec<Model>> {
 }
 
 pub fn held(players: &Players<FakePad>, player: usize) -> Buttons {
-    players.seat(player).unwrap().gamepad.0.buttons
+    players.seat(player).unwrap().gamepad.state.buttons
 }
 
 /// The last number its lights were told to show.
@@ -291,6 +298,29 @@ fn a_player_has_the_last_word_during_a_game() {
     game.vibration = Percent::new(50).unwrap();
     players.set_profile(game).unwrap();
     assert_eq!(modes(&players), [Mode::Ps5]);
+}
+
+#[test]
+fn tells_what_games_see() {
+    let (mut players, _inboxes) = with(Grip::Joined, &[PRO]);
+    players.set_mode(Mode::XboxOne, None).unwrap();
+    press(&mut players, 1, Buttons::B | Buttons::GL);
+    let seen = |players: &Players<FakePad>| {
+        let status = players.status().remove(0);
+        assert_eq!(status.input.buttons, Buttons::B | Buttons::GL);
+        status.mode.names_of(status.output.buttons)
+    };
+    assert_eq!(seen(&players), ["A"]);
+    assert!(!players.seat(1).unwrap().gamepad.letters);
+
+    let profile = Profile {
+        xbox_letters: true,
+        buttons: toml_edit::de::from_str("GL = 'L'").unwrap(),
+        ..Profile::default()
+    };
+    players.set_profile(profile).unwrap();
+    assert!(players.seat(1).unwrap().gamepad.letters);
+    assert_eq!(seen(&players), ["B", "LB"]);
 }
 
 #[test]

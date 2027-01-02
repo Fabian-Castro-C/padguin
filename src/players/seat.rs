@@ -58,6 +58,8 @@ pub(super) struct Seat<G> {
     pub(super) vibration: Vibration,
     /// Never empty. Has two only if joined, with the left Joy-Con first.
     pub(super) devices: Vec<Device>,
+    /// What its gamepad got last.
+    pub(super) sent: State,
     /// Stays true while one half is missing, so that a short dropout does not
     /// turn the other half sideways in the middle of a game.
     pub(super) joined: bool,
@@ -105,6 +107,8 @@ impl<G: Gamepad> Seat<G> {
         }));
         self.point(pointing, mice)?;
         all.buttons = profile.buttons.apply(all.buttons);
+        self.gamepad.match_letters(profile.xbox_letters);
+        self.sent = all;
         self.gamepad.update(&all)
     }
 

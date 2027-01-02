@@ -74,6 +74,16 @@ Changes are saved and applied right away. Except for the gamepad, they are the s
 
 The drawing follows your controller: buttons light up and sticks move. You can use it to check that everything works.
 
+### What games see
+
+Another card has the gamepad that games see. It lights up and moves with what really reaches them, after all of your changes, so you can compare both while you press.
+
+Below its name it says where the button that you chose ends up, such as **B → A** on an Xbox gamepad. **Nothing** means that the gamepad does not have that button, or that you took its job away.
+
+If you open the settings of a game that you are not playing, it shows what that game would see.
+
+### Your changes
+
 Your changes are listed below the drawing. Click one to go to its button, or its **✕** to undo it. With two or more there is also **Undo all**, which includes the buttons that only your other controllers have.
 
 To make a button act as several, turn on **Several at once**. Each choice, also those of the mouse, is then added, or taken away if it was there.
@@ -93,9 +103,11 @@ Choose a drawing for the family, and then the version below it. [See which one t
 - **With one controller connected**, Padguin also remembers it for those that you connect later.
 - **With several**, it is only for the chosen player, until they disconnect. To change everyone, use the [settings](#settings).
 
-{{ <window page="game" alt="The Gamepad page with the settings of Fall Guys, which has its own gamepad" height={1222} /> }}
+{{ <window page="game" alt="The Gamepad page with the settings of Fall Guys, which has its own gamepad" height={1481} /> }}
 
 If a game is chosen in **Settings for**, there is a switch called **Its own gamepad**. While it is on, every player gets that gamepad in that game. Choosing a drawing turns it on.
+
+With an Xbox gamepad there is also **A is A, and X is X**, for those who [prefer the letters to the places](@/docs/gamepads.md#if-you-want-a-to-be-a-on-an-xbox-gamepad).
 
 **Vibration** goes from 0, which is off, to 100. **Try it** makes the controller of the chosen player vibrate that much.
 

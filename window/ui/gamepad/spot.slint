@@ -1,0 +1,41 @@
+import { Theme } from "../theme.slint";
+import { Follow } from "../data.slint";
+import { Lights } from "../controller/lights.slint";
+
+/// The light over a button that is part of a picture.
+export component Spot inherits Rectangle {
+    in property <int> bit;
+    in property <Follow> follow;
+    in property <length> unit;
+    /// The center, in units of the drawing.
+    in property <float> cx;
+    in property <float> cy;
+    in property <float> w: 60;
+    in property <float> h: w;
+    /// What is drawn on it, around its center, to keep it clear while it is lit.
+    in property <string> mark;
+    in property <float> round: Math.min(w, h) / 2;
+    private property <bool> held: Lights.held(root.follow, root.bit);
+    private property <bool> chosen: Lights.chosen(root.follow, root.bit);
+    private property <float> edge: root.chosen ? 5 : 0;
+
+    x: (root.cx - root.w / 2 - root.edge) * root.unit;
+    y: (root.cy - root.h / 2 - root.edge) * root.unit;
+    width: (root.w + 2 * root.edge) * root.unit;
+    height: (root.h + 2 * root.edge) * root.unit;
+    border-radius: (root.round + root.edge) * root.unit;
+    border-width: root.chosen ? 5 * root.unit : 0;
+    border-color: #4cc3ee;
+    background: !root.held ? transparent : root.mark == "" ? #4cc3eec8 : #4cc3ee;
+    if root.held && root.mark != "": Path {
+        width: root.w * root.unit;
+        height: root.h * root.unit;
+        viewbox-x: -root.w / 2;
+        viewbox-y: -root.h / 2;
+        viewbox-width: root.w;
+        viewbox-height: root.h;
+        commands: root.mark;
+        stroke: #0b2a37;
+        stroke-width: 5 * root.unit;
+    }
+}

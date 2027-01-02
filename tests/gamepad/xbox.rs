@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 use evdev::{Device, FFEffectData, FFEffectKind, FFReplay, FFTrigger};
 
 use super::*;
+use crate::gamepad::Mode;
 use crate::protocol::calibration::Stick;
 
 fn pressing(buttons: &[Buttons]) -> State {
@@ -38,6 +39,37 @@ fn face_buttons_go_by_position() {
     assert_eq!(key(&bottom, KeyCode::BTN_SOUTH), 1);
     assert_eq!(key(&bottom, KeyCode::BTN_EAST), 0);
     assert_eq!(key(&pressing(&[Buttons::A]), KeyCode::BTN_EAST), 1);
+}
+
+#[test]
+fn face_buttons_can_go_by_letter() {
+    let letters = [Buttons::A, Buttons::B, Buttons::X, Buttons::Y];
+    let keys = [
+        KeyCode::BTN_SOUTH,
+        KeyCode::BTN_EAST,
+        KeyCode::BTN_NORTH,
+        KeyCode::BTN_WEST,
+    ];
+    for (letter, name) in letters.into_iter().zip(keys) {
+        let state = pressing(&[by_letter(letter)]);
+        assert_eq!(key(&state, name), 1, "{letter:?}");
+        assert_eq!(by_letter(by_letter(letter)), letter);
+    }
+    // The rest stay where they are.
+    let more = Buttons::L | Buttons::UP | Buttons::HOME;
+    assert_eq!(by_letter(more | Buttons::A), more | Buttons::B);
+}
+
+#[test]
+fn says_which_buttons_reach_games() {
+    let idle = translate(&State::default(), 255);
+    for &(button, name) in Buttons::ALL {
+        let reaches = translate(&pressing(&[button]), 255) != idle;
+        for mode in [Mode::Xbox360, Mode::XboxOne] {
+            let is_seen = mode.pressed(button, false) != Buttons::default();
+            assert_eq!(is_seen, reaches, "{name}");
+        }
+    }
 }
 
 #[test]

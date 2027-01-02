@@ -54,7 +54,12 @@ padguin probe
 
 ## A y B, o X e Y, están al revés
 
-Con los mandos de PlayStation y Xbox, los botones van por su lugar y no por su letra. Si prefieres las letras, usa el mando `switch`, o [intercambia los botones](@/docs/buttons.es.md).
+Con los mandos de PlayStation y Xbox, los botones van por su lugar y no por su letra. Si prefieres las letras:
+
+- **Con un mando de Xbox**, activa [**A is A, and X is X**](@/docs/gamepads.es.md#si-quieres-que-a-sea-a-en-un-mando-de-xbox).
+- **Con otro**, usa el mando `switch`, o [intercambia los botones](@/docs/buttons.es.md).
+
+La página **Buttons** de la ventana muestra [lo que le llega al juego](@/docs/window.es.md#what-games-see-que-ven-los-juegos) mientras aprietas.
 
 ## No funcionan algunos mandos o el mouse
 

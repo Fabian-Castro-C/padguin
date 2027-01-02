@@ -4,6 +4,18 @@ What changes in each version of Padguin, for those who use it. Versions follow
 [Semantic Versioning](https://semver.org): until 1.0, a change in the middle
 number may ask you to change your configuration.
 
+## [Unreleased]
+
+### Added
+
+- On an Xbox gamepad, A can be A, B be B, X be X and Y be Y, for every game or for
+  a single one. Until now they only went by their place, so B was A. It is off
+  unless you turn it on, in the **Gamepad** page, in the terminal screen or with
+  `padguin set xbox_letters on`.
+- The **Buttons** page shows the gamepad that games see, moving and lighting up with
+  what reaches them, and says where each button ends up. The terminal screen says it
+  too.
+
 ## [0.1.1] - 2026-12-31
 
 ### Fixed

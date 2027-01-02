@@ -1,0 +1,18 @@
+import { State, Do, Follow } from "../data.slint";
+
+/// Which buttons of a drawing stand out.
+export global Lights {
+    public pure function held(follow: Follow, bit: int) -> bool {
+        return follow == Follow.player ? State.held[bit] : follow == Follow.games ? State.sent[bit] : false;
+    }
+
+    /// The button that the user is changing, or where it ends up.
+    public pure function chosen(follow: Follow, bit: int) -> bool {
+        return follow == Follow.player ? State.page == 0 && State.button == bit
+            : follow == Follow.games ? State.page == 0 && Do.has(State.places[State.button], bit) : false;
+    }
+
+    public pure function changed(follow: Follow, bit: int) -> bool {
+        return follow == Follow.player && State.tags[bit] != "";
+    }
+}

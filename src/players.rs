@@ -198,6 +198,13 @@ impl<G: Gamepad> Players<G> {
                     left: all.left_stick.into(),
                     right: all.right_stick.into(),
                 },
+                output: status::Input {
+                    buttons: seat
+                        .mode
+                        .pressed(seat.sent.buttons, self.profile.xbox_letters),
+                    left: seat.sent.left_stick.into(),
+                    right: seat.sent.right_stick.into(),
+                },
             })
         };
         (1..).zip(&self.seats).filter_map(player).collect()
@@ -364,6 +371,7 @@ impl<G: Gamepad> Players<G> {
             usual_mode: self.mode,
             vibration: Vibration::default(),
             devices: vec![device],
+            sent: State::default(),
             joined: false,
             aim: Aim::default(),
             mouse: None,

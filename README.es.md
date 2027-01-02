@@ -24,7 +24,7 @@ Usa los controles de Nintendo Switch 2 en Linux. Padguin los conecta por Bluetoo
 - **Muestra a los juegos un mando que conocen:** PS5, PS4, Xbox 360, Xbox One, Switch o Switch 2. Cada jugador puede usar uno distinto.
 - **Transmite la vibración y el movimiento**, también a los emuladores que usan Cemuhook (DSU).
 - **Usa los Joy-Con 2 de tres formas:** juntos, uno para cada jugador, o como mouse en la mesa.
-- **Cambia lo que hacen los botones**, para todos los juegos o para uno solo.
+- **Cambia lo que hacen los botones**, para todos los juegos o para uno solo, y muestra en vivo lo que le llega al juego.
 - **Se maneja desde una ventana, una pantalla en la terminal o comandos.** La aplicación está en inglés.
 
 | Control | Funciona |

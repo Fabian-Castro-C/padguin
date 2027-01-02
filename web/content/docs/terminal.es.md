@@ -19,7 +19,7 @@ Puedes cerrarla con <kbd>q</kbd>, <kbd>Esc</kbd> o <kbd>Ctrl</kbd> <kbd>C</kbd>.
 ```text
 ┌ Padguin ────────────────────────────────────── Playing Fall Guys ┐
 │                                                                  │
-│ ▸ Player 1  PS5 gamepad                                          │
+│ ▸ Player 1  PS5 gamepad   B → Cross                              │
 │     Joy-Con 2 (L)     ━━━━━━━━━ 100%  133 Hz                     │
 │     Joy-Con 2 (R)     ━━━━━━━━━ 66%  132 Hz                      │
 │                                                                  │
@@ -38,6 +38,7 @@ e emulators   a autostart   c settings   x stop   q close
 | `▸` | El jugador que elegiste. Muchas teclas son para él |
 | `Player 1` | Su número, el mismo de las luces del control |
 | `PS5 gamepad` | [Qué ven los juegos](@/docs/gamepads.es.md) |
+| `B → Cross` | Lo que aprieta ese jugador, y [lo que ven los juegos](@/docs/gamepads.es.md#a-donde-va-cada-boton). `nothing` significa que el mando no tiene ese botón, o que le quitaste su función |
 | La barra y el porcentaje | La batería. Se pone roja cuando casi no queda, y agrega `charging` mientras se carga |
 | `133 Hz` | Cuántas lecturas por segundo llegan. Con menos de 100, [la conexión es lenta](@/docs/troubleshooting.es.md#la-conexion-es-lenta-slow-connection) |
 | `not paired` | Lo conectaste con Sync, y todavía no recuerda este computador |
@@ -111,6 +112,7 @@ Aprieta <kbd>c</kbd> para verlos, y <kbd>Esc</kbd> para volver a los jugadores.
 │                                                                  │
 │ ▸ Settings for                     Every game                    │
 │   Vibration                        80%                           │
+│   On an Xbox gamepad, A is A       off                           │
 │                                                                  │
 │ Mouse                                                            │
 │   A Joy-Con on a table is a mouse  on                            │
@@ -136,6 +138,7 @@ PgUp PgDn page   Esc back   q close
 |---|---|
 | `Settings for` | Para qué juego son los ajustes. `Every game` es para todos |
 | `Vibration` | Cuánto vibran los controles |
+| `On an Xbox gamepad, A is A` | Si en un mando de Xbox los botones van [por su letra](@/docs/gamepads.es.md#si-quieres-que-a-sea-a-en-un-mando-de-xbox) y no por su lugar |
 | `A Joy-Con on a table is a mouse` | Si un Joy-Con en la mesa [es un mouse](@/docs/mouse.es.md#desliza-un-joy-con), y debajo su velocidad |
 | `Turning moves the pointer` | Cuándo [girar un control](@/docs/mouse.es.md#gira-un-control) mueve el puntero, y debajo su velocidad |
 | `Emulators can read motion` | Si los [emuladores](@/docs/emulators.es.md) pueden leer el movimiento, y debajo en qué puerto |

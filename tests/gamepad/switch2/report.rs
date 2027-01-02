@@ -1,4 +1,5 @@
 use super::*;
+use crate::gamepad::Mode;
 use crate::protocol::calibration::Stick;
 use crate::protocol::motion::Motion;
 use crate::protocol::report::InputReport;
@@ -17,6 +18,14 @@ fn buttons_keep_their_letters() {
     assert_eq!(held(Buttons::A | Buttons::X), [0x0A, 0, 0]);
     assert_eq!(held(Buttons::ZL | Buttons::UP), [0, 0x28, 0]);
     assert_eq!(held(Buttons::GL | Buttons::GR | Buttons::C), [0, 0, 0x1C]);
+}
+
+#[test]
+fn says_which_buttons_reach_games() {
+    for &(button, name) in Buttons::ALL {
+        let is_seen = Mode::Switch2.pressed(button, false) != Buttons::default();
+        assert_eq!(is_seen, held(button) != [0; 3], "{name}");
+    }
 }
 
 #[test]

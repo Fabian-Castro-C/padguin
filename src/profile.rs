@@ -14,6 +14,8 @@ pub struct Profile {
     pub mode: Option<Mode>,
     pub vibration: Percent,
     pub buttons: Remap,
+    /// Whether the buttons of an Xbox gamepad go by their letters instead of their places.
+    pub xbox_letters: bool,
     pub mouse: mouse::Settings,
     /// The same for every game.
     pub cemuhook: cemuhook::Settings,

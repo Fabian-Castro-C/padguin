@@ -1,5 +1,6 @@
 import { Theme } from "../theme.slint";
-import { State } from "../data.slint";
+import { State, Follow } from "../data.slint";
+import { Lights } from "lights.slint";
 import { Outline } from "shapes.slint";
 
 /// The light around a button: the one being changed, or one that does something else.
@@ -35,19 +36,19 @@ export component Key inherits Rectangle {
     in property <float> h: w;
     in property <float> round: w / 2;
     in property <float> text-size: 24;
-    in property <bool> live;
+    in property <Follow> follow;
     /// Seen through the controller, because it is on the back.
     in property <bool> behind;
-    in property <bool> held: root.live && State.held[root.bit];
-    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
-    private property <bool> changed: root.live && State.tags[root.bit] != "";
+    private property <bool> held: Lights.held(root.follow, root.bit);
+    private property <bool> chosen: Lights.chosen(root.follow, root.bit);
+    private property <bool> changed: Lights.changed(root.follow, root.bit);
 
     x: (root.cx - root.w / 2) * root.unit;
     y: (root.cy - root.h / 2) * root.unit;
     width: root.w * root.unit;
     height: root.h * root.unit;
 
-    if root.live: Halo {
+    if root.follow != Follow.nothing: Halo {
         chosen: root.chosen;
         changed: root.changed;
         hovered: touch.has-hover;
@@ -84,7 +85,7 @@ export component Key inherits Rectangle {
         }
     }
     touch := TouchArea {
-        enabled: root.live;
+        enabled: root.follow == Follow.player;
         mouse-cursor: pointer;
         clicked => { State.button = root.bit; }
     }
@@ -106,10 +107,11 @@ export component Shoulder inherits Rectangle {
     in property <float> touch-y;
     in property <float> touch-w;
     in property <float> touch-h;
-    in property <bool> live;
-    private property <bool> held: root.live && State.held[root.bit];
-    private property <bool> chosen: root.live && State.page == 0 && State.button == root.bit;
-    private property <bool> changed: root.live && State.tags[root.bit] != "";
+    in property <float> text-size: 21;
+    in property <Follow> follow;
+    private property <bool> held: Lights.held(root.follow, root.bit);
+    private property <bool> chosen: Lights.chosen(root.follow, root.bit);
+    private property <bool> changed: Lights.changed(root.follow, root.bit);
 
     x: 0;
     y: 0;
@@ -136,11 +138,11 @@ export component Shoulder inherits Rectangle {
         text: root.label;
         color: root.held ? #04222d : #dfe2e7;
         font-family: Theme.font;
-        font-size: 21 * root.unit;
+        font-size: root.text-size * root.unit;
         font-weight: 600;
     }
     touch := TouchArea {
-        enabled: root.live;
+        enabled: root.follow == Follow.player;
         x: root.touch-x * root.unit;
         y: root.touch-y * root.unit;
         width: root.touch-w * root.unit;

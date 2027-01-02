@@ -20,6 +20,7 @@ fn player(number: usize, models: &[Model]) -> Player {
         joined: models.len() > 1,
         controllers: models.iter().map(controller).collect(),
         input: crate::status::Input::default(),
+        output: crate::status::Input::default(),
     }
 }
 

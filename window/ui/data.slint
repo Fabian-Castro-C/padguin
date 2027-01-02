@@ -1,6 +1,10 @@
 /// Which controller, or pair of them, a player uses.
 export enum Kind { pro, pair, left, right }
 
+/// What the drawing of a controller shows: nothing, what the player does, or what games
+/// see of that.
+export enum Follow { nothing, player, games }
+
 export struct Battery {
     /// Below zero while it is unknown.
     percent: int,
@@ -84,6 +88,18 @@ export global State {
     in property <float> right-x;
     in property <float> right-y;
 
+    /// The same for the gamepad that games see. Each button has the number of the one
+    /// that a controller has in its place.
+    in property <[bool]> sent;
+    in property <float> sent-left-x;
+    in property <float> sent-left-y;
+    in property <float> sent-right-x;
+    in property <float> sent-right-y;
+    /// Where each button of the chosen player ends up, one bit per place, and what
+    /// games call that.
+    in property <[int]> places;
+    in property <[string]> outcomes;
+
     /// The place of the chosen player in the list.
     in-out property <int> chosen;
     in-out property <int> page;
@@ -111,6 +127,7 @@ export global State {
     /// What the chosen game has of its own.
     in property <bool> own-settings;
     in property <bool> own-vibration;
+    in property <bool> own-xbox-letters;
     in property <bool> own-table;
     in property <bool> own-gyro;
     /// Whether the user changed what buttons do on a table, for any game.
@@ -122,8 +139,11 @@ export global State {
     /// What each button does, by its number. Empty if it does its own job.
     in property <[string]> tags;
     in property <string> gamepad: "ps5";
+    in property <string> gamepad-name: "PS5";
     in property <bool> own-gamepad: true;
     in property <int> vibration: 100;
+    /// Whether the buttons of an Xbox gamepad go by their letters.
+    in property <bool> xbox-letters;
     in property <bool> table: true;
     in property <float> table-speed: 1;
     /// Never, while a button is held, or always.
@@ -162,10 +182,13 @@ export global Do {
     callback toggle(int, string);
     /// Whether what a button acts like includes this one.
     pure callback includes(string, string) -> bool;
+    /// Whether these places, one bit each, include the one with this number.
+    pure callback has(int, int) -> bool;
     callback reset(int);
     callback reset-all();
     callback set-gamepad(string);
     callback set-vibration(int);
+    callback set-xbox-letters(bool);
     callback set-table(bool);
     callback set-table-speed(float);
     callback set-gyro(int);

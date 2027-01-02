@@ -29,6 +29,8 @@ fn takes_what_people_type() {
     assert_eq!(change, Change::Button(Buttons::GL, "LStick+ZL".into()));
     assert_eq!(Key::Table.change("off"), Ok(Change::Table(false)));
     assert_eq!(Key::Cemuhook.change("true"), Ok(Change::Cemuhook(true)));
+    let letters = Key::XboxLetters.change("on");
+    assert_eq!(letters, Ok(Change::XboxLetters(true)));
     assert_eq!(Key::GyroSpeed.change("1.5"), Ok(Change::GyroSpeed(1.5)));
     let hold = Change::Gyro(Gyro::While(Buttons::ZR));
     assert_eq!(Key::Gyro.change("zr"), Ok(hold));

@@ -1,0 +1,56 @@
+import { Theme } from "../theme.slint";
+import { State, Follow } from "../data.slint";
+import { Names } from "../names.slint";
+import { Gamepad } from "../gamepad/gamepad.slint";
+
+component Words inherits VerticalLayout {
+    in property <bool> brief;
+    private property <string> outcome: State.outcomes[State.button];
+    spacing: 3px;
+    alignment: center;
+    if !root.brief: Text { text: "What games see"; color: Theme.dim; font-size: 13px; font-weight: 500; overflow: elide; }
+    Text { text: State.gamepad-name + " gamepad"; color: Theme.ink; font-size: 16px; font-weight: 600; overflow: elide; }
+    Rectangle { height: 3px; }
+    HorizontalLayout {
+        alignment: start;
+        spacing: 7px;
+        Text { text: Names.buttons[State.button]; color: Theme.ink; font-size: 14px; vertical-alignment: center; }
+        VerticalLayout {
+            alignment: center;
+            Image { source: @image-url("../icons/arrow-right.svg"); width: 15px; height: 15px; colorize: Theme.dim; }
+        }
+        Text { text: root.outcome == "" ? "Nothing" : root.outcome; color: root.outcome == "" ? Theme.dim : Theme.blue; font-size: 14px; font-weight: 600; vertical-alignment: center; }
+    }
+}
+
+component Panel inherits Rectangle {
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.line;
+    background: Theme.panel;
+}
+
+/// The gamepad that games see, which moves with what the player does.
+export component TallOutcome inherits Panel {
+    VerticalLayout {
+        padding: 20px;
+        padding-top: 16px;
+        spacing: 12px;
+        Gamepad { height: (root.width - 40px) * 0.74; id: State.gamepad; follow: Follow.games; }
+        Words { }
+    }
+}
+
+/// The same in a strip, with the words next to the gamepad.
+export component WideOutcome inherits Panel {
+    in property <bool> brief;
+    HorizontalLayout {
+        alignment: center;
+        padding: 12px;
+        padding-left: 18px;
+        padding-right: 18px;
+        spacing: root.brief ? 16px : 24px;
+        Gamepad { width: self.height / 0.74; id: State.gamepad; follow: Follow.games; }
+        Words { brief: root.brief; }
+    }
+}

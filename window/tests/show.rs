@@ -11,6 +11,7 @@ fn says_how_often_each_controller_answers() {
         joined: all.len() > 1,
         controllers: all.iter().map(|&hz| controller(hz)).collect(),
         input: Input::default(),
+        output: Input::default(),
     };
     assert_eq!(pace(&player(&[Some(133)])), "133 Hz");
     assert_eq!(pace(&player(&[Some(131), Some(129)])), "131 / 129 Hz");

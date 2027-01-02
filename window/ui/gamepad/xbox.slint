@@ -1,0 +1,35 @@
+import { Picture } from "../parts/picture.slint";
+import { Bit, Follow } from "../data.slint";
+import { Shapes } from "../controller/shapes.slint";
+import { Shoulder } from "../controller/key.slint";
+import { Stick } from "../controller/stick.slint";
+import { Spot } from "spot.slint";
+
+/// An Xbox gamepad, drawn in a space of 1000 by 740.
+export component XboxPad inherits Rectangle {
+    /// Its picture: the one of the Xbox 360 or that of the Xbox One.
+    in property <string> name;
+    in property <Follow> follow;
+    private property <length> u: self.width / 1000;
+    height: self.width * 0.74;
+
+    Shoulder { bit: Bit.zl; label: "LT"; outline: Shapes.xbox-lt; follow: root.follow; unit: root.u; label-x: 294; label-y: 30; text-size: 24; }
+    Shoulder { bit: Bit.zr; label: "RT"; outline: Shapes.xbox-rt; follow: root.follow; unit: root.u; label-x: 706; label-y: 30; text-size: 24; }
+    Shoulder { bit: Bit.l; label: "LB"; outline: Shapes.xbox-lb; follow: root.follow; unit: root.u; label-x: 312; label-y: 69; text-size: 22; }
+    Shoulder { bit: Bit.r; label: "RB"; outline: Shapes.xbox-rb; follow: root.follow; unit: root.u; label-x: 688; label-y: 69; text-size: 22; }
+    Picture { x: 0; y: 0; width: 100%; height: 100%; name: root.name; }
+
+    Spot { bit: Bit.home; follow: root.follow; unit: root.u; cx: 500; cy: 134; w: 50; }
+    Spot { bit: Bit.minus; follow: root.follow; unit: root.u; cx: 440; cy: 242; w: 30; }
+    Spot { bit: Bit.plus; follow: root.follow; unit: root.u; cx: 560; cy: 242; w: 30; }
+    Spot { bit: Bit.x; follow: root.follow; unit: root.u; cx: 742; cy: 178; mark: "M -9 -12 L 0 1 L 9 -12 M 0 1 V 13"; }
+    Spot { bit: Bit.a; follow: root.follow; unit: root.u; cx: 806; cy: 242; mark: "M -7 -12 V 12 H 2 C 11 12 11 0 2 0 H -7 M 2 0 C 9 0 9 -12 1 -12 H -7"; }
+    Spot { bit: Bit.b; follow: root.follow; unit: root.u; cx: 742; cy: 306; mark: "M -10 13 L 0 -13 L 10 13 M -6 5 H 6"; }
+    Spot { bit: Bit.y; follow: root.follow; unit: root.u; cx: 678; cy: 242; mark: "M -9 -12 L 9 12 M 9 -12 L -9 12"; }
+    Spot { bit: Bit.up; follow: root.follow; unit: root.u; cx: 380; cy: 344; w: 31; h: 36; round: 6; }
+    Spot { bit: Bit.left; follow: root.follow; unit: root.u; cx: 346; cy: 378; w: 36; h: 31; round: 6; }
+    Spot { bit: Bit.right; follow: root.follow; unit: root.u; cx: 414; cy: 378; w: 36; h: 31; round: 6; }
+    Spot { bit: Bit.down; follow: root.follow; unit: root.u; cx: 380; cy: 412; w: 31; h: 36; round: 6; }
+    Stick { bit: Bit.left-stick; follow: root.follow; unit: root.u; cx: 262; cy: 242; size: 160; }
+    Stick { bit: Bit.right-stick; follow: root.follow; unit: root.u; cx: 622; cy: 382; size: 160; }
+}

@@ -20,6 +20,8 @@ pub enum Change {
     /// Only for a game.
     Mode(Mode),
     Vibration(Percent),
+    /// Whether A is A on an Xbox gamepad, and not what is in its place.
+    XboxLetters(bool),
     /// Makes a button act like others, by name.
     Button(Buttons, String),
     Table(bool),
@@ -81,6 +83,7 @@ impl Change {
         Some(match self {
             Self::Mode(_) => Key::Mode,
             Self::Vibration(_) => Key::Vibration,
+            Self::XboxLetters(_) => Key::XboxLetters,
             Self::Button(button, _) => Key::Button(*button),
             Self::Table(_) => Key::Table,
             Self::TableSpeed(_) => Key::TableSpeed,
@@ -102,7 +105,7 @@ impl Change {
             Self::Mode(mode) => mode.name().into(),
             Self::Vibration(level) => i64::from(level.get()).into(),
             Self::Button(_, target) | Self::TableButton(_, target) => target.into(),
-            Self::Table(on) | Self::Cemuhook(on) => (*on).into(),
+            Self::XboxLetters(on) | Self::Table(on) | Self::Cemuhook(on) => (*on).into(),
             Self::TableSpeed(speed) | Self::GyroSpeed(speed) => short(*speed).into(),
             Self::Gyro(when) => when.to_string().into(),
             Self::CemuhookPort(port) => i64::from(port.get()).into(),
