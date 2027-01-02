@@ -17,10 +17,10 @@ Las comprobaciones que tienen que pasar están en el [README](README.md#contribu
 
 ## Publicar una versión
 
-1. Pon el número nuevo en los cuatro `Cargo.toml` y en `packaging/metainfo.xml`, y ejecuta `cargo check --workspace` para actualizar `Cargo.lock`.
+1. Elige el número: el del medio si agrega funciones (`0.3.0`), el último si solo arregla fallas (`0.2.1`). Ponlo en los cuatro `Cargo.toml` y en `packaging/metainfo.xml`, y ejecuta `cargo check --workspace` para actualizar `Cargo.lock`.
 2. Escribe los cambios en `CHANGELOG.md`, para quien usa el programa.
 3. Sube el commit a `main` y ensaya con `gh workflow run release.yml`. Arma los paquetes y los instala en cinco sistemas, sin publicar nada.
-4. Si pasa, crea la etiqueta y súbela: `git tag -a v0.1.2 -m "Padguin 0.1.2" && git push origin v0.1.2`. GitHub publica la versión y actualiza los repositorios.
+4. Si pasa, crea la etiqueta y súbela: `git tag -a v0.3.0 -m "Padguin 0.3.0" && git push origin v0.3.0`. GitHub publica la versión y actualiza los repositorios.
 5. Comprueba que se instale desde la web, como en el comentario de `packaging/try-repository.sh`.
 
 ## Referencias

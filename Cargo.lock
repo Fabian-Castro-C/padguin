@@ -3176,7 +3176,7 @@ dependencies = [
 
 [[package]]
 name = "padguin"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "evdev",
  "libc",
@@ -3190,21 +3190,21 @@ dependencies = [
 
 [[package]]
 name = "padguin-link"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "padguin-usb"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nix 0.29.0",
 ]
 
 [[package]]
 name = "padguin-window"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "padguin",
  "png",

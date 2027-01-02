@@ -29,8 +29,8 @@ text = "Choose one for each player, or for a single game."
 
 [extra.window]
 title = "Change anything in the window, or in the terminal"
-text = "What each button does, how strong it vibrates, which gamepad each game sees. Every setting can be for all your games or for only one."
-alt = "The window of Padguin: a Pro Controller 2 with the button A chosen, and everything it can do instead"
+text = "What each button does, how strong it vibrates, which gamepad each game sees. Every setting can be for all your games or for only one, and you see live what reaches them."
+alt = "The window of Padguin: a Pro Controller 2 with the button B pressed, everything it can do instead, and the Xbox gamepad that games see"
 terminal = "The screen of Padguin in the terminal, with two players"
 
 [extra.holds]

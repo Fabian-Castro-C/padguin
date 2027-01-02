@@ -29,8 +29,8 @@ text = "Elige uno para cada jugador, o para un solo juego."
 
 [extra.window]
 title = "Cambia lo que quieras en la ventana o en la terminal"
-text = "Qué hace cada botón, cuánto vibra, qué mando ve cada juego. Cada ajuste puede ser para todos tus juegos o solo para uno."
-alt = "La ventana de Padguin: un Pro Controller 2 con el botón A elegido y todo lo que puede hacer en su lugar"
+text = "Qué hace cada botón, cuánto vibra, qué mando ve cada juego. Cada ajuste puede ser para todos tus juegos o solo para uno, y ves en vivo lo que les llega."
+alt = "La ventana de Padguin: un Pro Controller 2 con el botón B apretado, todo lo que puede hacer en su lugar y el mando de Xbox que ven los juegos"
 terminal = "La pantalla de Padguin en la terminal, con dos jugadores"
 
 [extra.holds]

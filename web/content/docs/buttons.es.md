@@ -15,6 +15,11 @@ group = "use"
 
 Tus cambios aparecen debajo del dibujo. Aprieta la ✕ de uno para deshacerlo, o **Undo all** para deshacerlos todos. Se aplican de inmediato, y a todos tus controles.
 
+Otra tarjeta muestra [el mando que ven los juegos](@/docs/window.es.md#what-games-see-que-ven-los-juegos) y en qué termina cada botón. Aprieta uno para revisar tus cambios, sin abrir un juego.
+
+> [!NOTE]
+> Si A y B, o X e Y, están al revés en un mando de Xbox, no hace falta que los intercambies aquí: [hay un interruptor para eso](@/docs/gamepads.es.md#si-quieres-que-a-sea-a-en-un-mando-de-xbox).
+
 ## En la terminal
 
 En [la pantalla](@/docs/terminal.es.md#todos-los-ajustes), aprieta `c` y baja hasta **Buttons**. En un botón, aprieta <kbd>Enter</kbd> y escribe qué hace. Con <kbd>Backspace</kbd> vuelve a hacer lo suyo.

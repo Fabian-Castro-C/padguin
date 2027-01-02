@@ -4,7 +4,7 @@ What changes in each version of Padguin, for those who use it. Versions follow
 [Semantic Versioning](https://semver.org): until 1.0, a change in the middle
 number may ask you to change your configuration.
 
-## [Unreleased]
+## [0.2.0] - 2027-01-02
 
 ### Added
 
@@ -15,6 +15,8 @@ number may ask you to change your configuration.
 - The **Buttons** page shows the gamepad that games see, moving and lighting up with
   what reaches them, and says where each button ends up. The terminal screen says it
   too.
+
+You do not need to change anything in your configuration.
 
 ## [0.1.1] - 2026-12-31
 
@@ -58,5 +60,6 @@ The first version.
 - Tested on Arch Linux with one Pro Controller 2 and one pair of Joy-Con 2. The mouse,
   the motion for emulators and the haptics have not been tested in many games yet.
 
+[0.2.0]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Fabian-Castro-C/padguin/releases/tag/v0.1.0

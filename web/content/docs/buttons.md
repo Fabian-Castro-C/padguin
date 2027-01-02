@@ -15,6 +15,11 @@ group = "use"
 
 Your changes are listed under the drawing. Press the ✕ of one to undo it, or **Undo all**. They apply right away, and to all of your controllers.
 
+Another card shows [the gamepad that games see](@/docs/window.md#what-games-see) and where each button ends up. Press one to check your changes, without opening a game.
+
+> [!NOTE]
+> If A and B, or X and Y, are the other way around on an Xbox gamepad, you do not need to swap them here: [there is a switch for that](@/docs/gamepads.md#if-you-want-a-to-be-a-on-an-xbox-gamepad).
+
 ## In the terminal
 
 In [the screen](@/docs/terminal.md#every-setting), press `c` and go down to **Buttons**. On a button, press <kbd>Enter</kbd> and write what it does. <kbd>Backspace</kbd> gives it its own job back.
